@@ -132,6 +132,32 @@ it("rejects a shallow clone instead of claiming to scan full history", () => {
   expect(() => auditRepository(clone)).toThrow(/shallow/);
 });
 
+it("allows the GitHub Actions bot trailer that squash merges add to release commits", () => {
+  const cwd = fixture();
+  const trailer = `${blocked[6]}: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>`;
+  git(cwd, "commit", "--allow-empty", "-m", `chore: version beta packages\n\n${trailer}`);
+  expect(auditRepository(cwd).findings).toEqual([]);
+});
+
+it.each([
+  "github-actions[bot] <someone@example.com>",
+  "Someone <41898282+github-actions[bot]@users.noreply.github.com>",
+  "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> extra",
+])("still rejects any other co-author trailer: %s", (author) => {
+  const cwd = fixture();
+  git(cwd, "commit", "--allow-empty", "-m", `chore: release\n\n${blocked[6]}: ${author}`);
+  expect(auditRepository(cwd).findings.filter(({ kind }) => kind === "commit")).toHaveLength(1);
+});
+
+it("does not exempt the bot trailer in file contents", () => {
+  const cwd = fixture();
+  const trailer = `${blocked[6]}: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>`;
+  writeFileSync(join(cwd, "notes.md"), trailer);
+  expect(auditRepository(cwd).findings).toContainEqual(
+    expect.objectContaining({ kind: "content", path: "notes.md" }),
+  );
+});
+
 it("checks messages after an empty commit message", () => {
   const cwd = fixture();
   git(cwd, "commit", "--allow-empty", "--allow-empty-message", "-m", "");

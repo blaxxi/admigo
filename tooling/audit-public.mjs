@@ -17,6 +17,8 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 
 const prohibited = /[c]laude|[a]nthropic|[c]odex|[c]hatgpt|[o]penai|[c]opilot|[c]o-authored-by/i;
+const releaseBotTrailer =
+  /^[c]o-authored-by: github-actions\[bot\] <41898282\+github-actions\[bot\]@users\.noreply\.github\.com>$/i;
 const forbiddenPath =
   /(^|\/)(docs\/superpowers|\.superpowers|\.[c]laude)(\/|$)|(^|\/)([c]laude\.md|agents\.md|\.env[^/]*)(\/|$)/i;
 const toolIgnore =
@@ -112,6 +114,7 @@ export function auditRepository(cwd, options = {}) {
     if (!prohibited.test(text)) return;
     text.split(/\r?\n/).forEach((line, index) => {
       if (!prohibited.test(line)) return;
+      if (kind === "commit" && releaseBotTrailer.test(line.trim())) return;
       const hashes = kind === "commit" ? undefined : productLines.get(details.path);
       const hash = hashes && createHash("sha256").update(line).digest("hex");
       if (hash && hashes.has(hash)) {
