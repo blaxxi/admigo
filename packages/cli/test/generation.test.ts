@@ -15,6 +15,7 @@ import { defaults } from "../src/interview/state.js";
 import { renderApp } from "../src/generation/render.js";
 import { extendOrval } from "../src/generation/orval.js";
 import { laravel } from "../src/sources/recipes/laravel.js";
+import cli from "../package.json" with { type: "json" };
 
 const dirs: string[] = [];
 const DEV_MARKER = "x-admigo-dev";
@@ -38,7 +39,8 @@ it("should_render_a_strict_standalone_app_when_metadata_and_overrides_are_separa
     projectRoot: "/nonexistent",
     directory: "/nonexistent/admin",
   });
-  await expect(`${JSON.stringify(files, null, 2)}\n`).toMatchFileSnapshot("./fixtures/app.json");
+  const snapshot = JSON.stringify(files, null, 2).replaceAll(`"${cli.version}\\"`, `"<version>\\"`);
+  await expect(`${snapshot}\n`).toMatchFileSnapshot("./fixtures/app.json");
 });
 it("should_preserve_other_generators_when_extending_an_orval_config", async () => {
   const dir = await mkdtemp(join(tmpdir(), "admigo-orval-"));
