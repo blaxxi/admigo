@@ -220,12 +220,13 @@ it("should_say_so_when_to_names_the_installed_version", async () => {
   expect(logs.join("\n")).toContain(`already on ${FROM}`);
 });
 
-it("should_move_registry_ranges_and_keep_local_tarball_overrides", async () => {
+it("should_move_registry_ranges_and_drop_local_tarball_overrides", async () => {
   const { cwd, directory } = await setup();
   const manifest = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
   manifest.overrides = {
     "@admigo/core": "file:../tarballs/admigo-core.tgz",
     "@admigo/ui": { ".": "file:../tarballs/admigo-ui.tgz" },
+    "@admigo/mcp": "^1.0.0",
     react: "19.3.1",
   };
   manifest.resolutions = { "**/@admigo/core": "file:../tarballs/admigo-core.tgz" };
@@ -242,18 +243,14 @@ it("should_move_registry_ranges_and_keep_local_tarball_overrides", async () => {
   );
   const app = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
   expect(app.dependencies["@admigo/ui"]).toBe(TO);
-  expect(app.overrides).toEqual({
-    "@admigo/core": "file:../tarballs/admigo-core.tgz",
-    "@admigo/ui": { ".": "file:../tarballs/admigo-ui.tgz" },
-    react: "19.3.1",
-  });
-  expect(app.resolutions).toEqual({ "**/@admigo/core": "file:../tarballs/admigo-core.tgz" });
-  expect(app.pnpm.overrides).toEqual({ "@admigo/cli@<2": "file:../tarballs/admigo-cli.tgz" });
-  expect(await readFile(join(cwd, "pnpm-workspace.yaml"), "utf8")).toContain(
-    "'@admigo/mcp': file:./admigo-mcp.tgz",
+  expect(app.overrides).toEqual({ "@admigo/mcp": TO, react: "19.3.1" });
+  expect(app).not.toHaveProperty("resolutions");
+  expect(app).not.toHaveProperty("pnpm");
+  expect(await readFile(join(cwd, "pnpm-workspace.yaml"), "utf8")).toBe(
+    "packages:\n  - admin\noverrides:\n  lodash: 4.17.21\n",
   );
   expect(logs.join("\n")).toContain(
-    "package.json overrides: @admigo/core file:../tarballs/admigo-core.tgz (local tarball, reinstalled)",
+    "admin/package.json overrides: @admigo/core file:../tarballs/admigo-core.tgz dropped: the registry version replaces the local tarball",
   );
 });
 
@@ -343,8 +340,8 @@ const noRegistry = async (): Promise<string> => {
   throw new Error("the registry must not be asked");
 };
 
-it("should_keep_local_tarball_specs_and_reinstall_them_when_the_version_is_unchanged", async () => {
-  const { cwd, directory } = await localApp(FROM);
+it("should_reinstall_rebuilt_tarballs_given_with_from_when_the_version_is_unchanged", async () => {
+  const { cwd, directory, packed } = await localApp(FROM);
   const before = await readFile(join(directory, "package.json"), "utf8");
   await writeFile(
     join(directory, "package-lock.json"),
@@ -361,11 +358,13 @@ it("should_keep_local_tarball_specs_and_reinstall_them_when_the_version_is_uncha
   const run = recorder();
   const logs: string[] = [];
   const result = await upgrade(
-    { dir: directory, yes: true },
+    { dir: directory, from: packed, yes: true },
     { log: (text) => logs.push(text), execute: run.execute, latest: noRegistry },
   );
   expect(result).toEqual({ from: FROM, to: FROM, upgraded: true });
-  expect(await readFile(join(directory, "package.json"), "utf8")).toBe(before);
+  const app = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
+  expect(app).toMatchObject(JSON.parse(before));
+  expect(app.overrides["@admigo/core"]).toBe(`file:../tarballs/admigo-core-${FROM}.tgz`);
   expect(JSON.parse(await readFile(join(cwd, "package.json"), "utf8")).devDependencies).toEqual({
     "@admigo/mcp": `file:./tarballs/admigo-mcp-${FROM}.tgz`,
   });
@@ -378,6 +377,30 @@ it("should_keep_local_tarball_specs_and_reinstall_them_when_the_version_is_uncha
     `admin/package.json: @admigo/ui file:../tarballs/admigo-ui-${FROM}.tgz (local tarball, reinstalled)`,
   );
   expect(text).toMatch(/restart your dev server/i);
+});
+
+it("should_move_local_tarball_specs_to_the_newest_release_when_neither_to_nor_from_is_given", async () => {
+  const { cwd, directory } = await localApp(FROM);
+  const asked: string[] = [];
+  const result = await upgrade(
+    { dir: directory, yes: true },
+    {
+      log: () => {},
+      execute: recorder().execute,
+      latest: async (_manager, _cwd, tag) => {
+        asked.push(tag);
+        return TO;
+      },
+    },
+  );
+  expect(result).toEqual({ from: FROM, to: TO, upgraded: true });
+  expect(asked).toEqual(["beta"]);
+  const app = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
+  for (const group of ["dependencies", "devDependencies"])
+    for (const [name, range] of Object.entries(app[group] as Record<string, string>))
+      if (name.startsWith("@admigo/")) expect(range, name).toBe(TO);
+  const root = JSON.parse(await readFile(join(cwd, "package.json"), "utf8"));
+  expect(root.devDependencies["@admigo/mcp"]).toBe(TO);
 });
 
 it("should_point_every_admigo_package_at_the_tarballs_given_with_from", async () => {
@@ -463,7 +486,7 @@ it("should_drop_the_yarn_classic_lock_and_cache_entries_of_local_tarballs", asyn
     { dir: directory, yes: true },
     {
       log: () => {},
-      latest: noRegistry,
+      latest: async () => TO,
       execute: async (_manager, _cwd, command, args = []) => {
         calls.push([command, ...args].join(" "));
         return { stdout: command === "agent" ? `${cache}\n` : "", stderr: "", exitCode: 0 };
@@ -491,11 +514,127 @@ it("should_drop_bun_lock_entries_of_local_tarballs", async () => {
   );
   await upgrade(
     { dir: directory, yes: true },
-    { log: () => {}, execute: recorder().execute, latest: noRegistry },
+    { log: () => {}, execute: recorder().execute, latest: async () => TO },
   );
   const text = await readFile(join(cwd, "bun.lock"), "utf8");
   expect(text).not.toContain("@admigo/mcp");
   expect(text).toContain('"react": ["react@19.3.1"');
+});
+
+const VENDORED = "1.0.0-beta.2-dg.farego.3";
+const RELEASED = "1.0.0-beta.0";
+
+async function vendoredApp() {
+  const { cwd, directory } = await setup();
+  await installed(directory, VENDORED);
+  const vendor = join(cwd, "vendor/admigo");
+  await tarballs(vendor, VENDORED);
+  const spec = (name: string) => `file:../vendor/admigo/admigo-${name}-${VENDORED}.tgz`;
+  const manifest = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
+  for (const group of ["dependencies", "devDependencies"])
+    for (const name of Object.keys(manifest[group]))
+      if (name.startsWith("@admigo/")) manifest[group][name] = spec(name.slice(8));
+  manifest.packageManager = "yarn@1.22.22";
+  manifest.resolutions = {
+    ...Object.fromEntries(
+      ["core", "ui", "cli", "mcp"].map((name) => [`@admigo/${name}`, spec(name)]),
+    ),
+    react: "19.3.1",
+  };
+  await writeFile(join(directory, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  await writeFile(join(cwd, "package.json"), JSON.stringify({ private: true }, null, 2));
+  await writeFile(
+    join(directory, "yarn.lock"),
+    [
+      "# yarn lockfile v1",
+      "",
+      "",
+      `"@admigo/core@${spec("core")}":`,
+      `  version "${VENDORED}"`,
+      `  resolved "${spec("core")}#0123"`,
+      "",
+      "react@19.3.1:",
+      '  version "19.3.1"',
+      "",
+    ].join("\n"),
+  );
+  return { cwd, directory, spec };
+}
+
+it("should_move_a_vendored_tarball_app_to_the_registry_version_given_with_to", async () => {
+  const { directory } = await vendoredApp();
+  const run = recorder();
+  const logs: string[] = [];
+
+  const result = await upgrade(
+    { dir: directory, to: RELEASED, yes: true },
+    { log: (text) => logs.push(text), execute: run.execute, latest: noRegistry },
+  );
+
+  expect(result).toEqual({ from: VENDORED, to: RELEASED, upgraded: true });
+  const app = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
+  for (const group of ["dependencies", "devDependencies"])
+    for (const [name, range] of Object.entries(app[group] as Record<string, string>))
+      if (name.startsWith("@admigo/")) expect(range, name).toBe(RELEASED);
+  expect(app.resolutions).toEqual({ react: "19.3.1" });
+  const lock = await readFile(join(directory, "yarn.lock"), "utf8");
+  expect(lock).not.toContain("@admigo/core");
+  expect(lock).toContain("react@19.3.1:");
+  expect(run.calls.map((call) => call.command)).toContain("install");
+  expect(logs.join("\n")).toContain(`${RELEASED} is older than the installed ${VENDORED}`);
+});
+
+it("should_plan_the_move_from_the_local_tarball_to_the_registry_on_a_dry_run", async () => {
+  const { directory, spec } = await vendoredApp();
+  const before = await readFile(join(directory, "package.json"), "utf8");
+  const run = recorder();
+  const logs: string[] = [];
+
+  await upgrade(
+    { dir: directory, to: RELEASED, dryRun: true },
+    { log: (text) => logs.push(text), execute: run.execute, latest: noRegistry },
+  );
+
+  expect(await readFile(join(directory, "package.json"), "utf8")).toBe(before);
+  expect(run.calls).toEqual([]);
+  const text = logs.join("\n");
+  expect(text).not.toContain("reinstalled");
+  expect(text).toContain(
+    `admin/package.json: @admigo/core ${spec("core")} -> ${RELEASED} (from the local tarball to the registry)`,
+  );
+  expect(text).toContain(
+    `admin/package.json resolutions: @admigo/ui ${spec("ui")} dropped: the registry version replaces the local tarball`,
+  );
+});
+
+it("should_wait_for_confirmation_before_moving_a_vendored_app_to_an_older_release", async () => {
+  const { directory } = await vendoredApp();
+  const before = await readFile(join(directory, "package.json"), "utf8");
+  const run = recorder();
+  const questions: string[] = [];
+
+  const result = await upgrade(
+    { dir: directory, to: RELEASED },
+    {
+      log: () => {},
+      execute: run.execute,
+      latest: noRegistry,
+      prompt: {
+        text: async (_message, value) => value,
+        select: async (_message, _options, initialValue) => initialValue ?? "keep",
+        confirm: async (question) => {
+          questions.push(question);
+          return false;
+        },
+        note: () => {},
+      },
+    },
+  );
+
+  expect(result.upgraded).toBe(false);
+  expect(questions).toEqual([`Upgrade Admigo to ${RELEASED}?`]);
+  expect(await readFile(join(directory, "package.json"), "utf8")).toBe(before);
+  expect(run.calls).toEqual([]);
 });
 
 it("should_write_absolute_root_pins_only_where_they_resolve_from_the_dependents", async () => {

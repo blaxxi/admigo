@@ -2,7 +2,8 @@ import { readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import { applyEdits, findNodeAtLocation, modify, parseTree } from "jsonc-parser";
-import { parseDocument } from "yaml";
+import { isMap, parseDocument } from "yaml";
+import type { Document } from "yaml";
 import { x } from "tinyexec";
 import { parse } from "semver";
 import type { SemVer } from "semver";
@@ -144,7 +145,7 @@ async function manifestAt(path: string): Promise<Manifest | undefined> {
 
 const LOCAL = /^(?:file|link|portal):/;
 
-type Spec = (manifest: Manifest, entry: Entry) => string;
+type Spec = (manifest: Manifest, entry: Entry) => string | undefined;
 
 type PinSpec = (path: string, field: string, tarball: string) => string;
 
@@ -172,23 +173,44 @@ function specs(
             tarball.path,
             isAbsolute(entry.range.replace(LOCAL, "")),
           );
-    return LOCAL.test(entry.range) ? entry.range : rangeOf(to);
+    if (!LOCAL.test(entry.range)) return rangeOf(to);
+    if (tarballs) return entry.range;
+    return entry.field ? undefined : rangeOf(to);
   };
 }
 
 function rewritten(manifest: Manifest, spec: Spec): string {
   if (manifest.path.endsWith(".yaml")) {
     const document = parseDocument(manifest.text);
-    for (const entry of manifest.entries) document.setIn(entry.path, spec(manifest, entry));
+    for (const entry of manifest.entries) {
+      const next = spec(manifest, entry);
+      if (next === undefined) deletedIn(document, entry.path);
+      else document.setIn(entry.path, next);
+    }
     return document.toString();
   }
-  return manifest.entries.reduce(
-    (text, entry) => edited(text, entry.path, spec(manifest, entry)),
-    manifest.text,
-  );
+  return manifest.entries.reduce((text, entry) => {
+    const next = spec(manifest, entry);
+    return next === undefined ? deleted(text, entry.path) : edited(text, entry.path, next);
+  }, manifest.text);
 }
 
-function edited(text: string, path: readonly string[], value: string): string {
+function deletedIn(document: Document, path: readonly string[]): void {
+  document.deleteIn(path);
+  const parent = path.slice(0, -1);
+  const node = parent.length ? document.getIn(parent) : undefined;
+  if (isMap(node) && node.items.length === 0) deletedIn(document, parent);
+}
+
+function deleted(text: string, path: readonly string[]): string {
+  const next = edited(text, path, undefined);
+  const parent = path.slice(0, -1);
+  const tree = parent.length ? parseTree(next) : undefined;
+  const node = tree && findNodeAtLocation(tree, parent);
+  return node?.type === "object" && !node.children?.length ? deleted(next, parent) : next;
+}
+
+function edited(text: string, path: readonly string[], value: string | undefined): string {
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
   const indent = text.match(/\n([\t ]+)\S/)?.[1] ?? "  ";
   return applyEdits(
@@ -247,10 +269,22 @@ function pinned(
 
 function localSpecs(manifests: readonly Manifest[], spec: Spec): LocalSpec[] {
   return manifests.flatMap((manifest) =>
-    manifest.entries
-      .map((entry) => ({ name: entry.name, spec: spec(manifest, entry) }))
-      .filter((entry) => entry.spec.startsWith("file:")),
+    manifest.entries.flatMap((entry) =>
+      [entry.range, spec(manifest, entry)]
+        .filter((value): value is string => value?.startsWith("file:") === true)
+        .map((value) => ({ name: entry.name, spec: value })),
+    ),
   );
+}
+
+function planned(entry: Entry, next: string | undefined): string {
+  if (next === undefined)
+    return `${entry.range} dropped: the registry version replaces the local tarball`;
+  if (next === entry.range)
+    return `${next} ${next.startsWith("file:") ? "(local tarball, reinstalled)" : "(reinstalled)"}`;
+  return LOCAL.test(entry.range) && !next.startsWith("file:")
+    ? `${entry.range} -> ${next} (from the local tarball to the registry)`
+    : `${entry.range} -> ${next}`;
 }
 
 function declaredVersion(range: string | undefined): string | undefined {
@@ -417,13 +451,9 @@ export async function upgrade(options: UpgradeOptions, io: UpgradeIo = {}) {
     declaredVersion(manifests[0]?.entries.find((entry) => !entry.field)?.range) ??
     "0.0.0";
   const tag = parsed(from)?.prerelease.length ? "beta" : "latest";
-  const entries = manifests.flatMap((manifest) => manifest.entries);
-  const local = entries.every((entry) => LOCAL.test(entry.range) || tarballs?.has(entry.name));
   const to =
     targetVersion(options, tarballs) ??
-    (local
-      ? (entries.map((entry) => tarballOf(entry.range)?.version).find(Boolean) ?? from)
-      : await (io.latest ?? registryVersion)(project.manager, directory, tag));
+    (await (io.latest ?? registryVersion)(project.manager, directory, tag));
   const pinSpec = pinSpecs(project.manager, directory);
   const spec = specs(to, tarballs, pinSpec);
   const exact = options.to !== undefined && to !== from;
@@ -445,12 +475,10 @@ export async function upgrade(options: UpgradeOptions, io: UpgradeIo = {}) {
   if (exact && compareVersions(to, from) < 0)
     log(`${to} is older than the installed ${from}; installing it as --to asks.`);
   for (const manifest of pending)
-    for (const entry of manifest.entries) {
-      const next = spec(manifest, entry);
+    for (const entry of manifest.entries)
       log(
-        `  ${relative(repository, manifest.path) || "package.json"}${entry.field && ` ${entry.field}`}: ${entry.name} ${entry.range}${next !== entry.range ? ` -> ${next}` : next.startsWith("file:") ? " (local tarball, reinstalled)" : " (reinstalled)"}`,
+        `  ${relative(repository, manifest.path) || "package.json"}${entry.field && ` ${entry.field}`}: ${entry.name} ${planned(entry, spec(manifest, entry))}`,
       );
-    }
   const writes = new Map<string, Write>(
     pending.map((manifest) => [
       manifest.path,
