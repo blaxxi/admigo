@@ -1,0 +1,263 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - .github/ISSUE_TEMPLATE/**
+      - .github/DISCUSSION_TEMPLATE/**
+      - .github/PULL_REQUEST_TEMPLATE.md
+  pull_request:
+    paths-ignore:
+      - .github/ISSUE_TEMPLATE/**
+      - .github/DISCUSSION_TEMPLATE/**
+      - .github/PULL_REQUEST_TEMPLATE.md
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: playwright
+        run: echo "version=$(pnpm --filter @admigo/ui exec playwright --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+      - id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @admigo/ui exec playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @admigo/ui exec playwright install-deps chromium
+      - run: pnpm test -- --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml
+      - name: Check date formatters across time zones
+        run: |
+          for zone in UTC Europe/Lisbon America/Los_Angeles; do
+            TZ="$zone" pnpm exec vitest run --project ui-node test/shared/lib/format.test.ts
+          done
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-failures
+          path: |
+            test-results/
+            .vitest/attachments/
+          if-no-files-found: ignore
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm release:check
+      - run: pnpm check:packages
+      - run: pnpm format:check
+      - run: node tooling/llms-full.mjs --check
+      - run: pnpm example:lumen:config
+      - run: git diff --exit-code -- examples/lumen-store/contract/src/lumen.generated.ts
+      - run: pnpm example:lumen:admin:generate
+      - run: git diff --exit-code -- examples/lumen-store/admin/src/admin.generated.ts
+      - run: pnpm example:fleetwatch:admin:generate
+      - run: git diff --exit-code -- examples/fleetwatch/admin/src/admin.generated.ts
+
+  cli-install:
+    name: CLI and MCP install / ${{ matrix.os }} / ${{ matrix.manager }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
+        manager: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["pnpm","npm","yarn","yarn@berry","bun"]' || '["pnpm"]') }}
+    env:
+      ADMIGO_E2E_MANAGER: ${{ matrix.manager }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: matrix.manager == 'bun'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.12
+      - id: npm-cache
+        if: matrix.manager == 'npm'
+        shell: bash
+        run: echo "path=$(npm config get cache)" >> "$GITHUB_OUTPUT"
+      - id: npm-restore
+        if: matrix.manager == 'npm'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.npm-cache.outputs.path }}
+          key: install-${{ runner.os }}-node24-npm-${{ hashFiles('packages/*/package.json', 'packages/cli/src/generation/**', 'packages/cli/templates/**') }}
+          restore-keys: install-${{ runner.os }}-node24-npm-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @admigo/cli exec playwright install --with-deps chromium
+      - run: pnpm --filter @admigo/cli test:e2e
+      - if: always() && matrix.manager == 'npm' && steps.npm-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.npm-cache.outputs.path }}
+          key: ${{ steps.npm-restore.outputs.cache-primary-key }}
+
+  contributors:
+    name: Contributor / ${{ matrix.manager }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - manager: npm
+            install: npm install
+            run: npm run
+            cache: ~/.npm
+          - manager: pnpm
+            install: pnpm install --frozen-lockfile
+            run: pnpm run
+          - manager: yarn-classic
+            install: yarn install --non-interactive
+            run: yarn run
+            cache: ~/.cache/yarn
+            yarn: yarn@1.22.22
+          - manager: yarn-berry
+            install: yarn install
+            run: yarn run
+            cache: ~/.yarn/berry/cache
+            yarn: "@yarnpkg/cli-dist@4.18.1"
+          - manager: bun
+            install: bun install
+            run: bun run
+            cache: ~/.bun/install/cache
+    env:
+      YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: matrix.manager == 'pnpm'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - if: matrix.yarn
+        run: npm install --global '${{ matrix.yarn }}' --force
+      - if: matrix.manager == 'bun'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.12
+      - id: cache
+        run: |
+          if [ '${{ matrix.manager }}' = pnpm ]; then
+            echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+          elif [ '${{ matrix.manager }}' = yarn-classic ]; then
+            echo "path=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
+          elif [ '${{ matrix.manager }}' = yarn-berry ]; then
+            echo "path=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+          else
+            echo 'path=${{ matrix.cache }}' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.cache.outputs.path }}
+          key: contributor-${{ runner.os }}-node24-${{ matrix.manager }}-${{ hashFiles('pnpm-lock.yaml', '**/package.json', '.yarnrc.yml', 'pnpm-workspace.yaml') }}
+          restore-keys: contributor-${{ runner.os }}-node24-${{ matrix.manager }}-
+      - run: ${{ matrix.install }}
+        if: matrix.manager != 'bun'
+      - name: Install with Bun's own lockfile
+        if: matrix.manager == 'bun'
+        run: |
+          mv pnpm-lock.yaml pnpm-lock.yaml.saved
+          trap 'mv pnpm-lock.yaml.saved pnpm-lock.yaml' EXIT
+          bun install
+      - run: ${{ matrix.run }} browsers:install --with-deps
+        if: matrix.manager != 'npm'
+      - run: npm run browsers:install -- --with-deps
+        if: matrix.manager == 'npm'
+      - run: ${{ matrix.run }} lint
+      - run: ${{ matrix.run }} typecheck
+      - run: ${{ matrix.run }} test
+      - run: ${{ matrix.run }} build
+      - run: git diff --exit-code -- pnpm-lock.yaml
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contributor-${{ matrix.manager }}-failures
+          path: |
+            test-results/
+            .vitest/attachments/
+          if-no-files-found: ignore
+
+  contract-lumen:
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: examples/lumen-store/compose.yaml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @admigo/core build
+      - run: docker compose -f "$COMPOSE_FILE" up -d --build --wait
+      - run: pnpm example:lumen:test
+      - run: docker compose -f "$COMPOSE_FILE" exec -T app vendor/bin/pint --test
+      - run: pnpm example:lumen:spec
+      - run: git diff --exit-code -- packages/core/test/fixtures/lumen-store.openapi.json
+      - run: docker compose -f "$COMPOSE_FILE" exec -T app php artisan migrate:fresh --seed --force
+      - run: pnpm --filter lumen-store-contract test
+      - if: always()
+        run: docker compose -f "$COMPOSE_FILE" down -v
+
+  public-audit:
+    name: Public repository audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install Gitleaks and scan secrets (v3.0.0)
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Audit complete history and working files
+        if: ${{ !cancelled() }}
+        run: |
+          rm -f results.sarif
+          pnpm audit:public --require-gitleaks
+      - name: Smoke-test the full repository audit
+        run: pnpm audit:smoke

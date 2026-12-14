@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    { "key": "w-1", "attributes": { "label": "Amber", "status": "active", "rank": 30 } },
+    { "key": "w-2", "attributes": { "label": "Birch", "status": "draft", "rank": 10 } },
+    { "key": "w-3", "attributes": { "label": "Cobalt", "status": "active", "rank": 20 } }
+  ],
+  "notes": [
+    { "id": 1, "name": "Arrival", "status": "active" },
+    { "id": 2, "name": "Dispatch", "status": "draft" },
+    { "id": 3, "name": "Receipt", "status": "active" }
+  ]
+}

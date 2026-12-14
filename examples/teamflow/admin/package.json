@@ -1,0 +1,47 @@
+{
+  "name": "teamflow-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wireit",
+    "build": "wireit",
+    "typecheck": "wireit"
+  },
+  "dependencies": {
+    "@admigo/core": "1.0.0-beta.0",
+    "@admigo/ui": "1.0.0-beta.0",
+    "@thesvg/react": "^4.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.6"
+  },
+  "version": "0.0.0",
+  "wireit": {
+    "build": {
+      "command": "vite build",
+      "dependencies": [
+        "../../../packages/ui:build"
+      ]
+    },
+    "typecheck": {
+      "command": "tsc --noEmit -p tsconfig.json",
+      "dependencies": [
+        "../../../packages/ui:build"
+      ]
+    },
+    "dev": {
+      "command": "vite",
+      "dependencies": [
+        "../../../packages/ui:build"
+      ],
+      "service": true
+    }
+  }
+}

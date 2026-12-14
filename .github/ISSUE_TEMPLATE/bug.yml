@@ -1,0 +1,86 @@
+name: Bug report
+description: Report a reproducible problem in Admigo.
+title: "Bug: "
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. For questions and setup help, use
+        [Discussions](https://github.com/blaxxi/admigo/discussions). Report vulnerabilities
+        privately through [Security Advisories](https://github.com/blaxxi/admigo/security/advisories/new).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you start
+      options:
+        - label: I searched the existing issues and discussions and found no report of this problem.
+          required: true
+        - label: I reproduced it on the latest `1.0.0-beta.N` release.
+          required: true
+        - label: This report contains no credentials, tokens or personal data.
+          required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: Which packages are involved? Pick every one that applies.
+      multiple: true
+      options:
+        - "@admigo/core"
+        - "@admigo/ui"
+        - "@admigo/cli"
+        - "@admigo/mcp"
+        - "create-admigo"
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Backend adapter
+      options:
+        - OpenAPI / REST adapter
+        - PostgREST adapter
+        - GraphQL adapter
+        - Own adapter
+        - Not related to an adapter
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "1.0.0-beta.0"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Node version, package manager, OS, browser, backend framework and coding agent if one was involved.
+      placeholder: |
+        Node 24.x, pnpm 12, macOS, Chrome
+        Laravel 13 with Sanctum
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: A minimal reproduction link or exact steps. One of the demos in `examples/` makes a good starting point.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include errors, `admigo doctor` or `admigo check ui` output, and screenshots with credentials and personal data removed.
+    validations:
+      required: true

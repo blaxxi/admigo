@@ -1,0 +1,27 @@
+@layer admigo, admigo-theme;
+@import "@admigo/ui/fonts/ibm-plex-sans.css";
+@import "@admigo/ui/fonts/ibm-plex-mono.css";
+
+@layer admigo-theme {
+  :root {
+    --admigo-accent: oklch(0.52 0.132 152);
+    --admigo-on-accent: oklch(1 0 0);
+    --admigo-neutral-hue: 150;
+    --admigo-neutral-chroma: 1;
+    --admigo-surface-inset: 0;
+    --admigo-surface-border: 0;
+    --admigo-surface-shadow: 0;
+    --admigo-sidebar-invert: 0;
+    --admigo-sidebar-tint: 0;
+    --admigo-chart-hue-3: 255;
+    --admigo-chart-hue-4: 45;
+    --admigo-chart-hue-5: 22;
+    --admigo-icon-stroke: 1.75;
+    --admigo-radius: 2px;
+    --admigo-font-sans:
+      "IBM Plex Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+      sans-serif;
+    --admigo-optical-shift: 0px;
+    --admigo-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+}

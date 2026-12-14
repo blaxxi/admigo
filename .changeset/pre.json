@@ -1,0 +1,11 @@
+{
+  "mode": "pre",
+  "tag": "beta",
+  "initialVersions": {
+    "lumen-admin": "0.0.0",
+    "lumen-store-contract": "0.0.0",
+    "@admigo/core": "0.0.0",
+    "@admigo/ui": "0.0.0"
+  },
+  "changesets": []
+}

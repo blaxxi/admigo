@@ -1,0 +1,42 @@
+"area: core":
+  - changed-files:
+      - any-glob-to-any-file: packages/core/**
+"area: ui":
+  - changed-files:
+      - any-glob-to-any-file: packages/ui/**
+"area: cli":
+  - changed-files:
+      - any-glob-to-any-file: packages/cli/**
+"area: mcp":
+  - changed-files:
+      - any-glob-to-any-file: packages/mcp/**
+"area: create-admigo":
+  - changed-files:
+      - any-glob-to-any-file: packages/create-admigo/**
+"adapter: rest":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/core/src/openapi/**
+          - examples/lumen-store/**
+"adapter: postgrest":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/core/src/postgrest/**
+          - examples/teamflow/**
+"adapter: graphql":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/core/src/graphql/**
+          - examples/fleetwatch/**
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "*.md"
+          - docs/**
+          - llms.txt
+          - llms-full.txt
+          - packages/*/README.md
+          - packages/cli/skills/**
+"github actions":
+  - changed-files:
+      - any-glob-to-any-file: .github/**

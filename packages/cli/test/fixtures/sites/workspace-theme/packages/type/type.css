@@ -1,0 +1,6 @@
+@font-face {
+  font-family: "Brand Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./files/brand-sans.woff2") format("woff2");
+}

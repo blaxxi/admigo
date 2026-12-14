@@ -1,0 +1,810 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Namespaced admin API", "version": "0.0.1" },
+  "servers": [{ "url": "http://127.0.0.1:8000/admin-api" }],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "operationId": "Admin Auth Login",
+        "tags": ["Auth"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "Admin Auth Logout",
+        "tags": ["Auth"],
+        "responses": {
+          "204": { "description": "No content" },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/auth/social/{provider}": {
+      "get": {
+        "operationId": "Admin Auth Social",
+        "tags": ["Auth"],
+        "parameters": [
+          { "name": "provider", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/auth/social/{provider}/callback": {
+      "get": {
+        "operationId": "Admin Auth Social Callback",
+        "tags": ["Auth"],
+        "parameters": [
+          { "name": "provider", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/profile/me": {
+      "get": {
+        "operationId": "Admin Profile Me",
+        "tags": ["Profile"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "$ref": "#/components/schemas/ProfileResource" } },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "operationId": "Admin Users List",
+        "tags": ["User"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": ["integer", "null"], "minimum": 1 }
+          },
+          { "name": "sort_by", "in": "query", "schema": { "type": ["string", "null"] } },
+          {
+            "name": "sort_direction",
+            "in": "query",
+            "schema": { "type": ["string", "null"], "enum": ["asc", "desc"] }
+          },
+          { "name": "q", "in": "query", "schema": { "type": ["string", "null"] } },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": { "type": ["string", "null"], "enum": ["admin", "editor", "planner"] }
+          },
+          {
+            "name": "roles",
+            "in": "query",
+            "schema": {
+              "type": ["array", "null"],
+              "items": { "type": "string", "enum": ["admin", "editor", "planner"] }
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "schema": { "type": ["array", "null"], "items": { "type": "integer" } }
+          },
+          {
+            "name": "created_at_from",
+            "in": "query",
+            "schema": { "type": ["string", "null"], "format": "date-time" }
+          },
+          {
+            "name": "created_at_to",
+            "in": "query",
+            "schema": { "type": ["string", "null"], "format": "date-time" }
+          },
+          { "name": "phone_prefix", "in": "query", "schema": { "type": ["string", "null"] } },
+          {
+            "name": "days_since_activity_from",
+            "in": "query",
+            "schema": { "type": ["integer", "null"], "minimum": 0 }
+          },
+          {
+            "name": "days_since_activity_to",
+            "in": "query",
+            "schema": { "type": ["integer", "null"], "minimum": 0 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/UserResource" }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "first": { "type": ["string", "null"] },
+                        "last": { "type": ["string", "null"] },
+                        "prev": { "type": ["string", "null"] },
+                        "next": { "type": ["string", "null"] }
+                      },
+                      "required": ["first", "last", "prev", "next"]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": { "type": "integer" },
+                        "last_page": { "type": "integer" },
+                        "per_page": { "type": "integer" },
+                        "total": { "type": "integer" }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "links", "meta"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/users/{user}": {
+      "get": {
+        "operationId": "Admin Users Show",
+        "tags": ["User"],
+        "parameters": [
+          { "name": "user", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "$ref": "#/components/schemas/UserResource" } },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/user-orders": {
+      "get": {
+        "operationId": "Admin User Orders List",
+        "tags": ["UserOrder"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": ["integer", "null"], "minimum": 1 }
+          },
+          { "name": "sort_by", "in": "query", "schema": { "type": ["string", "null"] } },
+          {
+            "name": "sort_direction",
+            "in": "query",
+            "schema": { "type": ["string", "null"], "enum": ["asc", "desc"] }
+          },
+          {
+            "name": "statuses",
+            "in": "query",
+            "schema": { "type": ["array", "null"], "items": { "type": "string" } }
+          },
+          {
+            "name": "payment_statuses",
+            "in": "query",
+            "schema": {
+              "type": ["array", "null"],
+              "items": { "type": "string", "enum": ["unpaid", "paid"] }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/UserOrderResource" }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "first": { "type": ["string", "null"] },
+                        "last": { "type": ["string", "null"] },
+                        "prev": { "type": ["string", "null"] },
+                        "next": { "type": ["string", "null"] }
+                      },
+                      "required": ["first", "last", "prev", "next"]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": { "type": "integer" },
+                        "last_page": { "type": "integer" },
+                        "per_page": { "type": "integer" },
+                        "total": { "type": "integer" }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "links", "meta"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/user-orders/{userOrder}": {
+      "get": {
+        "operationId": "Admin User Orders Show",
+        "tags": ["UserOrder"],
+        "parameters": [
+          { "name": "userOrder", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "$ref": "#/components/schemas/UserOrderResource" } },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/feedback": {
+      "get": {
+        "operationId": "Admin Feedback List",
+        "tags": ["Feedback"],
+        "parameters": [
+          { "name": "from", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "to", "in": "query", "schema": { "type": "string", "format": "date" } },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["newest", "oldest"] }
+          },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/FeedbackResource" }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "first": { "type": ["string", "null"] },
+                        "last": { "type": ["string", "null"] },
+                        "prev": { "type": ["string", "null"] },
+                        "next": { "type": ["string", "null"] }
+                      },
+                      "required": ["first", "last", "prev", "next"]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": { "type": "integer" },
+                        "last_page": { "type": "integer" },
+                        "per_page": { "type": "integer" },
+                        "total": { "type": "integer" }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "links", "meta"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/referral-awards": {
+      "get": {
+        "operationId": "Admin Referral Awards List",
+        "tags": ["ReferralAward"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": ["integer", "null"], "minimum": 1 }
+          },
+          { "name": "referrer_id", "in": "query", "schema": { "type": ["integer", "null"] } },
+          { "name": "referee_id", "in": "query", "schema": { "type": ["integer", "null"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/ReferralAwardResource" }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "first": { "type": ["string", "null"] },
+                        "last": { "type": ["string", "null"] },
+                        "prev": { "type": ["string", "null"] },
+                        "next": { "type": ["string", "null"] }
+                      },
+                      "required": ["first", "last", "prev", "next"]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": { "type": "integer" },
+                        "last_page": { "type": "integer" },
+                        "per_page": { "type": "integer" },
+                        "total": { "type": "integer" }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "links", "meta"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/flow/cards": {
+      "get": {
+        "operationId": "Flow Cards Index",
+        "tags": ["FlowCard"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/FlowCardResource" }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/flow/cards/{card}": {
+      "get": {
+        "operationId": "Flow Cards Show",
+        "tags": ["FlowCard"],
+        "parameters": [
+          { "name": "card", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "$ref": "#/components/schemas/FlowCardResource" } },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/flow/team": {
+      "get": {
+        "operationId": "Flow Team Index",
+        "tags": ["FlowSettings"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "integer" },
+                      "name": { "type": ["string", "null"] },
+                      "email": { "type": "string" }
+                    },
+                    "required": ["id", "name", "email"]
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/flow/documents": {
+      "get": {
+        "operationId": "Flow Documents Index",
+        "tags": ["FlowDocument"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/DocumentResource" }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/documents": {
+      "get": {
+        "operationId": "Admin Documents List",
+        "tags": ["Document"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/DocumentResource" }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/contest/winners": {
+      "get": {
+        "operationId": "Quiz Winners Index",
+        "tags": ["Quiz"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/WinnerResource" }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "first": { "type": ["string", "null"] },
+                        "last": { "type": ["string", "null"] },
+                        "prev": { "type": ["string", "null"] },
+                        "next": { "type": ["string", "null"] }
+                      },
+                      "required": ["first", "last", "prev", "next"]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": { "type": "integer" },
+                        "last_page": { "type": "integer" },
+                        "per_page": { "type": "integer" },
+                        "total": { "type": "integer" }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "links", "meta"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/stats/daily-stats": {
+      "get": {
+        "operationId": "Admin Daily Stats",
+        "tags": ["Stat"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "day": { "type": "string" },
+                      "users_count": { "type": "integer" }
+                    },
+                    "required": ["day", "users_count"]
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/service-accounts": {
+      "get": {
+        "operationId": "Admin Service Accounts List",
+        "tags": ["ServiceAccount"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "connected": { "type": "boolean" },
+                      "identifier": { "type": ["string", "null"] }
+                    },
+                    "required": ["connected", "identifier"]
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/user-groups": {
+      "get": {
+        "operationId": "Admin User Groups List",
+        "tags": ["UserGroup"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/UserGroupResource" }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/user-groups/{userGroup}": {
+      "get": {
+        "operationId": "Admin User Groups Show",
+        "tags": ["UserGroup"],
+        "parameters": [
+          { "name": "userGroup", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "$ref": "#/components/schemas/UserGroupResource" } },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    },
+    "/user-groups/{userGroup}/users-ids": {
+      "get": {
+        "operationId": "Admin User Groups Users Ids",
+        "tags": ["UserGroup"],
+        "parameters": [
+          { "name": "userGroup", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "data": { "type": "array" } } }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationException" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProfileResource": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": ["string", "null"] },
+          "email": { "type": "string" },
+          "role": { "type": ["string", "null"], "enum": ["admin", "editor", "planner"] }
+        },
+        "required": ["id", "name", "email", "role"],
+        "title": "ProfileResource"
+      },
+      "UserResource": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": ["string", "null"] },
+          "email": { "type": "string" },
+          "role": { "type": ["string", "null"], "enum": ["admin", "editor", "planner"] },
+          "created_at": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "required": ["id", "name", "email", "role", "created_at"],
+        "title": "UserResource"
+      },
+      "UserOrderResource": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "amount": { "type": "integer" },
+          "status": { "type": "string" },
+          "payment_status": { "type": "string", "enum": ["unpaid", "paid"] }
+        },
+        "required": ["id", "amount", "status", "payment_status"],
+        "title": "UserOrderResource"
+      },
+      "FeedbackResource": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "rating": { "type": ["integer", "null"] },
+          "created_at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "rating", "created_at"],
+        "title": "FeedbackResource"
+      },
+      "ReferralAwardResource": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "amount": { "type": "integer" },
+          "status": { "type": "string" }
+        },
+        "required": ["id", "amount", "status"],
+        "title": "ReferralAwardResource"
+      },
+      "FlowCardResource": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "stage": { "type": "string" }
+        },
+        "required": ["id", "title", "stage"],
+        "title": "FlowCardResource"
+      },
+      "DocumentResource": {
+        "type": "object",
+        "properties": { "id": { "type": "integer" }, "title": { "type": "string" } },
+        "required": ["id", "title"],
+        "title": "DocumentResource"
+      },
+      "WinnerResource": {
+        "type": "object",
+        "properties": { "id": { "type": "integer" }, "place": { "type": "integer" } },
+        "required": ["id", "place"],
+        "title": "WinnerResource"
+      },
+      "UserGroupResource": {
+        "type": "object",
+        "properties": { "id": { "type": "integer" }, "name": { "type": "string" } },
+        "required": ["id", "name"],
+        "title": "UserGroupResource"
+      }
+    },
+    "responses": {
+      "AuthenticationException": {
+        "description": "Unauthenticated",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "message": { "type": "string" } },
+              "required": ["message"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

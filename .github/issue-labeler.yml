@@ -1,0 +1,16 @@
+"area: core":
+  - '### Package\s+[^#]*@admigo/core'
+"area: ui":
+  - '### Package\s+[^#]*@admigo/ui'
+"area: cli":
+  - '### Package\s+[^#]*@admigo/cli'
+"area: mcp":
+  - '### Package\s+[^#]*@admigo/mcp'
+"area: create-admigo":
+  - '### Package\s+[^#]*create-admigo'
+"adapter: rest":
+  - '### Backend adapter\s+OpenAPI / REST adapter'
+"adapter: postgrest":
+  - '### Backend adapter\s+PostgREST adapter'
+"adapter: graphql":
+  - '### Backend adapter\s+GraphQL adapter'

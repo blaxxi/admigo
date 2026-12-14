@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      !github.event.repository.private &&
+      vars.BETA_RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: npm-beta
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    env:
+      BETA_RELEASE_ENABLED: ${{ vars.BETA_RELEASE_ENABLED }}
+      NPM_CONFIG_PROVENANCE: "true"
+      NPM_CONFIG_TAG: beta
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Require the checked commit to remain current
+        run: |
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install the trusted publishing client
+        run: npm install --global npm@11.13.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release:check
+      - run: pnpm --filter './packages/*' --if-present build
+      - run: pnpm check:packages
+      - uses: changesets/action@v1
+        with:
+          version: pnpm release:version
+          publish: pnpm release:publish
+          commit: "chore: version beta packages"
+          title: "chore: version beta packages"
+          branch: main
+          createGithubReleases: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

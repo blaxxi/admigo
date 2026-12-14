@@ -1,0 +1,135 @@
+{
+  "paths": [
+    {
+      "path": "examples/lumen-store/.env.example",
+      "reason": "Intended public example: empty application key and local demo database values only. Contents remain subject to all content and secret scans."
+    },
+    {
+      "path": "examples/lumen-store/admin/.env.example",
+      "reason": "Intended public example: localhost URL and fictional local demo login only. Contents remain subject to all content and secret scans."
+    },
+    {
+      "path": "examples/fleetwatch/admin/.env.example",
+      "reason": "Intended public example: the fictional local Keycloak demo login documented in the Fleetwatch README only. Contents remain subject to all content and secret scans."
+    },
+    {
+      "path": "examples/teamflow/admin/.env.example",
+      "reason": "Intended public example: fictional local demo login for the Teamflow stack only. Contents remain subject to all content and secret scans."
+    },
+    {
+      "path": "AGENTS.md",
+      "reason": "Public contributor instructions covering repository commands, package layout and contribution rules; content and secrets remain audited."
+    }
+  ],
+  "history": [
+    {
+      "path": "packages/ui/src/shared/ui/reui/examples/c-data-grid-21.tsx",
+      "blobs": [
+        "db1231cd4bc867d157cf3327e9e70e873c165087",
+        "1649607b3a9da5ede97796b7a8d843c0f197cafe",
+        "f65c4a326aca7a568b6060f980ae4d9e7dd3d1c9"
+      ],
+      "reason": "Reviewed third-party ReUI demo company data, not a development trace. Current demo company is fictional; only these exact historical blobs at this path are exempt from the content-term check."
+    },
+    {
+      "path": "packages/ui/src/shared/ui/reui/examples/c-filters-7.tsx",
+      "blobs": [
+        "d7e0bf669aa7cffe1bd724c6ee8ddf5fdfae824b",
+        "0fe7bf18825081229899f29f482b1f04b931592d",
+        "4e798a6fc62dfb586c48e6bd9af0e78c275f68da"
+      ],
+      "reason": "Reviewed third-party ReUI demo email data, not a development trace. Current demo email uses example.com; only these exact historical blobs at this path are exempt from the content-term check."
+    },
+    {
+      "path": "examples/lumen-store/.gitignore",
+      "blobs": ["7be55e2e8ade2e77ac992ee9e5c1bb66cfab2f5b"],
+      "reason": "Reviewed historical starter ignore rules for local editor and agent directories. These belong in the local Git exclude; current tracked ignore files must still pass all checks."
+    },
+    {
+      "path": "packages/cli/src/commands/upgrade.ts",
+      "blobs": [
+        "80a8136f1b0788e895d7a0971e3ecab09f2a0602",
+        "96cefcb196820c718a0dbb01eb84f039c0ed178a"
+      ],
+      "reason": "Reviewed supported client skill directory, the same identifier integrations.ts lists; the current file reads the client list instead. Only these exact historical blobs are exempt."
+    },
+    {
+      "path": "packages/cli/test/integrations.test.ts",
+      "blobs": [
+        "580125befcf391e80e413c5e7388008c05d6d075",
+        "cd2f4ad12fe5e26a85609f72a904606c10720ad5"
+      ],
+      "reason": "Reviewed supported client identifier in an MCP configuration test, as in integrations.ts; the current test uses another client. Only these exact historical blobs are exempt."
+    }
+  ],
+  "productLines": [
+    {
+      "path": "packages/cli/src/commands/integrations.ts",
+      "hashes": [
+        "09e8a1a76a92e5a0a668aa08770899bccf2c6e635cf7f051b9c8b44824eedd68",
+        "25bf49d7afd220cd00fbb98766f4d32d533a8e4cb41af755fd9bca9bfc2fbaa8",
+        "3e234fa40b374dc6392b86ca9b8a2626c2663588f68f91cfdc013073fde3a0bc",
+        "83f7ab3c34497c19c4ff4e2f61034ac5884d429bc6ee8ca1d1e0cf1e3069576a",
+        "a7bc04a040b7ebb2e83c865a6130b5752a01abd6f789ec2c7a324fa999335e28",
+        "ab1ccfc43f768ca4b310c60f8531cf20c7d7fb7769fde74f7f9dfb5a14c26b01",
+        "fd4c67fed1fad26abffb84da214112fc1d9028b0915a1525360f15d0e7f1c44f",
+        "feecde3b2dac563d09cc4b3a1eb587cf195b7d41ea06b948802d917791bacc03"
+      ],
+      "reason": "Reviewed supported client identifiers, client configuration and skill paths, and official client documentation links."
+    },
+    {
+      "path": "packages/cli/test/integrations.test.ts",
+      "hashes": [
+        "0843415f60e25c0fddedaec2719a4e658d99535f6db26935737d315fffa9214f",
+        "331c9cdc6244152bce0c68a095affd379ead57864b1981d1e459bac4311a1c54",
+        "9441912cf0d92b251b33708cbb714f4892bd28a48e8686057fc03d03d57fbbff",
+        "ce5dd7bd0e0e4d02f7166e453ce491dac743e01f4b38d993d11c9b20d8a9f680",
+        "f4a6a6cc265750078a195e09e5ef30b05dbbebfbde51234fdd41adf62a1a397e"
+      ],
+      "reason": "Reviewed supported client identifiers, client configuration and skill paths, and official client documentation links."
+    },
+    {
+      "path": "packages/cli/test/install.e2e.ts",
+      "hashes": ["c6bf13fa76aef80d26a9c1fc6d26bcd9e8ea890e4765f81ef50e9e8d0083fe21"],
+      "reason": "Reviewed supported client identifier passed to the packaged MCP config writer."
+    },
+    {
+      "path": "packages/cli/README.md",
+      "hashes": [
+        "23ace6249c358df7151bf48842c892b78219b65cf0121da16744a597f9dcbc3d",
+        "39c08c59b1e68b57f8aa53be162f6f2903532724df0d9a4f7672604b3e7961da",
+        "5923fa95aebd416fae1a5bf96baf2bca9edf4130159d4ba3e39bc49095a0cb58",
+        "94143fc74886468d50f87ba816172e349cc245db8613e39f9a800cdbcf0cd9b0",
+        "c489a87e63439557811c21ac245a84fff35b4c2b7a6a2154c1844dcb0f2aa62c",
+        "c636c3b8b26e274d337f9e7b283cb92f61b31696f20447bbba77450827caa78b"
+      ],
+      "reason": "Reviewed supported client identifiers, client configuration and skill paths, and official client documentation links."
+    },
+    {
+      "path": "packages/mcp/README.md",
+      "hashes": [
+        "50d6c15de842e3a1d27c397b21402eb37caac66d7cd9c74be85b8126d0fa12b0",
+        "c68b7fb36eff65464ae3b069a32a806a9f1ddec02847e845c4b0a18263c79f17"
+      ],
+      "reason": "Reviewed supported client identifiers, client configuration and skill paths, and official client documentation links."
+    },
+    {
+      "path": "llms-full.txt",
+      "hashes": [
+        "50d6c15de842e3a1d27c397b21402eb37caac66d7cd9c74be85b8126d0fa12b0",
+        "c68b7fb36eff65464ae3b069a32a806a9f1ddec02847e845c4b0a18263c79f17"
+      ],
+      "reason": "Reviewed supported client identifiers, client configuration and skill paths, and official client documentation links."
+    },
+    {
+      "path": "README.md",
+      "hashes": [
+        "4078a53fabf3ba92d3b78a66a1470ccbef2ed43e24244ff180ec89959305b565",
+        "3d9274e6e33207b9db840d40541d4829b2beeeea91f0236787aae85fdc0f1796",
+        "28b0d35b9b3d4ed6c5a3338ecf992cb76ebf82c32e438e8f0ca2e85f36387acc",
+        "7a3f04792e91e20648c0170525569e73f21c2a5401515f628469cde0abf24669"
+      ],
+      "reason": "Reviewed supported client identifiers, client configuration and skill paths, and official client documentation links."
+    }
+  ]
+}

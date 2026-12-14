@@ -1,0 +1,142 @@
+{
+  "name": "admigo",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "scripts": {
+    "lint": "wireit",
+    "typecheck": "wireit",
+    "test": "wireit",
+    "api:update": "vitest run packages/core/test/api-report.test.ts packages/cli/test/api-report.test.ts --update",
+    "build": "wireit",
+    "format": "node tooling/format.mjs --write",
+    "format:check": "node tooling/format.mjs --check",
+    "example:lumen": "docker compose -f examples/lumen-store/compose.yaml up --build -d --wait && docker compose -f examples/lumen-store/compose.yaml exec app php artisan migrate:fresh --seed --force",
+    "example:lumen:test": "sh examples/lumen-store/tooling/test-postgres.sh",
+    "example:lumen:spec": "docker compose -f examples/lumen-store/compose.yaml exec -T app sh tooling/export-spec.sh | prettier --stdin-filepath packages/core/test/fixtures/lumen-store.openapi.json > packages/core/test/fixtures/lumen-store.openapi.json",
+    "example:lumen:config": "node examples/lumen-store/contract/scripts/generate-config.ts examples/lumen-store/contract/src/overrides.ts | prettier --stdin-filepath examples/lumen-store/contract/src/lumen.generated.ts > examples/lumen-store/contract/src/lumen.generated.ts",
+    "example:lumen:down": "docker compose -f examples/lumen-store/compose.yaml down",
+    "example:lumen:admin": "wireit",
+    "example:lumen:admin:generate": "node examples/lumen-store/contract/scripts/generate-config.ts examples/lumen-store/admin/src/admin.config.ts | prettier --stdin-filepath examples/lumen-store/admin/src/admin.generated.ts > examples/lumen-store/admin/src/admin.generated.ts",
+    "visual:lint": "cd packages/ui && node --run visual:lint --",
+    "postinstall": "simple-git-hooks",
+    "browsers:install": "cd packages/ui && node --run browsers:install --",
+    "changeset": "changeset",
+    "release:version": "node tooling/check-beta.mjs && changeset version && node tooling/check-beta.mjs && pnpm install --lockfile-only",
+    "example:fleetwatch": "docker compose -p fleetwatch -f examples/fleetwatch/compose.yaml up --build -d --wait && docker compose -p fleetwatch -f examples/fleetwatch/compose.yaml exec -T api uv run --frozen python -m fleetwatch.seed",
+    "example:fleetwatch:down": "docker compose -p fleetwatch -f examples/fleetwatch/compose.yaml down",
+    "example:fleetwatch:test": "sh examples/fleetwatch/tooling/test.sh",
+    "example:fleetwatch:schema": "docker compose -p fleetwatch -f examples/fleetwatch/compose.yaml exec -T api uv run --frozen python -m fleetwatch.export_schema | prettier --stdin-filepath packages/core/test/fixtures/fleetwatch.graphql > packages/core/test/fixtures/fleetwatch.graphql",
+    "example:fleetwatch:admin": "wireit",
+    "example:fleetwatch:admin:generate": "node examples/fleetwatch/admin/scripts/generate-config.ts | prettier --stdin-filepath examples/fleetwatch/admin/src/admin.generated.ts > examples/fleetwatch/admin/src/admin.generated.ts",
+    "example:teamflow": "node examples/teamflow/tooling/run.ts up",
+    "example:teamflow:down": "docker compose -p teamflow -f examples/teamflow/compose.yaml down",
+    "example:teamflow:test": "node examples/teamflow/tooling/run.ts test",
+    "example:teamflow:spec": "node examples/teamflow/tooling/run.ts spec",
+    "example:teamflow:admin": "wireit",
+    "example:teamflow:admin:generate": "node examples/teamflow/admin/scripts/generate-config.ts | prettier --stdin-filepath examples/teamflow/admin/src/admin.generated.ts > examples/teamflow/admin/src/admin.generated.ts",
+    "release:check": "node tooling/check-beta.mjs",
+    "release:publish": "node tooling/publish-beta.mjs",
+    "check:packages": "node tooling/check-packages.mjs",
+    "audit:public": "node tooling/audit-public.mjs",
+    "audit:smoke": "node --test tooling/audit-public.smoke.js"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@changesets/cli": "^2.31.1",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-better-tailwindcss": "^4.11.0",
+    "eslint-plugin-boundaries": "^7.4.2",
+    "eslint-plugin-i18next": "^6.1.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "lint-staged": "^17.6.0",
+    "prettier": "^3.9.10",
+    "publint": "^0.3.25",
+    "simple-git-hooks": "^2.14.0",
+    "tsdown": "^0.23.7",
+    "typescript": "^6",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "wireit": "^0.15.0",
+    "yaml": "^2.9.1"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "node node_modules/lint-staged/bin/lint-staged.js --no-stash",
+    "commit-msg": "node tooling/commit-msg.mjs \"$1\""
+  },
+  "workspaces": [
+    "packages/*",
+    "templates/*",
+    "examples/*/contract",
+    "examples/*/admin"
+  ],
+  "wireit": {
+    "lint": {
+      "command": "eslint --max-warnings 0 packages tooling \"examples/teamflow/**/*.ts\" \"examples/*/contract/**/*.ts\" \"examples/*/admin/**/*.{ts,tsx}\" \"*.js\" \"*.ts\"",
+      "dependencies": [
+        "./packages/ui:steiger"
+      ]
+    },
+    "typecheck": {
+      "dependencies": [
+        "./packages/core:typecheck",
+        "./packages/ui:typecheck",
+        "./examples/lumen-store/contract:typecheck",
+        "./examples/lumen-store/admin:typecheck",
+        "./examples/teamflow/admin:typecheck",
+        "./examples/fleetwatch/admin:typecheck",
+        "./packages/cli:typecheck",
+        "./packages/create-admigo:typecheck",
+        "./packages/mcp:typecheck"
+      ],
+      "command": "tsc -p examples/teamflow/tsconfig.json"
+    },
+    "test": {
+      "command": "vitest run --maxWorkers=4",
+      "dependencies": [
+        "./packages/core:build",
+        "./packages/ui:build",
+        "./packages/cli:build",
+        "./packages/create-admigo:build",
+        "./packages/mcp:build"
+      ]
+    },
+    "build": {
+      "dependencies": [
+        "./packages/core:build",
+        "./packages/ui:build",
+        "./examples/lumen-store/admin:build",
+        "./examples/teamflow/admin:build",
+        "./examples/fleetwatch/admin:build",
+        "./packages/cli:build",
+        "./packages/create-admigo:build",
+        "./packages/mcp:build"
+      ]
+    },
+    "example:lumen:admin": {
+      "dependencies": [
+        "./packages/ui:dev",
+        "./examples/lumen-store/admin:dev"
+      ]
+    },
+    "example:teamflow:admin": {
+      "dependencies": [
+        "./packages/ui:dev",
+        "./examples/teamflow/admin:dev"
+      ]
+    },
+    "example:fleetwatch:admin": {
+      "dependencies": [
+        "./packages/ui:dev",
+        "./examples/fleetwatch/admin:dev"
+      ]
+    }
+  }
+}

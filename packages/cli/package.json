@@ -1,0 +1,159 @@
+{
+  "name": "@admigo/cli",
+  "version": "1.0.0-beta.0",
+  "description": "Admin panel your AI agent installs for any existing API. Installer and maintenance commands.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "admigo": "./dist/bin.mjs"
+  },
+  "exports": {
+    "./run": {
+      "types": "./dist/run.d.mts",
+      "default": "./dist/run.mjs"
+    },
+    "./operations": {
+      "types": "./dist/operations.d.mts",
+      "default": "./dist/operations.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "templates",
+    "skills"
+  ],
+  "scripts": {
+    "build": "wireit",
+    "typecheck": "wireit",
+    "test:e2e": "wireit",
+    "prepublishOnly": "node ../../tooling/release-guard.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.0.0",
+    "@decimalturn/toml-patch": "^3.3.5",
+    "@web3-storage/parse-link-header": "^3.1.0",
+    "citty": "^0.2.0",
+    "colorjs.io": "^0.7.1",
+    "defu": "^6.1.7",
+    "diff": "^8.0.0",
+    "dot-prop": "^10.2.0",
+    "enhanced-resolve": "^5.26.1",
+    "es-toolkit": "^1.53.2",
+    "fastest-levenshtein": "^1.0.16",
+    "graphql": "^16.15.0",
+    "htmlparser2": "^12.0.0",
+    "jiti": "^2.6.1",
+    "jsonc-parser": "^3.3.1",
+    "magicast": "^0.5.0",
+    "p-limit": "^7.3.3",
+    "package-manager-detector": "^1.10.0",
+    "picomatch": "^4.0.3",
+    "pluralize-esm": "^9.0.5",
+    "postcss": "^8.5.32",
+    "prettier": "^3.9.10",
+    "semver": "^7.8.6",
+    "smol-toml": "^1.4.2",
+    "tailwindcss": "^4.3.5",
+    "tinyexec": "^1.0.2",
+    "tinyglobby": "^0.2.15",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "@admigo/core": "1.0.0-beta.0"
+  },
+  "peerDependencies": {
+    "@axe-core/playwright": ">=4.10.0",
+    "playwright": ">=1.50.0"
+  },
+  "peerDependenciesMeta": {
+    "@axe-core/playwright": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@admigo/ui": "1.0.0-beta.0",
+    "@axe-core/playwright": "^4.14.0",
+    "@faker-js/faker": "^10.6.0",
+    "@feature-sliced/steiger-plugin": "^0.8.2",
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^24",
+    "@types/picomatch": "^4.0.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/semver": "^7.8.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "globals": "^17.0.0",
+    "msw": "^3.0.4",
+    "orval": "^8.47.0",
+    "playwright": "^1.65.0",
+    "steiger": "^0.10.0",
+    "tsdown": "^0.23.7",
+    "typescript": "^6",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "wireit": {
+    "build": {
+      "command": "tsdown",
+      "dependencies": [
+        "../core:build",
+        "../ui:build"
+      ]
+    },
+    "typecheck": {
+      "command": "tsc --noEmit && tsc --noEmit -p templates/tsconfig.json",
+      "dependencies": [
+        "build",
+        "../ui:build"
+      ]
+    },
+    "test:e2e": {
+      "command": "vitest run --config vitest.e2e.config.ts",
+      "dependencies": [
+        "build",
+        "../ui:build",
+        "../create-admigo:build",
+        "../mcp:build"
+      ]
+    }
+  },
+  "keywords": [
+    "admin",
+    "admin-panel",
+    "dashboard",
+    "back-office",
+    "crud",
+    "openapi",
+    "graphql",
+    "postgrest",
+    "mcp",
+    "shadcn",
+    "react"
+  ],
+  "homepage": "https://admigo.dev",
+  "bugs": {
+    "url": "https://github.com/blaxxi/admigo/issues"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blaxxi/admigo.git",
+    "directory": "packages/cli"
+  }
+}

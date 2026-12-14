@@ -1,0 +1,212 @@
+[
+  {
+    "name": "should_detect_layout_when_npm_single_app",
+    "files": {
+      "package.json": "{\"packageManager\":\"npm@11.0.0\"}",
+      "package-lock.json": "{}"
+    },
+    "manager": "npm",
+    "layout": "single",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_pnpm_workspace_from_nested_app",
+    "files": {
+      "package.json": "{}",
+      "pnpm-workspace.yaml": "packages:\n  - apps/*\n",
+      "pnpm-lock.yaml": "lockfileVersion: '9.0'",
+      "apps/web/package.json": "{}"
+    },
+    "cwd": "apps/web",
+    "manager": "pnpm",
+    "layout": "workspace",
+    "directory": "apps/admin"
+  },
+  {
+    "name": "should_detect_layout_when_npm_workspaces",
+    "files": {
+      "package.json": "{\"packageManager\":\"npm@11.0.0\",\"workspaces\":[\"apps/*\"]}"
+    },
+    "manager": "npm",
+    "layout": "workspace",
+    "directory": "apps/admin"
+  },
+  {
+    "name": "should_detect_layout_when_yarn_classic",
+    "files": {
+      "package.json": "{\"packageManager\":\"yarn@1.22.22\",\"workspaces\":{\"packages\":[\"packages/*\"]}}",
+      "yarn.lock": ""
+    },
+    "manager": "yarn",
+    "layout": "workspace",
+    "directory": "apps/admin"
+  },
+  {
+    "name": "should_detect_layout_when_yarn_4_pnp",
+    "files": {
+      "package.json": "{\"packageManager\":\"yarn@4.9.1\",\"workspaces\":[\"apps/*\"]}",
+      ".yarnrc.yml": "nodeLinker: pnp",
+      ".pnp.cjs": "",
+      "yarn.lock": "__metadata:\n  version: 8"
+    },
+    "manager": "yarn@berry",
+    "layout": "workspace",
+    "directory": "apps/admin"
+  },
+  {
+    "name": "should_detect_layout_when_bun_workspace",
+    "files": {
+      "package.json": "{\"packageManager\":\"bun@1.2.0\",\"workspaces\":[\"apps/*\"]}",
+      "bun.lock": "{}"
+    },
+    "manager": "bun",
+    "layout": "workspace",
+    "directory": "apps/admin"
+  },
+  {
+    "name": "should_detect_layout_when_turbo",
+    "files": {
+      "package.json": "{\"packageManager\":\"pnpm@10.0.0\"}",
+      "turbo.json": "{}"
+    },
+    "manager": "pnpm",
+    "layout": "single",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_nx",
+    "files": {
+      "package.json": "{\"packageManager\":\"npm@11.0.0\"}",
+      "nx.json": "{}"
+    },
+    "manager": "npm",
+    "layout": "single",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_laravel_monolith",
+    "files": {
+      "composer.json": "{\"require\":{\"laravel/framework\":\"^12\"}}",
+      "artisan": ""
+    },
+    "manager": "npm",
+    "layout": "monolith",
+    "directory": "resources/admin"
+  },
+  {
+    "name": "should_detect_layout_when_fastapi_monolith",
+    "files": {
+      "pyproject.toml": "dependencies = ['fastapi']"
+    },
+    "manager": "npm",
+    "layout": "monolith",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_rails_monolith",
+    "files": {
+      "Gemfile": "gem 'rails'"
+    },
+    "manager": "npm",
+    "layout": "monolith",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_go_monolith",
+    "files": {
+      "go.mod": "module example.com/api"
+    },
+    "manager": "npm",
+    "layout": "monolith",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_split_front_and_back",
+    "files": {
+      "backend/requirements.txt": "django",
+      "frontend/package.json": "{\"packageManager\":\"pnpm@10.0.0\"}"
+    },
+    "manager": "pnpm",
+    "layout": "split",
+    "directory": "frontend/admin"
+  },
+  {
+    "name": "should_detect_layout_when_empty_directory",
+    "files": {},
+    "manager": "npm",
+    "layout": "single",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_laravel_from_routes_subdirectory",
+    "files": {
+      "composer.json": "{\"require\":{\"laravel/framework\":\"^12\"}}",
+      "routes/api.php": ""
+    },
+    "cwd": "routes",
+    "manager": "npm",
+    "layout": "monolith",
+    "directory": "resources/admin"
+  },
+  {
+    "name": "should_detect_layout_when_client_and_server_directories",
+    "files": {
+      "server/go.mod": "module example.test/api",
+      "client/package.json": "{\"packageManager\":\"bun@1.3.0\"}"
+    },
+    "manager": "bun",
+    "layout": "split",
+    "directory": "client/admin"
+  },
+  {
+    "name": "should_detect_layout_when_bun_binary_lockfile",
+    "files": {
+      "package.json": "{}",
+      "bun.lockb": ""
+    },
+    "manager": "bun",
+    "layout": "single",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_django_monolith",
+    "files": {
+      "requirements.txt": "django\ndjangorestframework"
+    },
+    "manager": "npm",
+    "layout": "monolith",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_php_monolith_without_node_manifest",
+    "files": {
+      "composer.json": "{}"
+    },
+    "manager": "npm",
+    "layout": "monolith",
+    "directory": "admin"
+  },
+  {
+    "name": "should_detect_layout_when_nx_with_projects",
+    "files": {
+      "package.json": "{}",
+      "nx.json": "{\"projects\":{\"web\":\"apps/web\"}}"
+    },
+    "manager": "npm",
+    "layout": "workspace",
+    "directory": "apps/admin"
+  },
+  {
+    "name": "should_detect_layout_when_nearest_nested_project_inside_split",
+    "files": {
+      "frontend/package.json": "{}",
+      "backend/go.mod": "module example.test",
+      "frontend/nested/package.json": "{}"
+    },
+    "cwd": "frontend/nested",
+    "manager": "npm",
+    "layout": "single",
+    "directory": "admin",
+    "expectedRoot": "frontend/nested"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "name": "@fixture/brand",
+  "private": true,
+  "exports": {
+    "./theme.css": "./src/theme.css"
+  },
+  "dependencies": {
+    "@fixture/type": "*"
+  }
+}

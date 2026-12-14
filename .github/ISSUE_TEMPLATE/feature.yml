@@ -1,0 +1,63 @@
+name: Feature proposal
+description: Propose a change to Admigo.
+title: "Feature: "
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Early ideas fit best in [Discussions → Ideas](https://github.com/blaxxi/admigo/discussions/new?category=ideas).
+        Open an issue when the task and the change are clear.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you start
+      options:
+        - label: I searched the existing issues and discussions and found no proposal for this.
+          required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: Which packages would change? Pick every one that applies.
+      multiple: true
+      options:
+        - "@admigo/core"
+        - "@admigo/ui"
+        - "@admigo/cli"
+        - "@admigo/mcp"
+        - "create-admigo"
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Backend adapter
+      options:
+        - OpenAPI / REST adapter
+        - PostgREST adapter
+        - GraphQL adapter
+        - Own adapter
+        - Not related to an adapter
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: What task are you trying to complete?
+      description: Describe the API, resource or workflow and what blocks you today.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Proposed behavior
+      description: Explain the smallest change that would help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Include current workarounds and why they are insufficient.

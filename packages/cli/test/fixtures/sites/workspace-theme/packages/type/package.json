@@ -1,0 +1,9 @@
+{
+  "name": "@fixture/type",
+  "private": true,
+  "exports": {
+    ".": {
+      "style": "./type.css"
+    }
+  }
+}

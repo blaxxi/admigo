@@ -1,0 +1,117 @@
+{
+  "name": "@admigo/core",
+  "version": "1.0.0-beta.0",
+  "description": "Admin panel your AI agent installs for any existing API. Core runtime and API adapters.",
+  "keywords": [
+    "admin",
+    "admin-panel",
+    "dashboard",
+    "back-office",
+    "crud",
+    "openapi",
+    "graphql",
+    "postgrest",
+    "mcp",
+    "shadcn",
+    "react"
+  ],
+  "homepage": "https://admigo.dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blaxxi/admigo.git",
+    "directory": "packages/core"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./adapter": {
+      "types": "./dist/adapter/index.d.ts",
+      "default": "./dist/adapter/index.js"
+    },
+    "./openapi": {
+      "types": "./dist/openapi/index.d.ts",
+      "default": "./dist/openapi/index.js"
+    },
+    "./postgrest": {
+      "types": "./dist/postgrest/index.d.ts",
+      "default": "./dist/postgrest/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    },
+    "./graphql": {
+      "types": "./dist/graphql/index.d.ts",
+      "default": "./dist/graphql/index.js"
+    },
+    "./primitives": {
+      "types": "./dist/primitives/index.d.ts",
+      "default": "./dist/primitives/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "wireit",
+    "prepublishOnly": "node ../../tooling/release-guard.mjs"
+  },
+  "dependencies": {
+    "@web3-storage/parse-link-header": "^3.1.0",
+    "dot-prop": "^10.2.0",
+    "es-toolkit": "^1.53.2",
+    "fastest-levenshtein": "^1.0.16",
+    "p-limit": "^7.3.3",
+    "pluralize-esm": "^9.0.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "axios": "^1.21.1",
+    "graphql": "^16.15.0",
+    "msw": "^3.0.4",
+    "type-fest": "^5.10.0",
+    "typescript": "^6"
+  },
+  "peerDependencies": {
+    "axios": "^1.0.0",
+    "graphql": "^16.15.0"
+  },
+  "peerDependenciesMeta": {
+    "axios": {
+      "optional": true
+    },
+    "graphql": {
+      "optional": true
+    }
+  },
+  "wireit": {
+    "typecheck": {
+      "command": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+      "dependencies": [
+        "build"
+      ]
+    }
+  },
+  "bugs": {
+    "url": "https://github.com/blaxxi/admigo/issues"
+  },
+  "types": "./dist/index.d.ts"
+}

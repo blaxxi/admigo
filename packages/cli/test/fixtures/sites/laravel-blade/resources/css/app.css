@@ -1,0 +1,55 @@
+@import "tailwindcss" source(none);
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #edf1f3;
+  --color-surface: #ffffff;
+  --color-ink: #101820;
+  --color-muted: #56636f;
+  --color-line: #d5dce2;
+
+  --color-accent: #0b7285;
+  --color-accent-soft: #daf1f5;
+  --color-accent-ink: #ffffff;
+
+  --color-danger: #c92a2a;
+  --color-warn: #995900;
+  --color-panel: #0b1015;
+  --color-panel-ink: #e8eef2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-paper: #0e1419;
+    --color-surface: #151d25;
+    --color-ink: #e7edf1;
+    --color-muted: #a3afba;
+    --color-line: #293541;
+    --color-accent: #3bc9db;
+    --color-accent-soft: #12343c;
+    --color-accent-ink: #07272d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-paper: #0e1419;
+  --color-surface: #151d25;
+  --color-ink: #e7edf1;
+  --color-muted: #a3afba;
+  --color-line: #293541;
+  --color-accent: #3bc9db;
+  --color-accent-soft: #12343c;
+  --color-accent-ink: #07272d;
+  color-scheme: dark;
+}

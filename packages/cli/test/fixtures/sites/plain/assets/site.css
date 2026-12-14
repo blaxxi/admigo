@@ -1,0 +1,12 @@
+:root {
+  --brand: #e4572e;
+  --text: #24211f;
+  --page: #fbf8f4;
+  --radius: 4px;
+  font-family: "Fira Sans", Helvetica, Arial, sans-serif;
+}
+
+body {
+  color: var(--text);
+  background: var(--page);
+}

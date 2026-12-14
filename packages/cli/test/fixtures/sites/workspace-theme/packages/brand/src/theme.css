@@ -1,0 +1,12 @@
+@import "@fixture/type";
+
+:root {
+  --radius: 0.5rem;
+  --primary: #d9480f;
+  --primary-foreground: #ffffff;
+  --font-sans: "Brand Sans", system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+}

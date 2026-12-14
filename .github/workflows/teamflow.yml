@@ -1,0 +1,47 @@
+name: Teamflow
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - .github/ISSUE_TEMPLATE/**
+      - .github/DISCUSSION_TEMPLATE/**
+      - .github/PULL_REQUEST_TEMPLATE.md
+  pull_request:
+    paths-ignore:
+      - .github/ISSUE_TEMPLATE/**
+      - .github/DISCUSSION_TEMPLATE/**
+      - .github/PULL_REQUEST_TEMPLATE.md
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm example:teamflow
+      - run: pnpm example:teamflow:test
+      - run: pnpm --filter @admigo/core build
+      - run: pnpm exec vitest run packages/core/test/postgrest/integration.test.ts packages/core/test/postgrest/live-contract.integration.test.ts
+        env:
+          TEAMFLOW_REQUIRED: "1"
+      - run: pnpm example:teamflow:spec
+      - run: git diff --exit-code -- packages/core/test/fixtures/teamflow.postgrest.json
+      - if: failure()
+        run: docker compose -p teamflow -f examples/teamflow/compose.yaml logs --no-color
+      - if: always()
+        run: docker compose -p teamflow -f examples/teamflow/compose.yaml down -v

@@ -1,0 +1,217 @@
+import { matchesAny, patternsOf, visibleText } from "./dom.ts";
+import type { Lint, Rule } from "./dom.ts";
+import { bodyRows, CELLS, headerCells, topTables } from "./layout.ts";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/u;
+const SENTENCE = /[.!?:;,]/u;
+const NAME_WORD = /^[\p{Lu}\d][\p{L}\d&'’-]*$/u;
+const LETTER = /\p{L}/u;
+const FILTER_PARAM = /^f\.([^.]+)\./u;
+
+interface Grid {
+  readonly table: Element;
+  readonly heads: readonly string[];
+  readonly rows: readonly (readonly Element[])[];
+  readonly content: readonly number[];
+}
+
+function gridOf(table: Element): Grid {
+  const heads = headerCells(table);
+  const rows = bodyRows(table)
+    .map((row) => [...row.children].filter((cell) => cell.matches(CELLS)))
+    .filter((cells) => cells.length === heads.length);
+  const labels = heads.map((head) => visibleText(head));
+  return {
+    table,
+    heads: labels,
+    rows,
+    content: labels.flatMap((label, index) => (label === "" ? [] : [index])),
+  };
+}
+
+function inRelated(lint: Lint, table: Element): boolean {
+  return table.closest(lint.context.selectors.relatedList) !== null;
+}
+
+function grids(lint: Lint, where: "list" | "related" | "any"): Grid[] {
+  return topTables(lint)
+    .filter((table) => (where === "any" ? true : (where === "related") === inRelated(lint, table)))
+    .map(gridOf)
+    .filter((grid) => grid.rows.length > 0 && grid.content.length > 0);
+}
+
+const EMPTY_CELL = "[data-slot=cell-empty]";
+const TREE_TOGGLE = "[data-slot=tree-toggle]";
+
+function textAt(cells: readonly Element[], index: number): string {
+  const cell = cells[index];
+  if (cell === undefined || cell.querySelector(EMPTY_CELL) !== null) return "";
+  return visibleText(cell).replaceAll(/\s+/gu, " ").trim();
+}
+
+function ownDot(lint: Lint, cell: Element | undefined): boolean {
+  if (cell === undefined) return false;
+  const { dot, mark } = lint.context.selectors;
+  if (cell.querySelector(mark) !== null) return false;
+  return [...cell.querySelectorAll(dot)].some(
+    (found) => found.closest("[data-slot=tag], [data-slot=chip]") === null,
+  );
+}
+
+function isProperName(text: string, maxWords: number): boolean {
+  const words = text.split(" ");
+  return (
+    text !== "" &&
+    !text.startsWith("#") &&
+    !SENTENCE.test(text) &&
+    !EMAIL.test(text) &&
+    LETTER.test(text) &&
+    words.length <= maxWords &&
+    words.every((word) => NAME_WORD.test(word))
+  );
+}
+
+function personDot(lint: Lint): void {
+  for (const grid of grids(lint, "any")) {
+    const title = grid.content[0];
+    if (title === undefined) continue;
+    const row = grid.rows.find(
+      (cells) => ownDot(lint, cells[title]) && EMAIL.test(textAt(cells, title)),
+    );
+    if (row !== undefined)
+      lint.report(
+        "identity.person-dot",
+        row[title] ?? grid.table,
+        `"${textAt(row, title).slice(0, 40)}" is a person shown with a colored dot; people get an initials avatar`,
+      );
+  }
+}
+
+function dotOnly(lint: Lint): void {
+  const { shortList, nameWords } = lint.context.thresholds;
+  for (const grid of grids(lint, "list")) {
+    const title = grid.content[0];
+    if (title === undefined || grid.rows.length < 2 || grid.rows.length > shortList) continue;
+    const titles = grid.rows.map((cells) => textAt(cells, title));
+    const tree = grid.rows.some(
+      (cells) => (cells[title]?.querySelector(TREE_TOGGLE) ?? null) !== null,
+    );
+    if (tree || new Set(titles).size < titles.length) continue;
+    const named = grid.rows.every(
+      (cells) => ownDot(lint, cells[title]) && isProperName(textAt(cells, title), nameWords),
+    );
+    if (named)
+      lint.report(
+        "identity.dot-only",
+        grid.table,
+        `${String(grid.rows.length)} named records (${grid.rows
+          .slice(0, 3)
+          .map((cells) => textAt(cells, title))
+          .join(", ")}) carry only a colored dot; give them a monogram or logo`,
+      );
+  }
+}
+
+function keyValueTable(lint: Lint): void {
+  const keys = patternsOf(lint.context.patterns.keyHeader);
+  const values = patternsOf(lint.context.patterns.valueHeader);
+  for (const grid of grids(lint, "list")) {
+    if (grid.content.length !== 2 || grid.rows.length > lint.context.thresholds.shortList) continue;
+    const [key, value] = grid.content.map((index) => grid.heads[index] ?? "");
+    if (matchesAny(key ?? "", keys) !== undefined && matchesAny(value ?? "", values) !== undefined)
+      lint.report(
+        "data.key-value-table",
+        grid.table,
+        `A "${key ?? ""} | ${value ?? ""}" table of ${String(grid.rows.length)} rows lists statistics; show them as metrics`,
+      );
+  }
+}
+
+function distinct(grid: Grid, index: number): Set<string> {
+  return new Set(grid.rows.map((cells) => textAt(cells, index).toLowerCase()));
+}
+
+function threadAsTable(lint: Lint): void {
+  const { threadText, threadRows } = lint.context.thresholds;
+  const headers = patternsOf(lint.context.patterns.speakerHeader);
+  const speakers = patternsOf(lint.context.patterns.speakerValue);
+  for (const grid of grids(lint, "related")) {
+    if (grid.rows.length < threadRows) continue;
+    const speaker = grid.content.find((index) => {
+      const values = distinct(grid, index);
+      return (
+        values.size <= 5 &&
+        (matchesAny(grid.heads[index] ?? "", headers) !== undefined ||
+          [...values].every((value) => matchesAny(value, speakers) !== undefined))
+      );
+    });
+    const body = grid.content.find((index) => {
+      const long = grid.rows.filter((cells) => textAt(cells, index).length > threadText);
+      return index !== speaker && long.length * 3 >= grid.rows.length;
+    });
+    if (speaker !== undefined && body !== undefined)
+      lint.report(
+        "data.thread-as-table",
+        grid.table,
+        `"${grid.heads[speaker] ?? ""}" and "${grid.heads[body] ?? ""}" rows are a conversation shown as a table; render a thread`,
+      );
+  }
+}
+
+function filtered(): boolean {
+  return [...new URLSearchParams(location.search).keys()].some((key) => FILTER_PARAM.test(key));
+}
+
+function constantColumn(lint: Lint): void {
+  if (filtered()) return;
+  for (const grid of grids(lint, "list")) {
+    if (grid.rows.length < lint.context.thresholds.constantRows) continue;
+    for (const index of grid.content.slice(1)) {
+      const values = distinct(grid, index);
+      const [only] = values;
+      if (values.size === 1 && only !== undefined && only !== "")
+        lint.report(
+          "data.constant-column",
+          grid.table,
+          `"${grid.heads[index] ?? ""}" reads "${textAt(grid.rows[0] ?? [], index).slice(0, 30)}" in all ${String(grid.rows.length)} rows`,
+        );
+    }
+  }
+}
+
+function isTime(cells: readonly Element[], index: number): boolean {
+  return (cells[index]?.querySelector("time") ?? null) !== null;
+}
+
+function duplicateColumn(lint: Lint): void {
+  const { duplicateShare, duplicateRows } = lint.context.thresholds;
+  for (const grid of grids(lint, "any")) {
+    if (grid.rows.length < duplicateRows) continue;
+    for (const [position, left] of grid.content.entries())
+      for (const right of grid.content.slice(position + 1)) {
+        const same = grid.rows.filter((cells) => {
+          const text = textAt(cells, left);
+          return (
+            LETTER.test(text) &&
+            text === textAt(cells, right) &&
+            !(isTime(cells, left) && isTime(cells, right))
+          );
+        }).length;
+        if (same >= duplicateShare * grid.rows.length)
+          lint.report(
+            "data.duplicate-column",
+            grid.table,
+            `"${grid.heads[left] ?? ""}" and "${grid.heads[right] ?? ""}" show the same text in ${String(same)} of ${String(grid.rows.length)} rows`,
+          );
+      }
+  }
+}
+
+export const DATA_RULES: Readonly<Record<string, Rule>> = {
+  "identity.person-dot": personDot,
+  "identity.dot-only": dotOnly,
+  "data.key-value-table": keyValueTable,
+  "data.thread-as-table": threadAsTable,
+  "data.constant-column": constantColumn,
+  "data.duplicate-column": duplicateColumn,
+};

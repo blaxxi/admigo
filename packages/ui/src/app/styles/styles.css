@@ -1,0 +1,9 @@
+@import "tailwindcss" layer(admigo) source("../../");
+@import "./admigo.css";
+@import "./base.css" layer(admigo.base);
+
+@layer admigo.base {
+  body {
+    @apply bg-background;
+  }
+}

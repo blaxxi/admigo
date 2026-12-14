@@ -1,0 +1,13 @@
+pnpm-lock.yaml
+examples/lumen-store/vendor/
+examples/lumen-store/storage/
+examples/lumen-store/bootstrap/cache/
+examples/lumen-store/public/build/
+packages/core/api/
+packages/ui/api/
+examples/fleetwatch/.venv/
+examples/fleetwatch/.mypy_cache/
+examples/fleetwatch/.pytest_cache/
+examples/fleetwatch/.ruff_cache/
+packages/cli/api/
+packages/mcp/api/

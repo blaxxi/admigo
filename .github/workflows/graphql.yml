@@ -1,0 +1,43 @@
+name: GraphQL integration
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - packages/core/**
+      - examples/fleetwatch/**
+      - .github/workflows/graphql.yml
+      - package.json
+      - pnpm-lock.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fleetwatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FLEETWATCH_URL: http://localhost:8070
+      FLEETWATCH_ISSUER: http://localhost:8082/realms/fleetwatch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @admigo/core build
+      - run: pnpm example:fleetwatch
+      - run: pnpm exec vitest run packages/core/test/graphql --testTimeout=20000
+      - if: failure()
+        run: docker compose -p fleetwatch -f examples/fleetwatch/compose.yaml logs --no-color
+      - if: always()
+        run: docker compose -p fleetwatch -f examples/fleetwatch/compose.yaml down -v

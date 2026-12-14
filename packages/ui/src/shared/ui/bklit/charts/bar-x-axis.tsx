@@ -1,0 +1,142 @@
+import { m } from "motion/react";
+import { memo, useMemo } from "react";
+import { createPortal } from "react-dom";
+import { cn } from "cn";
+import { useChart, useChartPortalContainer, useChartStable } from "./chart-context";
+import {
+  type ChartLabelCount,
+  resolveResponsiveChartLabelCount,
+} from "./responsive-chart-label-count";
+
+export interface BarXAxisProps {
+  tickerHalfWidth?: number;
+  showAllLabels?: boolean;
+  maxLabels?: ChartLabelCount;
+  labels?: readonly string[];
+}
+
+interface BarXAxisLabelProps {
+  label: string;
+  x: number;
+  crosshairX: number | null;
+  isHovering: boolean;
+  tickerHalfWidth: number;
+}
+
+function BarXAxisLabel({ label, x, crosshairX, isHovering, tickerHalfWidth }: BarXAxisLabelProps) {
+  const fadeBuffer = 20;
+  const fadeRadius = tickerHalfWidth + fadeBuffer;
+
+  let opacity = 1;
+  if (isHovering && crosshairX !== null) {
+    const distance = Math.abs(x - crosshairX);
+    if (distance < tickerHalfWidth) {
+      opacity = 0;
+    } else if (distance < fadeRadius) {
+      opacity = (distance - tickerHalfWidth) / fadeBuffer;
+    }
+  }
+
+  return (
+    <div
+      className="absolute"
+      style={{
+        left: x,
+        bottom: 6,
+        width: 0,
+        display: "flex",
+        justifyContent: "center",
+      }}
+    >
+      <m.span
+        animate={{ opacity }}
+        className={cn("whitespace-nowrap text-chart-label text-2xs tabular-nums")}
+        initial={{ opacity: 1 }}
+        transition={{ duration: 0.4, ease: "easeInOut" }}
+      >
+        {label}
+      </m.span>
+    </div>
+  );
+}
+
+export function BarXAxis(props: BarXAxisProps) {
+  const { containerRef, barScale } = useChartStable();
+  const container = useChartPortalContainer(containerRef);
+  if (!container) {
+    return null;
+  }
+
+  if (!barScale) {
+    return null;
+  }
+
+  return <BarXAxisInner {...props} container={container} />;
+}
+
+const BarXAxisInner = memo(function BarXAxisInner({
+  tickerHalfWidth = 50,
+  showAllLabels = false,
+  maxLabels = 12,
+  labels,
+  container,
+}: BarXAxisProps & { container: HTMLDivElement }) {
+  const { margin, tooltipData, barScale, bandWidth, barXAccessor, data, width } = useChart();
+
+  const resolvedMaxLabels = useMemo(
+    () => resolveResponsiveChartLabelCount(maxLabels, width, 12),
+    [maxLabels, width],
+  );
+
+  const labelsToShow = useMemo(() => {
+    if (!(barScale && bandWidth && barXAccessor)) {
+      return [];
+    }
+
+    const allLabels = data.map((d, index) => {
+      const key = barXAccessor(d);
+      const bandX = barScale(key) ?? 0;
+      const x = bandX + bandWidth / 2 + margin.left;
+      return { label: labels?.[index] ?? key, x };
+    });
+
+    if (showAllLabels || allLabels.length <= resolvedMaxLabels) {
+      return allLabels;
+    }
+
+    const step = Math.ceil(allLabels.length / Math.max(1, resolvedMaxLabels));
+    return allLabels.filter((_, i) => i % step === 0);
+  }, [
+    barScale,
+    bandWidth,
+    barXAccessor,
+    data,
+    margin.left,
+    showAllLabels,
+    resolvedMaxLabels,
+    labels,
+  ]);
+
+  const isHovering = tooltipData !== null;
+  const crosshairX = tooltipData ? tooltipData.x + margin.left : null;
+
+  return createPortal(
+    <div data-slot="chart-x-axis" className="pointer-events-none absolute inset-0">
+      {labelsToShow.map((item) => (
+        <BarXAxisLabel
+          crosshairX={crosshairX}
+          isHovering={isHovering}
+          key={`${item.label}-${item.x}`}
+          label={item.label}
+          tickerHalfWidth={tickerHalfWidth}
+          x={item.x}
+        />
+      ))}
+    </div>,
+    container,
+  );
+});
+
+BarXAxis.displayName = "BarXAxis";
+
+export default BarXAxis;

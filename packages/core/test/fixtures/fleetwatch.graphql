@@ -1,0 +1,1149 @@
+type AggregateBucket {
+  key: String
+  value: Float!
+}
+
+enum AggregateMetric {
+  COUNT
+  SUM
+  AVG
+  MIN
+  MAX
+}
+
+input BoundingBox {
+  west: Float!
+  south: Float!
+  east: Float!
+  north: Float!
+}
+
+type BulkDispatchResult {
+  results: [DispatchItem!]!
+}
+
+type Certification {
+  name: String!
+  expiresAt: String!
+}
+
+input CertificationInput {
+  name: String!
+  expiresAt: String!
+}
+
+type DailyTripCount {
+  day: Date!
+  status: TripStatus!
+  count: Int!
+}
+
+type DailyTripCountConnection {
+  edges: [DailyTripCountEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type DailyTripCountEdge {
+  node: DailyTripCount!
+  cursor: String!
+}
+
+type DashboardSummary {
+  deliveredTrips: Int!
+  onTimePercentage: Float!
+  slaBreaches: Int!
+}
+
+"""
+Date (isoformat)
+"""
+scalar Date
+
+"""
+Date with time (isoformat)
+"""
+scalar DateTime
+
+input DateTimeFilter {
+  eq: DateTime = null
+  in: [DateTime!] = null
+  gte: DateTime = null
+  lte: DateTime = null
+}
+
+type Depot implements Node {
+  id: ID!
+  name: String!
+  regionId: ID!
+  latitude: Float!
+  longitude: Float!
+}
+
+type DepotConnection {
+  edges: [DepotEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input DepotCreateInput {
+  name: String!
+  regionId: ID!
+  latitude: Float!
+  longitude: Float!
+}
+
+type DepotEdge {
+  node: Depot!
+  cursor: String!
+}
+
+input DepotFilter {
+  id: IDFilter = null
+  name: StringFilter = null
+  regionId: IDFilter = null
+  latitude: FloatFilter = null
+  longitude: FloatFilter = null
+  bbox: BoundingBox = null
+}
+
+input DepotOrder {
+  field: DepotOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum DepotOrderField {
+  ID
+  NAME
+  REGION_ID
+  LATITUDE
+  LONGITUDE
+}
+
+input DepotUpdateInput {
+  name: String
+  regionId: ID
+  latitude: Float
+  longitude: Float
+}
+
+enum Direction {
+  ASC
+  DESC
+}
+
+type DispatchItem {
+  id: ID!
+  node: Node
+  errors: [MutationError!]!
+}
+
+type Driver implements Node {
+  id: ID!
+  name: String!
+  subject: String!
+  depotId: ID!
+  licenseClasses: [String!]!
+  phones: [String!]!
+  certifications: [Certification!]!
+}
+
+type DriverConnection {
+  edges: [DriverEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input DriverCreateInput {
+  name: String!
+  subject: String!
+  depotId: ID!
+  licenseClasses: [String!]!
+  phones: [String!]!
+  certifications: [CertificationInput!]!
+}
+
+type DriverEdge {
+  node: Driver!
+  cursor: String!
+}
+
+input DriverFilter {
+  id: IDFilter = null
+  name: StringFilter = null
+  subject: StringFilter = null
+  depotId: IDFilter = null
+}
+
+input DriverOrder {
+  field: DriverOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum DriverOrderField {
+  ID
+  NAME
+  SUBJECT
+  DEPOT_ID
+}
+
+input DriverUpdateInput {
+  name: String
+  subject: String
+  depotId: ID
+  licenseClasses: [String!]
+  phones: [String!]
+  certifications: [CertificationInput!]
+}
+
+enum ErrorCode {
+  FORBIDDEN
+  NOT_FOUND
+  VALIDATION
+  CONFLICT
+  INVALID_TRANSITION
+}
+
+input FloatFilter {
+  eq: Float = null
+  in: [Float!] = null
+  gte: Float = null
+  lte: Float = null
+}
+
+type HeatmapCount {
+  hour: Int!
+  weekday: Int!
+  count: Int!
+}
+
+type HeatmapCountConnection {
+  edges: [HeatmapCountEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type HeatmapCountEdge {
+  node: HeatmapCount!
+  cursor: String!
+}
+
+input IDFilter {
+  eq: ID = null
+  in: [ID!] = null
+}
+
+type Incident implements Node {
+  id: ID!
+  tripId: ID!
+  type: String!
+  severity: Severity!
+  notes: String!
+  occurredAt: DateTime!
+}
+
+type IncidentConnection {
+  edges: [IncidentEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input IncidentCreateInput {
+  tripId: ID!
+  type: String!
+  severity: Severity!
+  notes: String!
+  occurredAt: DateTime!
+}
+
+type IncidentEdge {
+  node: Incident!
+  cursor: String!
+}
+
+input IncidentFilter {
+  id: IDFilter = null
+  tripId: IDFilter = null
+  type: StringFilter = null
+  severity: StringFilter = null
+  notes: StringFilter = null
+  occurredAt: DateTimeFilter = null
+}
+
+enum IncidentGroupField {
+  SEVERITY
+  TYPE
+  TRIP_ID
+  OCCURRED_AT
+}
+
+input IncidentOrder {
+  field: IncidentOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum IncidentOrderField {
+  ID
+  TRIP_ID
+  TYPE
+  SEVERITY
+  NOTES
+  OCCURRED_AT
+}
+
+input IncidentUpdateInput {
+  tripId: ID
+  type: String
+  severity: Severity
+  notes: String
+  occurredAt: DateTime
+}
+
+input IntFilter {
+  eq: Int = null
+  in: [Int!] = null
+  gte: Int = null
+  lte: Int = null
+}
+
+type MaintenanceEvent implements Node {
+  id: ID!
+  vehicleId: ID!
+  type: String!
+  notes: String!
+  scheduledAt: DateTime!
+  completedAt: DateTime
+  cost: Float!
+}
+
+type MaintenanceEventConnection {
+  edges: [MaintenanceEventEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input MaintenanceEventCreateInput {
+  vehicleId: ID!
+  type: String!
+  notes: String!
+  scheduledAt: DateTime!
+  cost: Float!
+  completedAt: DateTime = null
+}
+
+type MaintenanceEventEdge {
+  node: MaintenanceEvent!
+  cursor: String!
+}
+
+input MaintenanceEventFilter {
+  id: IDFilter = null
+  vehicleId: IDFilter = null
+  type: StringFilter = null
+  notes: StringFilter = null
+  scheduledAt: DateTimeFilter = null
+  completedAt: DateTimeFilter = null
+  cost: FloatFilter = null
+}
+
+enum MaintenanceEventGroupField {
+  TYPE
+  VEHICLE_ID
+  SCHEDULED_AT
+  COMPLETED_AT
+}
+
+enum MaintenanceEventMetricField {
+  COST
+}
+
+input MaintenanceEventOrder {
+  field: MaintenanceEventOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum MaintenanceEventOrderField {
+  ID
+  VEHICLE_ID
+  TYPE
+  NOTES
+  SCHEDULED_AT
+  COST
+}
+
+input MaintenanceEventUpdateInput {
+  vehicleId: ID
+  type: String
+  notes: String
+  scheduledAt: DateTime
+  cost: Float
+  completedAt: DateTime
+}
+
+type Mutation {
+  createRegion(input: RegionCreateInput!): MutationResult!
+  updateRegion(id: ID!, input: RegionUpdateInput!): MutationResult!
+  deleteRegion(id: ID!): MutationResult!
+  createDepot(input: DepotCreateInput!): MutationResult!
+  updateDepot(id: ID!, input: DepotUpdateInput!): MutationResult!
+  deleteDepot(id: ID!): MutationResult!
+  createVehicle(input: VehicleCreateInput!): MutationResult!
+  updateVehicle(id: ID!, input: VehicleUpdateInput!): MutationResult!
+  deleteVehicle(id: ID!): MutationResult!
+  createDriver(input: DriverCreateInput!): MutationResult!
+  updateDriver(id: ID!, input: DriverUpdateInput!): MutationResult!
+  deleteDriver(id: ID!): MutationResult!
+  createRoute(input: RouteCreateInput!): MutationResult!
+  updateRoute(id: ID!, input: RouteUpdateInput!): MutationResult!
+  deleteRoute(id: ID!): MutationResult!
+  createTrip(input: TripCreateInput!): MutationResult!
+  updateTrip(id: ID!, input: TripUpdateInput!): MutationResult!
+  deleteTrip(id: ID!): MutationResult!
+  createStop(input: StopCreateInput!): MutationResult!
+  updateStop(id: ID!, input: StopUpdateInput!): MutationResult!
+  deleteStop(id: ID!): MutationResult!
+  createShipment(input: ShipmentCreateInput!): MutationResult!
+  updateShipment(id: ID!, input: ShipmentUpdateInput!): MutationResult!
+  deleteShipment(id: ID!): MutationResult!
+  createTelemetryPoint(input: TelemetryPointCreateInput!): MutationResult!
+  updateTelemetryPoint(id: ID!, input: TelemetryPointUpdateInput!): MutationResult!
+  deleteTelemetryPoint(id: ID!): MutationResult!
+  createIncident(input: IncidentCreateInput!): MutationResult!
+  updateIncident(id: ID!, input: IncidentUpdateInput!): MutationResult!
+  deleteIncident(id: ID!): MutationResult!
+  createMaintenanceEvent(input: MaintenanceEventCreateInput!): MutationResult!
+  updateMaintenanceEvent(id: ID!, input: MaintenanceEventUpdateInput!): MutationResult!
+  deleteMaintenanceEvent(id: ID!): MutationResult!
+  transitionTrip(id: ID!, status: TripStatus!): MutationResult!
+  bulkDispatch(ids: [ID!]!): BulkDispatchResult!
+}
+
+type MutationError {
+  code: ErrorCode!
+  message: String!
+  field: String
+}
+
+type MutationResult {
+  node: Node
+  errors: [MutationError!]!
+  deletedId: ID
+}
+
+interface Node {
+  id: ID!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+type Query {
+  dashboard(start: DateTime!, end: DateTime!, asOf: DateTime = null): DashboardSummary!
+  tripsByStatusPerDay(
+    start: DateTime!
+    end: DateTime!
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): DailyTripCountConnection!
+  fuelPerVehicle(
+    start: DateTime!
+    end: DateTime!
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): VehicleFuelConnection!
+  activityHeatmap(
+    start: DateTime!
+    end: DateTime!
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): HeatmapCountConnection!
+  tripsAggregate(
+    filter: TripFilter = null
+    metric: AggregateMetric! = COUNT
+    groupBy: TripGroupField = null
+    bucket: TimeBucket = null
+  ): [AggregateBucket!]!
+  vehiclesAggregate(
+    filter: VehicleFilter = null
+    metric: AggregateMetric! = COUNT
+    field: VehicleMetricField = null
+    groupBy: VehicleGroupField = null
+    bucket: TimeBucket = null
+  ): [AggregateBucket!]!
+  incidentsAggregate(
+    filter: IncidentFilter = null
+    metric: AggregateMetric! = COUNT
+    groupBy: IncidentGroupField = null
+    bucket: TimeBucket = null
+  ): [AggregateBucket!]!
+  maintenanceEventsAggregate(
+    filter: MaintenanceEventFilter = null
+    metric: AggregateMetric! = COUNT
+    field: MaintenanceEventMetricField = null
+    groupBy: MaintenanceEventGroupField = null
+    bucket: TimeBucket = null
+  ): [AggregateBucket!]!
+  shipmentsAggregate(
+    filter: ShipmentFilter = null
+    metric: AggregateMetric! = COUNT
+    field: ShipmentMetricField = null
+    groupBy: ShipmentGroupField = null
+    bucket: TimeBucket = null
+  ): [AggregateBucket!]!
+  node(id: ID!): Node
+  regions(
+    filter: RegionFilter = null
+    order: RegionOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): RegionConnection!
+  depots(
+    filter: DepotFilter = null
+    order: DepotOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): DepotConnection!
+  vehicles(
+    filter: VehicleFilter = null
+    order: VehicleOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): VehicleConnection!
+  drivers(
+    filter: DriverFilter = null
+    order: DriverOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): DriverConnection!
+  routes(
+    filter: RouteFilter = null
+    order: RouteOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): RouteConnection!
+  trips(
+    filter: TripFilter = null
+    order: TripOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): TripConnection!
+  stops(
+    filter: StopFilter = null
+    order: StopOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): StopConnection!
+  shipments(
+    filter: ShipmentFilter = null
+    order: ShipmentOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): ShipmentConnection!
+  telemetryPoints(
+    filter: TelemetryPointFilter = null
+    order: TelemetryPointOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): TelemetryPointConnection!
+  incidents(
+    filter: IncidentFilter = null
+    order: IncidentOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): IncidentConnection!
+  maintenanceEvents(
+    filter: MaintenanceEventFilter = null
+    order: MaintenanceEventOrder = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): MaintenanceEventConnection!
+  latestPositions(
+    filter: TelemetryPointFilter = null
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): TelemetryPointConnection!
+}
+
+type Region implements Node {
+  id: ID!
+  name: String!
+  kind: RegionKind!
+  parentId: ID
+}
+
+type RegionConnection {
+  edges: [RegionEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input RegionCreateInput {
+  name: String!
+  kind: RegionKind!
+  parentId: ID = null
+}
+
+type RegionEdge {
+  node: Region!
+  cursor: String!
+}
+
+input RegionFilter {
+  id: IDFilter = null
+  name: StringFilter = null
+  kind: StringFilter = null
+  parentId: IDFilter = null
+}
+
+enum RegionKind {
+  COUNTRY
+  REGION
+  DEPOT
+}
+
+input RegionOrder {
+  field: RegionOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum RegionOrderField {
+  ID
+  NAME
+  KIND
+}
+
+input RegionUpdateInput {
+  name: String
+  kind: RegionKind
+  parentId: ID
+}
+
+type Route implements Node {
+  id: ID!
+  name: String!
+  originDepotId: ID!
+  destinationDepotId: ID!
+  distanceKm: Float!
+}
+
+type RouteConnection {
+  edges: [RouteEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input RouteCreateInput {
+  name: String!
+  originDepotId: ID!
+  destinationDepotId: ID!
+  distanceKm: Float!
+}
+
+type RouteEdge {
+  node: Route!
+  cursor: String!
+}
+
+input RouteFilter {
+  id: IDFilter = null
+  name: StringFilter = null
+  originDepotId: IDFilter = null
+  destinationDepotId: IDFilter = null
+  distanceKm: FloatFilter = null
+}
+
+input RouteOrder {
+  field: RouteOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum RouteOrderField {
+  ID
+  NAME
+  ORIGIN_DEPOT_ID
+  DESTINATION_DEPOT_ID
+  DISTANCE_KM
+}
+
+input RouteUpdateInput {
+  name: String
+  originDepotId: ID
+  destinationDepotId: ID
+  distanceKm: Float
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+type Shipment implements Node {
+  id: ID!
+  tripId: ID!
+  weight: Float!
+  volume: Float!
+  customer: String!
+  slaDeadline: DateTime!
+  deliveredAt: DateTime
+}
+
+type ShipmentConnection {
+  edges: [ShipmentEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input ShipmentCreateInput {
+  tripId: ID!
+  weight: Float!
+  volume: Float!
+  customer: String!
+  slaDeadline: DateTime!
+  deliveredAt: DateTime = null
+}
+
+type ShipmentEdge {
+  node: Shipment!
+  cursor: String!
+}
+
+input ShipmentFilter {
+  id: IDFilter = null
+  tripId: IDFilter = null
+  weight: FloatFilter = null
+  volume: FloatFilter = null
+  customer: StringFilter = null
+  slaDeadline: DateTimeFilter = null
+  deliveredAt: DateTimeFilter = null
+}
+
+enum ShipmentGroupField {
+  CUSTOMER
+  TRIP_ID
+  SLA_DEADLINE
+  DELIVERED_AT
+}
+
+enum ShipmentMetricField {
+  WEIGHT
+  VOLUME
+}
+
+input ShipmentOrder {
+  field: ShipmentOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum ShipmentOrderField {
+  ID
+  TRIP_ID
+  WEIGHT
+  VOLUME
+  CUSTOMER
+  SLA_DEADLINE
+}
+
+input ShipmentUpdateInput {
+  tripId: ID
+  weight: Float
+  volume: Float
+  customer: String
+  slaDeadline: DateTime
+  deliveredAt: DateTime
+}
+
+type Stop implements Node {
+  id: ID!
+  tripId: ID!
+  sequence: Int!
+  name: String!
+  latitude: Float!
+  longitude: Float!
+  eta: DateTime!
+  arrivedAt: DateTime
+}
+
+type StopConnection {
+  edges: [StopEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input StopCreateInput {
+  tripId: ID!
+  sequence: Int!
+  name: String!
+  latitude: Float!
+  longitude: Float!
+  eta: DateTime!
+  arrivedAt: DateTime = null
+}
+
+type StopEdge {
+  node: Stop!
+  cursor: String!
+}
+
+input StopFilter {
+  id: IDFilter = null
+  tripId: IDFilter = null
+  sequence: IntFilter = null
+  name: StringFilter = null
+  latitude: FloatFilter = null
+  longitude: FloatFilter = null
+  eta: DateTimeFilter = null
+  arrivedAt: DateTimeFilter = null
+  bbox: BoundingBox = null
+}
+
+input StopOrder {
+  field: StopOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum StopOrderField {
+  ID
+  TRIP_ID
+  SEQUENCE
+  NAME
+  LATITUDE
+  LONGITUDE
+  ETA
+}
+
+input StopUpdateInput {
+  tripId: ID
+  sequence: Int
+  name: String
+  latitude: Float
+  longitude: Float
+  eta: DateTime
+  arrivedAt: DateTime
+}
+
+input StringFilter {
+  eq: String = null
+  in: [String!] = null
+  contains: String = null
+}
+
+type TelemetryPoint implements Node {
+  id: ID!
+  vehicleId: ID!
+  ts: DateTime!
+  latitude: Float!
+  longitude: Float!
+  speed: Float!
+  fuel: Float!
+}
+
+type TelemetryPointConnection {
+  edges: [TelemetryPointEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input TelemetryPointCreateInput {
+  vehicleId: ID!
+  ts: DateTime!
+  latitude: Float!
+  longitude: Float!
+  speed: Float!
+  fuel: Float!
+}
+
+type TelemetryPointEdge {
+  node: TelemetryPoint!
+  cursor: String!
+}
+
+input TelemetryPointFilter {
+  id: IDFilter = null
+  vehicleId: IDFilter = null
+  ts: DateTimeFilter = null
+  latitude: FloatFilter = null
+  longitude: FloatFilter = null
+  speed: FloatFilter = null
+  fuel: FloatFilter = null
+  bbox: BoundingBox = null
+}
+
+input TelemetryPointOrder {
+  field: TelemetryPointOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum TelemetryPointOrderField {
+  ID
+  VEHICLE_ID
+  TS
+  LATITUDE
+  LONGITUDE
+  SPEED
+  FUEL
+}
+
+input TelemetryPointUpdateInput {
+  vehicleId: ID
+  ts: DateTime
+  latitude: Float
+  longitude: Float
+  speed: Float
+  fuel: Float
+}
+
+enum TimeBucket {
+  DAY
+  WEEK
+  MONTH
+}
+
+type Trip implements Node {
+  id: ID!
+  reference: String!
+  routeId: ID!
+  vehicleId: ID!
+  driverId: ID!
+  status: TripStatus!
+  scheduledStart: DateTime!
+  scheduledEnd: DateTime!
+  actualStart: DateTime
+  actualEnd: DateTime
+  stops(
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): StopConnection!
+}
+
+type TripConnection {
+  edges: [TripEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input TripCreateInput {
+  routeId: ID!
+  vehicleId: ID!
+  driverId: ID!
+  status: TripStatus!
+  scheduledStart: DateTime!
+  scheduledEnd: DateTime!
+  actualStart: DateTime = null
+  actualEnd: DateTime = null
+}
+
+type TripEdge {
+  node: Trip!
+  cursor: String!
+}
+
+input TripFilter {
+  id: IDFilter = null
+  reference: StringFilter = null
+  routeId: IDFilter = null
+  vehicleId: IDFilter = null
+  driverId: IDFilter = null
+  status: StringFilter = null
+  scheduledStart: DateTimeFilter = null
+  scheduledEnd: DateTimeFilter = null
+  actualStart: DateTimeFilter = null
+  actualEnd: DateTimeFilter = null
+}
+
+enum TripGroupField {
+  STATUS
+  ROUTE_ID
+  VEHICLE_ID
+  DRIVER_ID
+  SCHEDULED_START
+  SCHEDULED_END
+  ACTUAL_START
+  ACTUAL_END
+}
+
+input TripOrder {
+  field: TripOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum TripOrderField {
+  ID
+  ROUTE_ID
+  VEHICLE_ID
+  DRIVER_ID
+  STATUS
+  SCHEDULED_START
+  SCHEDULED_END
+}
+
+enum TripStatus {
+  PLANNED
+  DISPATCHED
+  IN_TRANSIT
+  DELIVERED
+  DELAYED
+  CANCELLED
+}
+
+input TripUpdateInput {
+  routeId: ID
+  vehicleId: ID
+  driverId: ID
+  scheduledStart: DateTime
+  scheduledEnd: DateTime
+  actualStart: DateTime
+  actualEnd: DateTime
+}
+
+type Vehicle implements Node {
+  id: ID!
+  depotId: ID!
+  type: String!
+  plate: String!
+  capacity: Float!
+  status: VehicleStatus!
+  latitude: Float!
+  longitude: Float!
+  odometer: Float!
+  telemetry(
+    first: Int = null
+    after: String = null
+    last: Int = null
+    before: String = null
+  ): TelemetryPointConnection!
+}
+
+type VehicleConnection {
+  edges: [VehicleEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input VehicleCreateInput {
+  depotId: ID!
+  type: String!
+  plate: String!
+  capacity: Float!
+  status: VehicleStatus!
+  latitude: Float!
+  longitude: Float!
+  odometer: Float!
+}
+
+type VehicleEdge {
+  node: Vehicle!
+  cursor: String!
+}
+
+input VehicleFilter {
+  id: IDFilter = null
+  depotId: IDFilter = null
+  type: StringFilter = null
+  plate: StringFilter = null
+  capacity: FloatFilter = null
+  status: StringFilter = null
+  latitude: FloatFilter = null
+  longitude: FloatFilter = null
+  odometer: FloatFilter = null
+  bbox: BoundingBox = null
+}
+
+type VehicleFuel {
+  vehicleId: ID!
+  litres: Float!
+}
+
+type VehicleFuelConnection {
+  edges: [VehicleFuelEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type VehicleFuelEdge {
+  node: VehicleFuel!
+  cursor: String!
+}
+
+enum VehicleGroupField {
+  STATUS
+  TYPE
+  DEPOT_ID
+}
+
+enum VehicleMetricField {
+  CAPACITY
+  ODOMETER
+}
+
+input VehicleOrder {
+  field: VehicleOrderField! = ID
+  direction: Direction! = ASC
+}
+
+enum VehicleOrderField {
+  ID
+  DEPOT_ID
+  TYPE
+  PLATE
+  CAPACITY
+  STATUS
+  LATITUDE
+  LONGITUDE
+  ODOMETER
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  ON_ROUTE
+  MAINTENANCE
+  OFFLINE
+}
+
+input VehicleUpdateInput {
+  depotId: ID
+  type: String
+  plate: String
+  capacity: Float
+  status: VehicleStatus
+  latitude: Float
+  longitude: Float
+  odometer: Float
+}

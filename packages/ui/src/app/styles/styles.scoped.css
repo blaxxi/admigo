@@ -1,0 +1,6 @@
+@layer admigo.theme, admigo.base, admigo.components, admigo.utilities;
+@import "tailwindcss/theme.css" layer(admigo.theme);
+@import "tailwindcss/utilities.css" layer(admigo.utilities) source("../../");
+@import "./admigo.css";
+@admigo-scope "tailwindcss/preflight.css" layer(admigo.base);
+@admigo-scope "./base.css" layer(admigo.base);

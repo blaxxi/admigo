@@ -1,0 +1,60 @@
+{
+  "kits": [
+    {
+      "path": "src/shared/ui/shadcn",
+      "name": "shadcn/ui",
+      "upstream": "https://github.com/shadcn-ui/ui",
+      "registry": "https://ui.shadcn.com/r/styles/base-nova",
+      "commit": "dd41d19e2f80",
+      "fetched": "2026-11-11",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 shadcn",
+      "changes": "Base Nova components on Base UI with Hugeicons and logical (RTL) classes. Comments stripped; utils point at shared/lib; useIsMobile reads a store; calendar day names contain the visible number; the sidebar keeps only the exports the package uses."
+    },
+    {
+      "path": "src/shared/ui/reui",
+      "name": "ReUI",
+      "upstream": "https://github.com/keenthemes/reui",
+      "registry": "https://reui.io/r/{style}/{name}.json",
+      "commit": "067aa0dc7f8b",
+      "fetched": "2026-11-13",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Keenthemes Inc",
+      "changes": "Free modules only: filters, cascader, kanban, sortable, time picker, color picker and alert. Comments and loose casts stripped; the kanban drops the live reorder preview and lifts a card with Space; trimmed to the exports the package uses; hook dependencies checked by lint."
+    },
+    {
+      "path": "src/shared/ui/bklit",
+      "name": "bklit UI",
+      "upstream": "https://github.com/bklit/bklit-ui",
+      "registry": "https://ui.bklit.com/r/{name}.json",
+      "commit": "a02b9496b0ea",
+      "fetched": "2026-11-12",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 uixmat",
+      "changes": "Only the files the charts reach. Comments and directives stripped; chart tokens mapped to theme tokens in bklit.css; cn instead of clsx and tailwind-merge; unreachable pie and stat-flow files removed; hook dependencies checked by lint."
+    },
+    {
+      "path": "src/shared/ui/mapcn",
+      "name": "mapcn",
+      "upstream": "https://github.com/AnmolSaini16/mapcn",
+      "registry": "https://mapcn.dev/r/{name}.json",
+      "commit": "b243a4d3e991",
+      "fetched": "2026-11-14",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Anmoldeep Singh",
+      "changes": "Trimmed map: MapLibre loaded on demand, OpenFreeMap styles for light and dark, and a keep-out that hides base map names under route lines."
+    },
+    {
+      "path": "src/shared/ui/ding",
+      "name": "Ding",
+      "upstream": "https://github.com/YusufCeng1z/ding",
+      "registry": "https://ding.yusufcengiz.dev/r/{name}.json",
+      "package": "@yusufceng1z/ding-react",
+      "fetched": "2026-12-13",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Yusuf Cengiz",
+      "changes": "No copied code: the folder re-exports the npm package, pinned to an exact version. Toasts read the theme tokens and run through shared/lib/toast, the only importer.",
+      "decision": "Kept as the toast library: it is the toast pick of the component plan, MIT, released weekly with outside contributors, and covers promise, progress, held errors and actions that run once. Sonner stays banned in lint. Because shared/lib/toast is the only importer, a swap touches one file."
+    }
+  ]
+}

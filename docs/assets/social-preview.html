@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Admigo social preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600&family=Golos+Text:wght@400;500&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1280px;
+        height: 640px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background: #ffffff;
+        color: #16171a;
+        font-family: "Golos Text", sans-serif;
+        background-image:
+          linear-gradient(rgba(10, 10, 20, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(10, 10, 20, 0.06) 1px, transparent 1px);
+        background-size: 40px 40px;
+        background-position: -1px -1px;
+      }
+      .copy {
+        position: absolute;
+        top: 72px;
+        left: 72px;
+        width: 540px;
+      }
+      .wordmark {
+        display: block;
+        width: 196px;
+        height: auto;
+      }
+      h1 {
+        margin-top: 52px;
+        font-family: "Funnel Display", sans-serif;
+        font-weight: 600;
+        font-size: 60px;
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin-top: 24px;
+        font-size: 23px;
+        line-height: 1.45;
+        color: #4a4b52;
+      }
+      .chips {
+        position: absolute;
+        left: 72px;
+        bottom: 64px;
+        display: flex;
+        gap: 10px;
+      }
+      .chip {
+        padding: 8px 14px;
+        border: 1px solid rgba(10, 10, 20, 0.16);
+        border-radius: 999px;
+        background: #ffffff;
+        font-size: 17px;
+        font-weight: 500;
+        color: #33333a;
+      }
+      .chip.accent {
+        border-color: rgba(37, 82, 196, 0.3);
+        background: #eef2fc;
+        color: #2552c4;
+      }
+      .shot {
+        position: absolute;
+        top: 96px;
+        left: 664px;
+        width: 760px;
+        height: 544px;
+        border: 1px solid rgba(10, 10, 20, 0.16);
+        border-radius: 14px;
+        overflow: hidden;
+        mask-image: linear-gradient(#000 55%, transparent 100%);
+        box-shadow:
+          0 1px 2px rgba(10, 10, 20, 0.06),
+          0 24px 60px -12px rgba(10, 10, 20, 0.22);
+      }
+      .shot img {
+        display: block;
+        width: 1120px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shot">
+      <img src="screenshots/lumen-dashboard-light.png" alt="" />
+    </div>
+    <div class="copy">
+      <img class="wordmark" src="wordmark-light.svg" alt="Admigo" />
+      <h1>Admin panels for any backend, set up by your agent.</h1>
+      <p>Your coding agent installs the panel; your backend stays exactly as it is.</p>
+    </div>
+    <div class="chips">
+      <span class="chip accent">REST · PostgREST · GraphQL</span>
+      <span class="chip">MIT</span>
+      <span class="chip">Zero telemetry</span>
+    </div>
+  </body>
+</html>

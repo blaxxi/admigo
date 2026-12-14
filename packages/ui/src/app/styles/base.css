@@ -1,0 +1,113 @@
+* {
+  @apply border-border outline-ring/50;
+}
+
+html {
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+body {
+  @apply font-sans text-sm text-text antialiased;
+  font-feature-settings: "tnum" 0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+:where(.font-mono, code, samp) {
+  font-feature-settings: "zero" 1;
+}
+
+h1,
+h2,
+h3 {
+  @apply text-balance;
+}
+
+p {
+  @apply text-pretty;
+}
+
+table,
+input,
+output,
+time,
+data,
+kbd {
+  font-variant-numeric: var(--admigo-numeric);
+}
+
+:is(
+  button,
+  a[href],
+  label[for],
+  summary,
+  select,
+  [role="button"],
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"],
+  [role="menuitemradio"],
+  [role="menuitemcheckbox"],
+  [role="treeitem"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="switch"],
+  [role="combobox"]:not(input),
+  tr[data-slot="row"]
+):not(:disabled, [aria-disabled="true"], [data-disabled], [aria-roledescription="sortable"]) {
+  cursor: pointer !important;
+}
+
+:is(button, [role="button"], [role="option"], [role="menuitem"], [role="tab"]):is(
+    :disabled,
+    [aria-disabled="true"],
+    [data-disabled]
+  ):not([aria-roledescription]) {
+  cursor: not-allowed !important;
+}
+
+[aria-roledescription="sortable"]:not([aria-disabled="true"]) {
+  cursor: grab !important;
+}
+
+[data-slot="board-card"]:not([aria-roledescription="sortable"]) {
+  cursor: pointer !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  transition: color var(--admigo-duration-fast, 120ms);
+}
+
+[data-slot="form-row"] > [data-row-push] {
+  margin-block-start: 1.375rem;
+}
+
+[data-slot="board-count"] {
+  position: relative;
+  top: calc(var(--admigo-optical-shift) * 2 - 2px);
+}
+
+svg[stroke-width="1.5"] > [stroke-width="1.5"] {
+  stroke-width: var(--admigo-icon-stroke);
+}
+
+[role="grid"]:not(:focus-visible) td[data-cell-focused]::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    --tw-enter-scale: 1 !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    animation-duration: var(--admigo-duration-fast) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--admigo-duration-fast) !important;
+    scroll-behavior: auto !important;
+  }
+}

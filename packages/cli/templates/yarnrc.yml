@@ -1,0 +1,7 @@
+packageExtensions:
+  country-flag-icons@1.6.20:
+    peerDependencies:
+      react: "*"
+  i18next-icu@2.7.0:
+    peerDependencies:
+      i18next: "*"

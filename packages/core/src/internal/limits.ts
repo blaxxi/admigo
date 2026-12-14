@@ -1,0 +1,9 @@
+export const FANOUT_CONCURRENCY = 6;
+export const MAX_IDS_PER_REQUEST = 100;
+export const MAX_DEBOUNCE_MS = 5000;
+export const GLOBAL_SEARCH_LIMIT = 5;
+export const MAX_GLOBAL_SEARCH_LIMIT = 20;
+export const MIN_GLOBAL_SEARCH_LENGTH = 2;
+export const GLOBAL_SEARCH_DEADLINE_MS = 1500;
+export const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
+export const MAX_MONEY_EXPONENT = 18;

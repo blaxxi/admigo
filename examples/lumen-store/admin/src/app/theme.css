@@ -1,0 +1,26 @@
+@layer admigo, admigo-theme;
+@import "@admigo/ui/fonts/manrope.css";
+
+@layer admigo-theme {
+    :root {
+        --admigo-accent: oklch(0.55 0.175 38);
+        --admigo-on-accent: oklch(1 0 0);
+        --admigo-neutral-hue: 75;
+        --admigo-neutral-chroma: 1;
+        --admigo-surface-inset: 1;
+        --admigo-surface-border: 0;
+        --admigo-surface-shadow: 1;
+        --admigo-sidebar-invert: 0;
+        --admigo-sidebar-tint: 0;
+        --admigo-chart-hue-3: 262;
+        --admigo-chart-hue-4: 150;
+        --admigo-chart-hue-5: 325;
+        --admigo-icon-stroke: 1.5;
+        --admigo-radius: 8px;
+        --admigo-font-sans:
+            "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+            sans-serif;
+        --admigo-optical-shift: 1px;
+        --admigo-font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+}

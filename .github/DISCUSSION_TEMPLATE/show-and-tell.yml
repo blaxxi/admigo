@@ -1,0 +1,21 @@
+title: "[Show and tell] "
+body:
+  - type: markdown
+    attributes:
+      value: Share an admin, an adapter, a field kind or a page you built with Admigo. Use synthetic data in screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What you built
+    validations:
+      required: true
+  - type: input
+    id: backend
+    attributes:
+      label: Backend
+      placeholder: "Django REST Framework with OpenAPI"
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: Repository, demo or write-up, if public.

@@ -1,0 +1,26 @@
+@layer admigo, admigo-theme;
+@import "@admigo/ui/fonts/inter.css";
+@import "@admigo/ui/fonts/geist-mono.css";
+
+@layer admigo-theme {
+  :root {
+    --admigo-accent: oklch(0.55 0.24 286);
+    --admigo-on-accent: oklch(1 0 0);
+    --admigo-neutral-hue: 265;
+    --admigo-neutral-chroma: 0;
+    --admigo-surface-inset: 1;
+    --admigo-surface-border: 1;
+    --admigo-surface-shadow: 0;
+    --admigo-sidebar-invert: 1;
+    --admigo-sidebar-tint: 0;
+    --admigo-chart-hue-3: 345;
+    --admigo-chart-hue-4: 255;
+    --admigo-chart-hue-5: 150;
+    --admigo-icon-stroke: 1.5;
+    --admigo-radius: 5px;
+    --admigo-font-sans:
+      "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --admigo-optical-shift: 1px;
+    --admigo-font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+}

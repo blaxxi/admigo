@@ -1,0 +1,26 @@
+{
+  "name": "lumen-store-contract",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "wireit"
+  },
+  "dependencies": {
+    "@admigo/core": "1.0.0-beta.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^6",
+    "vitest": "^5.1.2"
+  },
+  "version": "0.0.0",
+  "wireit": {
+    "typecheck": {
+      "command": "tsc --noEmit -p tsconfig.json",
+      "dependencies": [
+        "../../../packages/core:build"
+      ]
+    }
+  }
+}

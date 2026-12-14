@@ -1,0 +1,31 @@
+title: "[Q&A] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask about installing, configuring or extending Admigo. Report vulnerabilities privately through
+        [Security Advisories](https://github.com/blaxxi/admigo/security/advisories/new), never here.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What are you trying to do, and where are you stuck?
+    validations:
+      required: true
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Backend adapter
+      options:
+        - OpenAPI / REST adapter
+        - PostgREST adapter
+        - GraphQL adapter
+        - Own adapter
+        - Not sure yet
+  - type: textarea
+    id: context
+    attributes:
+      label: What you tried
+      description: Config excerpts, `admigo doctor` output, versions. Remove credentials and personal data.
+      render: text

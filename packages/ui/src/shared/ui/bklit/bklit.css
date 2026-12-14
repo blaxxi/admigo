@@ -1,0 +1,30 @@
+@theme inline {
+  --color-chart-label: var(--chart-label);
+  --color-chart-tooltip-background: var(--chart-tooltip-background);
+  --color-chart-tooltip-foreground: var(--chart-tooltip-foreground);
+  --color-chart-tooltip-muted: var(--chart-tooltip-muted);
+}
+
+:root {
+  --chart-line-primary: var(--chart-1);
+  --chart-line-secondary: var(--muted-foreground);
+  --chart-label: var(--muted-foreground);
+  --chart-grid: var(--border);
+  --chart-background: var(--background);
+  --chart-foreground: var(--foreground);
+  --chart-foreground-muted: var(--muted-foreground);
+  --chart-crosshair: var(--foreground-faint);
+  --chart-brush-border: var(--border);
+  --chart-tooltip-background: var(--popover);
+  --chart-tooltip-foreground: var(--popover-foreground);
+  --chart-tooltip-muted: var(--muted-foreground);
+  --chart-marker-background: var(--muted);
+  --chart-marker-border: var(--border);
+  --chart-marker-foreground: var(--foreground);
+  --chart-marker-badge-background: var(--invert);
+  --chart-marker-badge-foreground: var(--invert-foreground);
+  --chart-indicator-color: var(--foreground-strong);
+  --chart-indicator-secondary-color: var(--background);
+  --chart-segment-background: var(--muted);
+  --chart-segment-line: var(--border);
+}

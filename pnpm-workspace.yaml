@@ -1,0 +1,25 @@
+packages:
+  - "packages/*"
+  - "templates/*"
+  - "examples/*/contract"
+  - "examples/*/admin"
+
+minimumReleaseAge: 1440
+
+linkWorkspacePackages: true
+preferWorkspacePackages: true
+
+hoist: false
+addMissingPeerTypes: true
+
+packageExtensions:
+  country-flag-icons@1.6.20:
+    peerDependencies:
+      react: "*"
+  i18next-icu@2.7.0:
+    peerDependencies:
+      i18next: "*"
+
+allowBuilds:
+  esbuild: false
+  simple-git-hooks: false

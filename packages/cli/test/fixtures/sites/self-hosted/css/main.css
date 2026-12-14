@@ -1,0 +1,13 @@
+@font-face {
+  font-family: "Brandon Text";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/brandon-text.woff2") format("woff2");
+}
+
+:root {
+  --color-primary: hsl(158 64% 32%);
+  --color-text: #1d2521;
+  --font-sans: "Brandon Text", system-ui, sans-serif;
+  --radius-md: 0.375rem;
+}
