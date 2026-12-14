@@ -48,8 +48,10 @@ jobs:
           BETA_RELEASE_ENABLED: "true"
           NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: node tooling/publish-beta.mjs | tee published.txt
       - name: Tag and release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
