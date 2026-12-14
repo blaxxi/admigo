@@ -236,7 +236,7 @@ it("should_report_a_newer_admigo_when_the_registry_has_one", async () => {
 
 it("should_name_the_upgrade_to_the_release_when_a_local_build_is_installed", async () => {
   const { directory } = await createApp();
-  const build = "1.0.0-beta.2-dg.farego.3";
+  const build = "1.0.0-beta.2-dg.local.3";
   const release = "1.0.0-beta.0";
   await installed(directory, "@admigo/core", build);
   const report = (
