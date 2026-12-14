@@ -1,6 +1,6 @@
 {
   "name": "@admigo/ui",
-  "version": "1.0.0-beta.0",
+  "version": "1.0.0-beta.1",
   "description": "Admin panel your AI agent installs for any existing API. React interface and styles.",
   "keywords": [
     "admin",
@@ -69,7 +69,7 @@
     "prepublishOnly": "node ../../tooling/release-guard.mjs"
   },
   "dependencies": {
-    "@admigo/core": "1.0.0-beta.0",
+    "@admigo/core": "1.0.0-beta.1",
     "@babel/runtime": "^8.1.0",
     "@base-ui/react": "^1.9.0",
     "@codemirror/autocomplete": "^6.20.4",

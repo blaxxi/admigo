@@ -5,7 +5,12 @@
     "lumen-admin": "0.0.0",
     "lumen-store-contract": "0.0.0",
     "@admigo/core": "0.0.0",
-    "@admigo/ui": "0.0.0"
+    "@admigo/ui": "0.0.0",
+    "fleetwatch-admin": "0.0.0",
+    "teamflow-admin": "0.0.0",
+    "@admigo/cli": "1.0.0-beta.0",
+    "create-admigo": "1.0.0-beta.0",
+    "@admigo/mcp": "1.0.0-beta.0"
   },
-  "changesets": []
+  "changesets": ["upgrade-leaves-local-builds"]
 }
