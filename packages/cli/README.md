@@ -276,16 +276,21 @@ still reads it: the upgrade puts the old launcher back after the install and wri
 the new one once the command exits.
 Local builds stay local: `--from <folder>` (packed `admigo-<name>-<version>.tgz`
 files) or `--from a.tgz,b.tgz` points every matching entry at the new tarball
-as a relative `file:` spec, and a `file:` spec is never turned into a registry
-range. Tarball specs are reinstalled even when the version did not change: the
-command drops their stale entries from `package-lock.json`, `yarn.lock` (Yarn 1,
+as a relative `file:` spec, and a `file:` spec of a package the folder lacks
+stays as it is. These tarball specs are reinstalled even when the version did
+not change: the command drops their stale entries from `package-lock.json`, `yarn.lock` (Yarn 1,
 with its cached copy) and `bun.lock` before installing. Specs are relative to
 the manifest that holds them, and every Admigo package is also pinned to its
 tarball where the package manager reads overrides (Yarn `resolutions`, npm and
 bun `overrides`, `pnpm-workspace.yaml`; the workspace root for a member), since
 the packages depend on each other by exact version. Pins are relative too, so the
 project installs from any checkout; only npm and bun workspace members get
-absolute ones, because those managers resolve a pin from the member. `--to`
+absolute ones, because those managers resolve a pin from the member. Without
+`--from` the app leaves its local builds: `--to <version>` (or the newest
+release) replaces every `file:` and tarball spec in the dependencies with that
+registry version and drops the Admigo entries in Yarn `resolutions`, npm
+`overrides` and pnpm overrides that pointed at local tarballs; the plan names
+each spec that moves from the local tarball to the registry. `--to`
 takes a version only and installs exactly that version whenever it differs from
 the installed one, with a notice when it is older.
 A prerelease version (`1.0.0-beta.2`, a local build) is written as an exact
@@ -310,7 +315,8 @@ Content-Security-Policy: `src/app/strict-csp.ts`, the first import of
 `build.assetsInlineLimit: 0` so fonts are never inlined as `data:` URLs.
 Only same-origin requests that carry the app's development marker get them, and
 only while the dev server listens on loopback.
-`admigo doctor` reports a newer release unless `--offline`, understands a dev
+`admigo doctor` reports a newer release unless `--offline` (on a local build
+newer than the release it names the `admigo upgrade --to` command), understands a dev
 proxy (`VITE_API_URL=/<prefix>` with `API_PROXY_TARGET`), probes the first list
 endpoint, gives advice for the configured auth kind and exits 1 on problems.
 `--format browser|european|us|iso` on `init` sets how numbers and dates look.

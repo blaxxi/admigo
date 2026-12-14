@@ -199,7 +199,12 @@ since cmd.exe is still reading it, and writes the new launcher once that command
 For local builds pass `--from <folder-of-tarballs>` (or comma-separated `.tgz`
 paths): entries keep `file:` specs pointing at the new tarballs, same-version
 tarballs are reinstalled (stale lockfile entries are dropped first), and a
-`file:` spec never becomes a registry range. Specs are relative to the manifest that
+`file:` spec of a package the folder lacks stays as it is. Without `--from`, the
+upgrade leaves local builds: `--to <version>` (or the newest release) replaces every
+`file:` and tarball spec in the dependencies with that registry version and drops
+the Admigo override entries (Yarn `resolutions`, npm `overrides`, pnpm overrides)
+that pointed at local tarballs, so `admigo upgrade --to <version> --yes` moves an
+app from a local build to the npm release. Specs are relative to the manifest that
 holds them, and every Admigo package is also pinned to its tarball where the manager
 reads overrides (Yarn `resolutions`, npm and bun `overrides`, `pnpm-workspace.yaml`),
 at the workspace root for a member, so the packages' exact-version dependencies on
@@ -238,7 +243,8 @@ package passed and nothing fetched from the registry under `@admigo`. The
 `create-admigo` and `@admigo/mcp` tarballs also run on their own:
 `npx --package <folder>/create-admigo-<version>.tgz create-admigo --tarballs
 <folder>` and `npx --package <folder>/admigo-mcp-<version>.tgz admigo-mcp`.
-`admigo doctor` reports a newer release.
+`admigo doctor` reports a newer release; on a local build it names the
+`admigo upgrade --to <release>` command that moves the app to the registry.
 
 ## Verify and iterate
 

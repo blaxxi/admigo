@@ -54,7 +54,9 @@ fields added, removed or renamed, enum values, operation params and request bodi
 that changed, overrides and code they affect, resources missing
 from the navigation) and apply it only after the user agrees; never install during
 a refresh without asking. Upgrade with `admigo upgrade`, which moves every Admigo
-package together and prints the migration notes to act on.
+package together and prints the migration notes to act on. To leave a local build
+for the npm release, run `admigo upgrade --to <version>` without `--from`: it
+replaces the `file:` tarball specs and drops the tarball overrides.
 
 Role menu first. When the upgrade or refresh says `display.navigation` breaks the
 menu rules (children, monitors or reference tables as rows, more than 9 entries or
