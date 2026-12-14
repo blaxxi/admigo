@@ -521,7 +521,7 @@ it("should_drop_bun_lock_entries_of_local_tarballs", async () => {
   expect(text).toContain('"react": ["react@19.3.1"');
 });
 
-const VENDORED = "1.0.0-beta.2-dg.farego.3";
+const VENDORED = "1.0.0-beta.2-dg.local.3";
 const RELEASED = "1.0.0-beta.0";
 
 async function vendoredApp() {
