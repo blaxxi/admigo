@@ -309,10 +309,13 @@ async function versionReport(
         directory,
         current.includes("-") ? "beta" : "latest",
       );
+      const order = compareVersions(latest, current);
       lines.push(
-        compareVersions(latest, current) > 0
+        order > 0
           ? `Update available: Admigo ${latest} (installed ${current}); run admigo upgrade`
-          : `Admigo ${current} is the newest release`,
+          : order < 0
+            ? `Admigo ${current} is a local build; the newest release is ${latest}: run admigo upgrade --to ${latest} to install it from the registry`
+            : `Admigo ${current} is the newest release`,
       );
     } catch {
       lines.push("Update check skipped: the registry did not answer");

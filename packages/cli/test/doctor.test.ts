@@ -234,6 +234,19 @@ it("should_report_a_newer_admigo_when_the_registry_has_one", async () => {
   );
 });
 
+it("should_name_the_upgrade_to_the_release_when_a_local_build_is_installed", async () => {
+  const { directory } = await createApp();
+  const build = "1.0.0-beta.2-dg.farego.3";
+  const release = "1.0.0-beta.0";
+  await installed(directory, "@admigo/core", build);
+  const report = (
+    await doctor({ cwd: directory, checkUpdates: true }, { ...quiet, latest: async () => release })
+  ).lines.join("\n");
+  expect(report).toContain(
+    `Admigo ${build} is a local build; the newest release is ${release}: run admigo upgrade --to ${release} to install it from the registry`,
+  );
+});
+
 it("should_not_contact_the_registry_unless_asked", async () => {
   const { directory } = await createApp();
   let asked = false;
