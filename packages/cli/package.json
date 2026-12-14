@@ -1,6 +1,6 @@
 {
   "name": "@admigo/cli",
-  "version": "1.0.0-beta.0",
+  "version": "1.0.0-beta.1",
   "description": "Admin panel your AI agent installs for any existing API. Installer and maintenance commands.",
   "license": "MIT",
   "type": "module",
@@ -66,7 +66,7 @@
     "zod": "^4.6.7"
   },
   "optionalDependencies": {
-    "@admigo/core": "1.0.0-beta.0"
+    "@admigo/core": "1.0.0-beta.1"
   },
   "peerDependencies": {
     "@axe-core/playwright": ">=4.10.0",
@@ -81,7 +81,7 @@
     }
   },
   "devDependencies": {
-    "@admigo/ui": "1.0.0-beta.0",
+    "@admigo/ui": "1.0.0-beta.1",
     "@axe-core/playwright": "^4.14.0",
     "@faker-js/faker": "^10.6.0",
     "@feature-sliced/steiger-plugin": "^0.8.2",
