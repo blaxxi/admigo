@@ -284,7 +284,7 @@ keep the colored dot.
   [Code of Conduct](CODE_OF_CONDUCT.md).
 
 <a href="https://github.com/blaxxi/admigo/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=blaxxi/admigo" alt="Contributors" />
+  <img src="https://contrib.rocks/image?repo=blaxxi/admigo&max=100" alt="Contributors" />
 </a>
 
 ## License
