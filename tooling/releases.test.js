@@ -4,13 +4,15 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import process from "node:process";
-import { URL } from "node:url";
+import { fileURLToPath, URL } from "node:url";
 import { expect, it } from "vitest";
 
 const root = new URL("..", import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, root), "utf8"));
 const require = createRequire(import.meta.url);
 const cli = join(dirname(require.resolve("@changesets/cli/package.json")), "bin.js");
+const checkBeta = new URL("check-beta.mjs", import.meta.url);
+const serverPath = "packages/mcp/server.json";
 
 it.each(["@admigo/core", "@admigo/mcp"])(
   "versions every public package with %s and pins internal ranges",
@@ -77,7 +79,7 @@ it("advances every public package to the next shared beta from one change", () =
   const current = read("packages/core/package.json").version;
   const next = current.replace(/\d+$/, (number) => String(Number(number) + 1));
   try {
-    for (const path of ["package.json", ...paths]) {
+    for (const path of ["package.json", serverPath, ...paths]) {
       mkdirSync(dirname(join(directory, path)), { recursive: true });
       writeFileSync(join(directory, path), readFileSync(new URL(path, root)));
     }
@@ -95,6 +97,13 @@ it("advances every public package to the next shared beta from one change", () =
       `---\n"@admigo/core": patch\n---\n\nUpdate a package.\n`,
     );
     execFileSync(process.execPath, [cli, "version"], { cwd: directory, stdio: "pipe" });
+    execFileSync(process.execPath, [fileURLToPath(checkBeta), "--sync"], {
+      cwd: directory,
+      stdio: "pipe",
+    });
+    const server = JSON.parse(readFileSync(join(directory, serverPath), "utf8"));
+    expect(server.version).toBe(next);
+    expect(server.packages.map((entry) => entry.version)).toEqual([next]);
     const packages = paths
       .map((path) => JSON.parse(readFileSync(join(directory, path), "utf8")))
       .filter((pkg) => !pkg.private);
@@ -113,3 +122,11 @@ it("advances every public package to the next shared beta from one change", () =
     rmSync(directory, { recursive: true, force: true });
   }
 }, 30_000);
+
+it("should_sync_the_registry_manifest_after_changesets_versions_packages", () => {
+  const steps = read("package.json").scripts["release:version"].split(" && ");
+
+  expect(steps.indexOf("node tooling/check-beta.mjs --sync")).toBe(
+    steps.indexOf("changeset version") + 1,
+  );
+});

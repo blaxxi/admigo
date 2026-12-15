@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
@@ -25,6 +25,9 @@ const keywords = [
   "react",
 ];
 const betaVersion = /^1\.0\.0-beta\.(0|[1-9]\d*)$/;
+const registryName = "io.github.blaxxi/admigo";
+const registryPackage = "@admigo/mcp";
+const registryManifestPath = (cwd, path) => join(cwd, path, "server.json");
 
 export function publicPackages(cwd) {
   const root = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"));
@@ -38,6 +41,34 @@ export function publicPackages(cwd) {
     }))
     .filter(({ manifest }) => !manifest.private)
     .sort((a, b) => releaseNames.indexOf(a.manifest.name) - releaseNames.indexOf(b.manifest.name));
+}
+
+function readRegistryManifest(cwd, path) {
+  const file = registryManifestPath(cwd, path);
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
+}
+
+function matchesRegistryManifest(server, pkg) {
+  return (
+    server?.name === registryName &&
+    server.version === pkg.version &&
+    server.packages?.length === 1 &&
+    server.packages[0].identifier === pkg.name &&
+    server.packages[0].version === pkg.version
+  );
+}
+
+export function syncRegistryManifest(cwd) {
+  const registry = publicPackages(cwd).find(({ manifest }) => manifest.name === registryPackage);
+  if (!registry) return;
+  const { version } = registry.manifest;
+  const server = readRegistryManifest(cwd, registry.path);
+  const synced = {
+    ...server,
+    version,
+    packages: server.packages.map((entry) => ({ ...entry, version })),
+  };
+  writeFileSync(registryManifestPath(cwd, registry.path), `${JSON.stringify(synced, null, 2)}\n`);
 }
 
 export function checkBeta(cwd) {
@@ -86,6 +117,10 @@ export function checkBeta(cwd) {
     if (pkg.name === "@admigo/core")
       require(pkg.exports?.["./postgrest"]?.types === "./dist/postgrest/index.d.ts" &&
         pkg.exports["./postgrest"].default === "./dist/postgrest/index.js", "postgrest export");
+    if (pkg.name === registryPackage) {
+      require(pkg.mcpName === registryName, "mcpName");
+      require(matchesRegistryManifest(readRegistryManifest(cwd, path), pkg), "server.json");
+    }
     require(pkg.sideEffects === false || Array.isArray(pkg.sideEffects), "sideEffects");
     require(pkg.engines?.node === ">=24", "engines");
     for (const field of ["dependencies", "devDependencies", "optionalDependencies"]) {
@@ -99,6 +134,7 @@ export function checkBeta(cwd) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv.includes("--sync")) syncRegistryManifest(process.cwd());
   const packages = checkBeta(process.cwd());
   process.stdout.write(`Beta release policy passed for ${packages.length} packages.\n`);
 }

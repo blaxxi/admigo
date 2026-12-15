@@ -25,7 +25,7 @@
     "postinstall": "simple-git-hooks",
     "browsers:install": "cd packages/ui && node --run browsers:install --",
     "changeset": "changeset",
-    "release:version": "node tooling/check-beta.mjs && changeset version && node tooling/check-beta.mjs && pnpm install --lockfile-only",
+    "release:version": "node tooling/check-beta.mjs && changeset version && node tooling/check-beta.mjs --sync && pnpm install --lockfile-only",
     "example:fleetwatch": "docker compose -p fleetwatch -f examples/fleetwatch/compose.yaml up --build -d --wait && docker compose -p fleetwatch -f examples/fleetwatch/compose.yaml exec -T api uv run --frozen python -m fleetwatch.seed",
     "example:fleetwatch:down": "docker compose -p fleetwatch -f examples/fleetwatch/compose.yaml down",
     "example:fleetwatch:test": "sh examples/fleetwatch/tooling/test.sh",
