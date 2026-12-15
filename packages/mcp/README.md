@@ -56,7 +56,7 @@ with the user's decisions. First-time planning requires answers. Source options
 are `source`, local `input`, `baseUrl` and optional built-in `recipe`.
 
 Show the returned file diffs to the user before applying. Plans live in the current
-server process, expire after ten minutes, and are consumed by an apply attempt.
+server process, expire after an hour, and are consumed by an apply attempt.
 A busy apply does not consume another plan. At most four plans may be pending,
 with a shared 32 MiB content budget. Each file has its path, byte count and SHA-256.
 Generated files and large diffs are summarized; small diffs share an 8 KiB budget.

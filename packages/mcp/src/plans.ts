@@ -4,6 +4,8 @@ import { basename, isAbsolute, relative, resolve } from "node:path";
 import { acquireInstallLock, applyChanges, InstallerError } from "@admigo/cli/operations";
 import type { FileChange } from "@admigo/cli/operations";
 
+const PLAN_LIFETIME_MS = 60 * 60 * 1000;
+
 export class Plans {
   private entries = new Map<
     string,
@@ -39,7 +41,7 @@ export class Plans {
         "Pending plans exceed the session limit (four plans, 32 MiB). Apply a pending plan or restart the session.",
       );
     const planId = randomUUID();
-    const expires = Date.now() + 10 * 60 * 1000;
+    const expires = Date.now() + PLAN_LIFETIME_MS;
     this.entries.set(planId, {
       expires,
       changes: changes.map((change) => ({
