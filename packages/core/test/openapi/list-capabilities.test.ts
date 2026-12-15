@@ -550,3 +550,20 @@ describe("sort parameter pairs", () => {
     expect(users?.fields.find((field) => field.name === "email")?.sortable).toBe(false);
   });
 });
+
+describe("laravel bracket operators", () => {
+  it("should_offer_range_and_any_of_filters_declared_with_bracket_operators", async () => {
+    const { default: spec } = await import("../fixtures/lumen-store.openapi.json", {
+      with: { type: "json" },
+    });
+    const generated = introspectOpenApi(spec, { ...ENDPOINTS, mapping: "laravel" });
+    const field = (resource: string, name: string) =>
+      generated.resources
+        .find((candidate) => candidate.name === resource)
+        ?.fields.find((candidate) => candidate.name === name);
+
+    expect(field("orders", "refunded")?.filterOps).toContain("gt");
+    expect(field("products", "tags")?.filterOps).toContain("hasAny");
+    expect(field("products", "tags")?.filterParams?.hasAny).toBe("filter[tags][in]");
+  });
+});

@@ -92,6 +92,10 @@ cost time when the prefix is not `api/*`:
   root, outside the API prefix. `admigo init` writes `preset: "sanctum"` (with `me` from
   the spec), which sends them to the API origin, and `API_PROXY_ROUTES` in
   `.env.development` so the dev server forwards them. Do not point them under `/api`.
+- Filters: `filter[field]` is equality (or any of, comma-joined), and operator keys the
+  spec declares, `filter[total][gt]` (`gt`, `gte`, `lt`, `lte`) and `filter[tags][in]` on
+  a list field (has any of), are mapped by `admigo init` with comma-joined values; do not
+  add `filterParams` for them by hand.
 - Scramble: set `api_path` to the prefix (`'desk/api'`), then re-export the spec after
   every route, request or resource change (`php artisan scramble:export --path=openapi.json`)
   and run `admigo init --refresh`.

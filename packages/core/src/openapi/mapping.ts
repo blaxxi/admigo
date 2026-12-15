@@ -242,6 +242,8 @@ function encodeFilter(
   return [name, filter.opStyle === "value-prefix" ? token + raw : raw];
 }
 
+const OPERATOR_KEYED = /\]\[[^\]]+\]$/;
+
 function declaredValues(
   value: unknown,
   op: FilterOp,
@@ -252,7 +254,9 @@ function declaredValues(
   if (!Array.isArray(value) || op === "isNull")
     return [[name, filterText(op, value, filter.arraySeparator)]];
   const texts = value.map((item: unknown) => filterText(op, item, filter.arraySeparator));
-  return arrayParamPairs(name, texts, filter);
+  return OPERATOR_KEYED.test(name)
+    ? [[name, texts.join(filter.arraySeparator)]]
+    : arrayParamPairs(name, texts, filter);
 }
 
 const LISTED_OPS: ReadonlySet<FilterOp> = new Set(["eq", "in", "neq", "notIn"]);
