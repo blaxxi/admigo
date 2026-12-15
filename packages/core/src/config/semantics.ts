@@ -48,6 +48,26 @@ const DURATION_UNITS = new Map([
   ["hrs", "h"],
   ["hours", "h"],
 ]);
+const AMOUNT_WORDS = new Set([
+  "price",
+  "amount",
+  "total",
+  "subtotal",
+  "revenue",
+  "cost",
+  "fee",
+  "balance",
+  "refunded",
+  "paid",
+  "tax",
+  "discount",
+  "spend",
+  "spent",
+  "earnings",
+  "payout",
+  "salary",
+  "budget",
+]);
 const INSTANT_WORDS = new Set(["at", "on", "epoch", "timestamp", "since", "until"]);
 const PERCENT_WORDS = new Set(["pct", "percent", "percentage"]);
 const SHARE_WORDS = new Set(["share", "proportion", "fraction"]);
@@ -101,6 +121,15 @@ function emailType(field: FieldDef, parts: readonly string[]): FieldType | undef
     : undefined;
 }
 
+function amountMoney(field: FieldDef, parts: readonly string[]): Partial<FieldDef> {
+  return field.type === "number" &&
+    field.format === undefined &&
+    field.unit === undefined &&
+    AMOUNT_WORDS.has(parts.at(-1) ?? "")
+    ? { type: "money", money: { scale: "decimal" } }
+    : {};
+}
+
 function refinedType(field: FieldDef): FieldType {
   const parts = nameWords(field.name);
   if (isImage(field, parts)) return "image";
@@ -150,12 +179,15 @@ function refinedLabel(field: FieldDef, unit: UnitMeaning | undefined): string {
 }
 
 export function refineField(field: FieldDef): FieldDef {
-  const unit = unitMeaning(field, nameWords(field.name));
-  const type = unit?.type ?? refinedType(field);
+  const parts = nameWords(field.name);
+  const unit = unitMeaning(field, parts);
+  const amount = unit === undefined ? amountMoney(field, parts) : {};
+  const type = unit?.type ?? amount.type ?? refinedType(field);
   const label = refinedLabel(field, unit);
   return {
     ...field,
     ...unit,
+    ...amount,
     ...(type !== field.type && { type }),
     ...(label !== field.label && { label }),
     ...(field.fields !== undefined && { fields: field.fields.map(refineField) }),

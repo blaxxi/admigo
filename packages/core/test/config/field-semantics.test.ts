@@ -165,6 +165,36 @@ describe("field semantics from unit words", () => {
     expect(fields["usd"]).toMatchObject({ type: "string", label: "USD" });
   });
 
+  it("should_read_a_decimal_named_for_an_amount_as_money_in_the_admin_currency", () => {
+    const fields = resolvedFields([
+      labelled("price", "number", "Price"),
+      labelled("unit_price", "number", "Unit price"),
+      labelled("total", "number", "Total"),
+      labelled("refunded", "number", "Refunded"),
+      labelled("revenue", "number", "Revenue"),
+      labelled("units_sold", "integer", "Units sold"),
+      labelled("score", "number", "Score"),
+    ]);
+
+    expect(fields["price"]).toMatchObject({
+      type: "money",
+      label: "Price",
+      money: { scale: "decimal" },
+    });
+    expect(fields["unit_price"]).toMatchObject({ type: "money", label: "Unit price" });
+    expect(fields["refunded"]).toMatchObject({ type: "money" });
+    expect(fields["revenue"]).toMatchObject({ type: "money" });
+    expect(fields["price"]?.money?.currency).toBeUndefined();
+    expect(fields["units_sold"]).toMatchObject({ type: "integer" });
+    expect(fields["score"]).toMatchObject({ type: "number" });
+  });
+
+  it("should_keep_an_integer_total_a_count", () => {
+    const fields = resolvedFields([labelled("total", "integer", "Total")]);
+
+    expect(fields["total"]).toMatchObject({ type: "integer" });
+  });
+
   it("should_read_time_words_as_durations_when_the_field_is_numeric", () => {
     const fields = resolvedFields([
       labelled("medianMs", "integer", "Median ms"),
