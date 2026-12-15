@@ -178,6 +178,20 @@ function refinedLabel(field: FieldDef, unit: UnitMeaning | undefined): string {
   return labelFromName(named.join("_"));
 }
 
+function isImageAddress(part: FieldDef): boolean {
+  const [word, ...rest] = nameWords(part.name);
+  return IMAGE_TYPES.has(part.type) && rest.length === 0 && ADDRESS_WORDS.has(word ?? "");
+}
+
+function pictureItems(list: FieldDef, items: FieldDef): FieldDef {
+  const pictured = imageWord(nameWords(list.name).at(-1) ?? "") !== undefined;
+  if (!pictured || items.type !== "object" || items.fields === undefined) return items;
+  return {
+    ...items,
+    fields: items.fields.map((part) => (isImageAddress(part) ? { ...part, type: "image" } : part)),
+  };
+}
+
 export function refineField(field: FieldDef): FieldDef {
   const parts = nameWords(field.name);
   const unit = unitMeaning(field, parts);
@@ -191,6 +205,6 @@ export function refineField(field: FieldDef): FieldDef {
     ...(type !== field.type && { type }),
     ...(label !== field.label && { label }),
     ...(field.fields !== undefined && { fields: field.fields.map(refineField) }),
-    ...(field.items !== undefined && { items: refineField(field.items) }),
+    ...(field.items !== undefined && { items: refineField(pictureItems(field, field.items)) }),
   };
 }

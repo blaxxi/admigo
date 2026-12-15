@@ -1506,7 +1506,12 @@ built from row values, such as a service's favicon, is a derived `url` field
 named in `imageField`: `imageField: "logo", fields: { logo: { type: "url",
 derive: { template: "https://www.google.com/s2/favicons?domain={domain}&sz=32" },
 absentFrom: ["list", "record", "create", "update"] } }`. A list of
-photo addresses (`photos`, `images`, `screenshots`) shows as a gallery.
+photo addresses (`photos`, `images`, `screenshots`) shows as a gallery, and so
+does a list of `{ id, url, width, height }` items named for images: its `url`
+reads as an image, and `itemOperations` on it keep the gallery with its upload,
+order and delete. Bad: `as: "numbered"` with an item title such as "{width} ×
+{height}", which drops the pictures (`check ui` reports
+`data.media-without-picture`).
 
 **Name the title field when the guess is wrong.**
 Records are titled by a `name`, `title` or `label` field when there is one. When

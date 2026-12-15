@@ -57,6 +57,11 @@ function tile(kind: string, label: string, value: string, scope = ""): string {
   return `<div data-slot="metrics-tile" data-kind="${kind}" style="padding:8px 12px"><span><span style="display:flex;gap:6px"><span>${label}</span>${scope}</span><span><data value="${value}"><span>${value}</span></data></span></span></div>`;
 }
 
+const PICTURES = ["#888", "#aaa"].map(
+  (fill) =>
+    `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><rect width='8' height='8' fill='${encodeURIComponent(fill)}'/></svg>`,
+);
+
 const PAGE_CHIP = '<span data-slot="tooltip-trigger">This page</span>';
 
 function band(...tiles: readonly string[]): string {
@@ -279,6 +284,17 @@ export const MEANING_FIXTURES: readonly Fixture[] = [
         ["Email", "Google"],
         ACCOUNTS.map((email, index) => [email, index % 3 === 0 ? "Yes" : "No"]),
       ),
+    ),
+  },
+  {
+    rule: "data.media-without-picture",
+    when: "an images section lists its items as sizes without a picture",
+    defects: [],
+    bad: page(
+      `<section><h2>Images</h2><ul>${PICTURES.map(() => "<li>64 × 64</li>").join("")}</ul></section>`,
+    ),
+    good: page(
+      `<section><h2>Images</h2><ul>${PICTURES.map((src) => `<li><img src="${src}" alt="" width="64" height="64"></li>`).join("")}</ul></section>`,
     ),
   },
   {

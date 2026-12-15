@@ -25,6 +25,35 @@ describe("generated field semantics", () => {
     expect(Object.values(types)).toEqual(Array.from({ length: 8 }, () => "image"));
   });
 
+  it("should_type_the_address_of_an_image_item_as_an_image_when_the_list_names_images", () => {
+    const item = (name: string) =>
+      makeField({
+        name,
+        type: "list",
+        items: makeField({
+          name: "item",
+          type: "object",
+          fields: [
+            makeField({ name: "id", type: "integer" }),
+            makeField({ name: "url" }),
+            makeField({ name: "width", type: "integer" }),
+          ],
+        }),
+      });
+    const generated = makeGenerated({
+      resources: [makeResource({ fields: [item("images"), item("attachments")] })],
+    });
+
+    const [resource] = resolveConfig(generated).resources;
+    const urlOf = (name: string) =>
+      resource?.fields
+        .find((field) => field.name === name)
+        ?.items?.fields?.find((part) => part.name === "url")?.type;
+
+    expect(urlOf("images")).toBe("image");
+    expect(urlOf("attachments")).toBe("string");
+  });
+
   it("should_keep_text_when_image_words_do_not_name_an_address", () => {
     const types = resolvedTypes([
       makeField({ name: "icon" }),

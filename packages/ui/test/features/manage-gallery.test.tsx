@@ -274,6 +274,33 @@ describe("gallery manager", () => {
     expect(heading.element().parentElement?.textContent).toContain("Changes save right away.");
   });
 
+  it("should_keep_the_gallery_when_its_images_carry_item_operations", async () => {
+    const state = gallery();
+    const admin = createTestAdmin([...handlers(state), ...emptyLists()], {
+      resources: {
+        products: {
+          fields: {
+            images: {
+              itemOperations: {
+                create: "products.images.store",
+                delete: "products.images.destroy",
+                key: "id",
+              },
+            },
+          },
+        },
+      },
+    });
+    const { screen } = await renderShell(`/products/${PRODUCT_ID}`, { admin });
+    await expect.element(screen.getByRole("heading", { name: "Images" })).toBeVisible();
+
+    expect(tiles()).toHaveLength(2);
+    await screen.getByRole("button", { name: "Delete image 1" }).click();
+    await screen.getByRole("button", { name: "Delete image", exact: true }).click();
+
+    await expect.poll(() => state.removed).toEqual(["11"]);
+  });
+
   it("should_have_no_accessibility_violations_with_images_and_the_drop_zone", async () => {
     await open(gallery());
 

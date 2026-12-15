@@ -146,6 +146,7 @@ export function recordLayout(def: ResourceDef, statuses: StatusStyles): RecordLa
     ) {
       return [{ field, kind: "text" }];
     }
+    if (kind(field) === "gallery") return [{ field, kind: "gallery" }];
     if (field.itemOperations !== undefined || field.catalog !== undefined)
       return [{ field, kind: "list" }];
     if (kind(field) === "json") return [{ field, kind: "items" }];
@@ -153,7 +154,6 @@ export function recordLayout(def: ResourceDef, statuses: StatusStyles): RecordLa
       return [{ field, kind: listShape(field) === "items" ? "items" : "list" }];
     }
     if (kind(field) === "object") return [{ field, kind: "object" }];
-    if (kind(field) === "gallery") return [{ field, kind: "gallery" }];
     return [];
   });
   const links = fields.filter((field) => kind(field) === "chips");

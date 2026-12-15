@@ -298,6 +298,7 @@ export const RULES = {
   "data.constant-column": "A column shows the same value in every row",
   "data.unfiltered-related": "A related list shows the same rows on more than one record",
   "data.duplicate-column": "Two columns repeat the same text",
+  "data.media-without-picture": "A list of images shows its items without the pictures",
   "kpi.trivial-tile": "A metrics tile says nothing about the data",
   "format.money-digits": "Money shows more decimals than it needs or rounds small amounts to zero",
   "nav.budget": "The menu has more entries than people can scan",
@@ -478,6 +479,8 @@ export const FIXES: Readonly<Record<RuleId, string>> = {
     "Let the related list show only the record's rows: declare the child list's filter by its key in the API (then `admigo init --refresh`), or a nested route such as `/trips/{id}/bookings`; when the API cannot filter, set `fields.<key>.filterOps: []` in the child's resource override so Admigo matches the rows on the client. When the child links by a title or name two records can share, link it by the parent id (`parent: { resource, field }`); declare `fields.<key>.unique: true` on the parent only when that value never repeats.",
   "data.duplicate-column":
     "Show each fact once: hide one of the two columns (`hiddenFields`) or point `titleField` at the record's own name instead of a relation's label.",
+  "data.media-without-picture":
+    'Show images as pictures: a list of `{ url, width, height }` items renders as a gallery on its own, so do not replace it with text items; cards need the picture named, as in `display.fields.<resource>.<field>: { as: "cards", item: { title: "{position}", image: "{url}" } }`.',
   "kpi.trivial-tile":
     'Show tiles that mean something: no "This page" scope when every row is loaded, no averages of three rows or fewer; pick measures in `display.metrics.<resource>` or turn the band off with `display.metrics.<resource>: false`.',
   "format.money-digits":
@@ -513,6 +516,7 @@ export const BLOCKING_RULES: ReadonlySet<string> = new Set([
   "data.constant-column",
   "data.unfiltered-related",
   "data.duplicate-column",
+  "data.media-without-picture",
   "kpi.trivial-tile",
   "format.money-digits",
   "nav.budget",

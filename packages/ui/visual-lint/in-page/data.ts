@@ -1,4 +1,4 @@
-import { matchesAny, patternsOf, visibleText } from "./dom.ts";
+import { matchesAny, patternsOf, shownAll, visibleText } from "./dom.ts";
 import type { Lint, Rule } from "./dom.ts";
 import { bodyRows, CELLS, headerCells, topTables } from "./layout.ts";
 
@@ -7,6 +7,8 @@ const SENTENCE = /[.!?:;,]/u;
 const NAME_WORD = /^[\p{Lu}\d][\p{L}\d&'’-]*$/u;
 const LETTER = /\p{L}/u;
 const FILTER_PARAM = /^f\.([^.]+)\./u;
+const PICTURE_TITLE = /\b(?:images?|photos?|pictures?|gallery|screenshots?|thumbnails?)\b/iu;
+const SECTION_TITLE = ":scope > h2, :scope > h3, :scope > header h2, :scope > header h3";
 
 interface Grid {
   readonly table: Element;
@@ -207,6 +209,20 @@ function duplicateColumn(lint: Lint): void {
   }
 }
 
+function mediaWithoutPicture(lint: Lint): void {
+  for (const section of shownAll(lint.root, "section", lint.context.selectors.ignore)) {
+    const title = visibleText(section.querySelector(SECTION_TITLE) ?? section).trim();
+    const items = section.querySelectorAll("li");
+    if (!PICTURE_TITLE.test(title) || items.length === 0) continue;
+    if (section.querySelector("img") !== null) continue;
+    lint.report(
+      "data.media-without-picture",
+      section,
+      `"${title.slice(0, 40)}" lists ${String(items.length)} items without a picture`,
+    );
+  }
+}
+
 export const DATA_RULES: Readonly<Record<string, Rule>> = {
   "identity.person-dot": personDot,
   "identity.dot-only": dotOnly,
@@ -214,4 +230,5 @@ export const DATA_RULES: Readonly<Record<string, Rule>> = {
   "data.thread-as-table": threadAsTable,
   "data.constant-column": constantColumn,
   "data.duplicate-column": duplicateColumn,
+  "data.media-without-picture": mediaWithoutPicture,
 };
