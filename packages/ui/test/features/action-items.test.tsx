@@ -148,6 +148,23 @@ describe("list field items in an action dialog", () => {
     await expect.element(first.getByText("Damaged · #7")).toBeVisible();
   });
 
+  it("should_show_the_item_picture_when_the_field_names_an_item_image", async () => {
+    const picture = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>";
+    const admin = refundsAdmin([], {
+      fields: { refunds: { itemOperations: { delete: "tags.destroy" } } },
+    });
+    const { screen } = await renderShell(`/orders/${ORDER_ID}`, {
+      admin,
+      fields: { orders: { refunds: { item: { title: "{reason}", image: picture } } } },
+    });
+
+    await screen.getByRole("button", { name: "Refund" }).click();
+    const items = page.getByRole("dialog").getByRole("list", { name: "Refunds" });
+    await expect.element(items.getByText("Damaged")).toBeVisible();
+
+    expect(items.element().querySelector("li img")?.getAttribute("src")).toBe(picture);
+  });
+
   it("should_label_the_item_buttons_inside_the_dialog", async () => {
     const admin = refundsAdmin([], {
       fields: { refunds: { itemOperations: { delete: "tags.destroy" } } },

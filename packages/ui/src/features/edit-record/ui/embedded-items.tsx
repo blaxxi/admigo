@@ -8,6 +8,7 @@ import { itemFace, ListItem, useItemFill, useListSummaries } from "@/entities/re
 import { useTranslation } from "react-i18next";
 import { useAdmin } from "@/shared/api";
 import { useSettings } from "@/shared/config";
+import { FallbackImage } from "@/shared/ui/media";
 import { useLabel } from "@/shared/i18n";
 import {
   Button,
@@ -473,13 +474,23 @@ export function EmbeddedItemToggles({
 
 function ItemFace({ face }: { readonly face: ReturnType<typeof itemFace> }): ReactElement {
   return (
-    <span data-slot="item-face" className="flex min-w-0 flex-col py-0.5">
-      <span className="truncate font-medium text-text-strong tabular-nums">
-        {face.title ?? face.marker}
-      </span>
-      {face.secondary === undefined ? null : (
-        <span className="truncate text-xs text-text-secondary">{face.secondary}</span>
+    <span data-slot="item-face" className="flex min-w-0 items-center gap-2.5 py-0.5">
+      {face.image === undefined ? null : (
+        <FallbackImage
+          src={face.image}
+          alt=""
+          loading="lazy"
+          className="size-8 shrink-0 rounded-sm bg-fill-subtle object-contain"
+        />
       )}
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate font-medium text-text-strong tabular-nums">
+          {face.title ?? face.marker}
+        </span>
+        {face.secondary === undefined ? null : (
+          <span className="truncate text-xs text-text-secondary">{face.secondary}</span>
+        )}
+      </span>
     </span>
   );
 }

@@ -558,7 +558,12 @@ describe("resolveConfig input parsing", () => {
       "refunded",
       "refunds",
       "lines",
+      "images",
     ];
+    const images = out.resources
+      .find((r) => r.name === "products")
+      ?.fields.find((field) => field.name === "images");
+    expect(typed(images?.items?.fields)).toContain("url:image");
     const unrefined = (field: { name: string }) => !refined.includes(field.name);
     expect(
       out.resources.map((resource) => ({
