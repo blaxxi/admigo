@@ -25,7 +25,9 @@ Group unresolved questions, with concrete proposals from the code:
 - Deletion policy, confirmations, bulk changes and second-person approval. The
   default (and `--yes`) is `dangerousActions: "confirm"`: deletes the API declares
   are offered behind a confirmation. `"disabled"` turns every delete off; init and
-  `doctor` print the policy in force.
+  `doctor` print the policy in force. Native bulk delete always asks first and bulk
+  update is a form the user submits, so do not add `confirm` overrides for them; a
+  read (GET) is never confirmed.
 - Development API URL, environment, permission to read and a test sign-in flow.
 
 Present location, deployment URL, languages, currency, timezone, number and date

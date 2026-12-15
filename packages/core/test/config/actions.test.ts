@@ -329,6 +329,13 @@ describe("resolveConfig actions", () => {
     });
   });
 
+  it("should_never_resolve_a_read_as_destructive_when_its_name_says_refund", () => {
+    const rules = lumenActions().find((a) => a.operationId === "orders.refundRules");
+
+    expect(rules?.destructive).toBe(false);
+    expect(rules).not.toHaveProperty("confirm");
+  });
+
   it("should_resolve_bulk_archive_as_destructive_bulk_when_lumen_store", () => {
     const archive = lumenActions().find((a) => a.operationId === BULK_ARCHIVE_ID);
 

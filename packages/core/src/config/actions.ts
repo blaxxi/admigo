@@ -38,6 +38,7 @@ function intentVerb(operation: OperationDef): string | undefined {
 }
 
 function isDestructiveByConvention(operation: OperationDef): boolean {
+  if (operation.method === "get") return false;
   const verb = intentVerb(operation);
   return operation.method === "delete" || (verb !== undefined && DESTRUCTIVE_VERBS.has(verb));
 }

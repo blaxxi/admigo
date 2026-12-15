@@ -64,6 +64,16 @@ describe("dangerous actions", () => {
   });
 });
 
+describe("lumen store actions", () => {
+  it("should_confirm_a_refund_but_never_the_read_beside_it", () => {
+    const policy =
+      safetyOverrides(state([]), metadata("lumen-store.openapi.json")).operations ?? {};
+
+    expect(Object.keys(policy)).toContain("orders.refund");
+    expect(policy).not.toHaveProperty(["orders.refundRules"]);
+  });
+});
+
 const MONEY_SPEC = {
   openapi: "3.1.0",
   info: { title: "Accounts", version: "1" },
