@@ -109,7 +109,7 @@ export {
 export { galleryImages, galleryOperations, isGallery } from "./model/gallery";
 export type { GalleryImage, GalleryOperations } from "./model/gallery";
 export { GalleryThumb } from "./ui/cells/gallery-cell";
-export { linkedRefs, linkedTarget, linkOperations } from "./model/links";
+export { linkedRefs, linkedResourceName, linkedTarget, linkOperations } from "./model/links";
 export type { LinkedRef, LinkOperations } from "./model/links";
 export { LinkChip, useLinkMark } from "./ui/cells/chips-cell";
 export type { ItemPart } from "./model/structure";

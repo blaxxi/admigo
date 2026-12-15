@@ -22,13 +22,16 @@ function relationOf(def: ResourceDef, name: string) {
   );
 }
 
+export function linkedResourceName(def: ResourceDef, field: FieldDef): string {
+  return relationOf(def, field.name)?.resource ?? field.name;
+}
+
 export function linkedTarget(
   admin: Admin,
   def: ResourceDef,
   field: FieldDef,
 ): AdminResource | undefined {
-  const target = relationOf(def, field.name)?.resource ?? field.name;
-  return admin.findResource(target);
+  return admin.findResource(linkedResourceName(def, field));
 }
 
 function byId(operations: readonly OperationDef[], id: string | undefined) {

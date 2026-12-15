@@ -377,6 +377,11 @@ that sets its own timer to reload after an action. Resources take `confirmDelete
 when the resource has a bulk action: one placed in `bulk`, bulk delete or a
 move into a tree) and `itemOperations` on a
 list field to edit embedded items on the record page and inside board cards
+(the importer already wires `POST /parents/{id}/notes` as create and `DELETE
+/parents/{id}/notes/{note}` as delete keyed by the item `id`; read
+`admin.generated.ts` before writing them by hand; a gallery and a list of
+linked records such as `tags` keep their own upload, remove and attach
+controls whether or not they carry `itemOperations`)
 (`catalog: { key: "plan" }` lists every enum value of the item key as a row,
 Off when the record lacks it, with Enable and Edit running the keyed upsert and
 Disable the keyed delete after a confirm, 404 counting as Already off;

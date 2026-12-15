@@ -218,7 +218,10 @@ export function OperationSection({
   const resource = admin.findResource(name);
   if (resource === undefined) throw new Error(`OperationSection: there is no resource "${name}".`);
   const { def } = resource;
-  const layout = useMemo(() => recordLayout(def, statuses), [def, statuses]);
+  const layout = useMemo(
+    () => recordLayout(def, statuses, (target) => admin.findResource(target)?.def),
+    [def, statuses, admin],
+  );
   return (
     <div data-slot="operation-section" className={cn("flex min-w-0 flex-col", className)}>
       <OperationSectionView
@@ -233,9 +236,13 @@ export function OperationSection({
 }
 
 function SectionPeek({ resource, record, source }: SectionPreviewProps): ReactElement {
+  const admin = useAdmin();
   const { statuses } = useSettings();
   const { def } = resource;
-  const layout = useMemo(() => recordLayout(def, statuses), [def, statuses]);
+  const layout = useMemo(
+    () => recordLayout(def, statuses, (target) => admin.findResource(target)?.def),
+    [def, statuses, admin],
+  );
   return (
     <div data-slot="field-peek" className="flex min-w-0 flex-col">
       <OperationSectionView

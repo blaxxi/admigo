@@ -10,13 +10,17 @@ import {
   canMove,
   Cell,
   FieldChip,
+  isGallery,
+  linkedTarget,
   ListItem,
+  listShape,
   rowKey,
   useListSummaries,
   useRecordName,
   useRecordNames,
 } from "@/entities/resource";
 import { EmbeddedItemActions, EmbeddedItemAdd } from "@/features/edit-record";
+import { useAdmin } from "@/shared/api";
 import { useSettings } from "@/shared/config";
 import { useFormat, useLabel } from "@/shared/i18n";
 import { useNotify, useMediaQuery } from "@/shared/lib";
@@ -195,8 +199,13 @@ function CardItemList({
 
 function Card({ resource, row, facts, movable, active, onOpen }: CardProps): ReactElement {
   const { def } = resource;
+  const admin = useAdmin();
   const id = rowKey(def, row);
-  const itemFields = def.fields.filter((field) => field.itemOperations !== undefined);
+  const linksRecords = (field: FieldDef) =>
+    listShape(field) === "chips" && linkedTarget(admin, def, field) !== undefined;
+  const itemFields = def.fields.filter(
+    (field) => field.itemOperations !== undefined && !isGallery(field) && !linksRecords(field),
+  );
   const open = {
     onClick: () => onOpen?.(id),
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
@@ -222,7 +231,7 @@ function Card({ resource, row, facts, movable, active, onOpen }: CardProps): Rea
       </KanbanItem>
     );
   }
-  const plain = facts.filter((fact) => fact.field.itemOperations === undefined);
+  const plain = facts.filter((fact) => !itemFields.includes(fact.field));
   return (
     <KanbanItem
       value={id}

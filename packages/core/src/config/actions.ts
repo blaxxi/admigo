@@ -178,10 +178,13 @@ export function resolveActions(
   overrides: OperationOverrides,
   resourcePaths: ReadonlyMap<string, string> = new Map(),
   triggers: ReadonlySet<string> = new Set(),
+  embedded: ReadonlySet<string> = new Set(),
 ): readonly ActionDef[] {
   return operations
     .filter(
-      (operation) => operation.crud === undefined || placed(ownEntry(overrides, operation.id)),
+      (operation) =>
+        (operation.crud === undefined && !embedded.has(operation.id)) ||
+        placed(ownEntry(overrides, operation.id)),
     )
     .flatMap((operation) => {
       const override = ownEntry(overrides, operation.id);

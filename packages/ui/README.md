@@ -1401,6 +1401,8 @@ through" }` offers a date field's lower and upper bound as two named filters
   `itemOperations` (a card's tasks, an order's payments) shows its first three
   items on the card with Edit, Delete and Add, so people work items from the
   board without opening the record; the rest of the card still opens and drags.
+  A gallery, and a list named after another resource (a product's `tags`),
+  stays a picture or chips on the card and is edited on the record page.
   Add and its dialog are named after one item, never after the section:
   `"usages[]": { label: "Assignment" }` reads "Add assignment", and items
   without a label of their own read "Add item".
