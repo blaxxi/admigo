@@ -58,7 +58,7 @@ const LUMEN_RECORDS = [
     category: { id: 1, name: "Lighting", parent_id: null },
     image_url: "https://images.example.test/birch.jpg",
     images: [],
-    tags: [],
+    tags: [{ id: 7, name: "New arrival" }],
     created_at: "2026-01-02T00:00:00Z",
     updated_at: "2026-01-02T00:00:00Z",
     meta: { rules: { status: { enumValues: ["draft", "active", "archived"] } } },
@@ -160,6 +160,11 @@ function lumenHarness(persistValidation = false): AdapterContractHarness {
         query: { ...QUERY, filters: [{ field: "category_id", op: "in", value: [1] }] },
         records: [LUMEN_RECORDS[0]!, LUMEN_RECORDS[1]!],
         total: 2,
+      },
+      {
+        query: { ...QUERY, filters: [{ field: "tags", op: "hasAny", value: [7] }] },
+        records: [LUMEN_RECORDS[1]!],
+        total: 1,
       },
       {
         query: { ...QUERY, filters: [{ field: "rating", op: "eq", value: 5 }] },

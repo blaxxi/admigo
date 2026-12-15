@@ -272,6 +272,19 @@ describe("buildSearchParams declared array params", () => {
   });
 });
 
+describe("buildSearchParams operator keyed params", () => {
+  it("should_join_the_values_of_an_operator_keyed_param_when_the_mapping_brackets", () => {
+    const tags = [
+      makeField({ name: "tags", type: "list", filterParams: { hasAny: "filter[tags][in]" } }),
+    ];
+    const query = makeQuery({ filters: [{ field: "tags", op: "hasAny", value: [7, 9] }] });
+
+    const params = buildSearchParams(query, makeMapping({ arrayParams: "brackets" }), tags);
+
+    expect(params.get("filter[tags][in]")).toBe("7,9");
+  });
+});
+
 describe("buildSearchParams hardening", () => {
   it("should_throw_when_is_null_value_not_boolean", () => {
     const mapping = makeMapping({ ops: { isNull: "_null" } });

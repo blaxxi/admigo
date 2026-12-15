@@ -93,6 +93,7 @@ function select(records: readonly PlainRecord[], params: URLSearchParams, shape:
           "filter[search]",
           "filter[name]",
           "filter[description]",
+          "filter[tags][in]",
         ]
       : shape === "offset"
         ? ["offset", "limit", "sort_by", "sort_direction", "filter_id", "filter_status"]
@@ -127,6 +128,17 @@ function select(records: readonly PlainRecord[], params: URLSearchParams, shape:
     found = found.filter((record) => values.includes(String(value(record, field!, shape))));
   }
   if (shape === "lumen") {
+    const tagIds = params.get("filter[tags][in]")?.split(",");
+    if (tagIds !== undefined)
+      found = found.filter((record) =>
+        (Array.isArray(record["tags"]) ? record["tags"] : []).some(
+          (tag: unknown) =>
+            typeof tag === "object" &&
+            tag !== null &&
+            "id" in tag &&
+            tagIds.includes(String(tag.id)),
+        ),
+      );
     for (const field of ["name", "description"]) {
       const terms = params.get(`filter[${field}]`)?.split(",");
       if (terms !== undefined) found = found.filter((record) => contains(record, field, terms));

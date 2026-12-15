@@ -159,13 +159,25 @@ function isArrayParam(spec: unknown, param: RawParam | undefined): boolean {
   return paramSchema(spec, param)["type"] === "array";
 }
 
+const ANY_OF_SUFFIX = "[in]";
+const BRACKET_RANGES: readonly FilterOp[] = ["gt", "gte", "lt", "lte"];
+
 function explicitParams(
   spec: unknown,
   field: FieldDef,
   params: ReadonlyMap<string, RawParam>,
+  filter: RestQueryMapping["filter"],
 ): Partial<Record<FilterOp, string>> {
   const found: Partial<Record<FilterOp, string>> = {};
   const name = field.name;
+  const anyOf =
+    filter.opStyle === "suffix" ? filterParamName(name, ANY_OF_SUFFIX, filter) : undefined;
+  if (field.type === "list" && anyOf !== undefined && params.has(anyOf)) found.hasAny = anyOf;
+  if (filter.opStyle === "suffix")
+    for (const op of BRACKET_RANGES) {
+      const bracket = filterParamName(name, `[${op}]`, filter);
+      if (params.has(bracket)) found[op] = bracket;
+    }
   if (params.has(name)) found[isArrayParam(spec, params.get(name)) ? "in" : "eq"] = name;
   if (params.has(`${name}${LIST_SUFFIX}`)) found.in = `${name}${LIST_SUFFIX}`;
   const plural = pluralName(name);
@@ -314,7 +326,7 @@ export function readListCapabilities(
   const explicit = new Map(
     fields.flatMap((field) => {
       if ((filterOps.get(field.name) ?? []).length > 0) return [];
-      const found = explicitParams(spec, field, byName);
+      const found = explicitParams(spec, field, byName, mapping.filter);
       return Object.keys(found).length === 0 ? [] : [[field.name, found] as const];
     }),
   );
