@@ -5,9 +5,15 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Browser, BrowserType } from "playwright";
 import allowlist from "../../../ui/visual-lint/allowlist.json" with { type: "json" };
-import { renderSummary, writeReport } from "../../../ui/visual-lint/report.ts";
+import {
+  renderSummary,
+  severityOf,
+  severityText,
+  writeReport,
+} from "../../../ui/visual-lint/report.ts";
+import type { Report } from "../../../ui/visual-lint/report.ts";
 import { runVisualLint } from "../../../ui/visual-lint/run.ts";
-import { BLOCKING_RULES, RULES } from "../../../ui/visual-lint/shared.ts";
+import { RULES } from "../../../ui/visual-lint/shared.ts";
 import { CRAWL_RULES } from "../../../ui/visual-lint/site.ts";
 import type { ResourceShape } from "../../../ui/visual-lint/site.ts";
 import { resourceStructure } from "@admigo/core";
@@ -17,7 +23,6 @@ import { detectProject } from "../project/detect.js";
 import { appDirectory, loadApp } from "../config/load.js";
 import { InstallerError } from "../errors.js";
 import { exists } from "../project/detect.js";
-import { counted } from "../internal/text.js";
 
 const DEFAULT_VIEWPORTS = "1440x900,1280x800,390x844";
 const DEFAULT_SCHEMES = "light,dark";
@@ -254,8 +259,8 @@ function menuNote(options: CheckUiOptions, only: readonly string[] | undefined):
   ];
 }
 
-function severityLine(errors: number, warnings: number, runErrors: number): string {
-  return `Severity: ${counted(errors, "error")}, ${counted(warnings, "warning")}${runErrors ? `, ${counted(runErrors, "route")} failed to load` : ""}. Errors (accessibility, developer text, config settings on screen, broken links and requests, raw labels, wrong identity marks and page shapes, an oversized menu) fail the check; warnings fail it only with --strict.`;
+function severityLine(report: Report): string {
+  return `Severity: ${severityText(report)}. Errors (accessibility, developer text, config settings on screen, broken links and requests, raw labels, wrong identity marks and page shapes, an oversized menu) fail the check; warnings fail it only with --strict.`;
 }
 
 export async function checkUi(options: CheckUiOptions, io: CheckUiIo = {}): Promise<CheckUiResult> {
@@ -307,10 +312,8 @@ export async function checkUi(options: CheckUiOptions, io: CheckUiIo = {}): Prom
       resources: await resourceShapes(directory, io.log ?? console.log),
     });
     if (options.out !== undefined) await writeReport(options.out, report, images);
-    const errors = report.violations.filter((item) => BLOCKING_RULES.has(item.rule)).length;
-    const warnings = report.violations.length - errors;
-    const failed =
-      errors > 0 || report.errors.length > 0 || (options.strict === true && warnings > 0);
+    const { errors, warnings, failedRoutes } = severityOf(report);
+    const failed = errors > 0 || failedRoutes > 0 || (options.strict === true && warnings > 0);
     const lines = [
       ...(axe
         ? []
@@ -319,7 +322,7 @@ export async function checkUi(options: CheckUiOptions, io: CheckUiIo = {}): Prom
           ]),
       ...renderSummary(report),
       ...menuNote(options, only),
-      severityLine(errors, warnings, report.errors.length),
+      severityLine(report),
       ...(options.out === undefined ? [] : [`Report: ${join(options.out, "report.md")}`]),
     ];
     for (const line of lines) (io.log ?? console.log)(line);

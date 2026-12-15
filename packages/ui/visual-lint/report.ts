@@ -1,6 +1,6 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { FIXES, RULES } from "./shared.ts";
+import { BLOCKING_RULES, FIXES, RULES } from "./shared.ts";
 import type { PageKind, Proposal, Scheme, SidebarState, Violation } from "./shared.ts";
 
 const FILTERS = ["selector", "message", "route", "viewport", "scheme", "sidebar"] as const;
@@ -145,12 +145,33 @@ function violationLine(item: Occurrence): string[] {
   return lines;
 }
 
+export interface Severity {
+  readonly errors: number;
+  readonly warnings: number;
+  readonly failedRoutes: number;
+}
+
+export function severityOf(report: Report): Severity {
+  const errors = report.violations.filter((item) => BLOCKING_RULES.has(item.rule)).length;
+  return {
+    errors,
+    warnings: report.violations.length - errors,
+    failedRoutes: report.errors.length,
+  };
+}
+
+export function severityText(report: Report): string {
+  const { errors, warnings, failedRoutes } = severityOf(report);
+  const failed = failedRoutes === 0 ? "" : `, ${count(failedRoutes, "route")} failed to load`;
+  return `${count(errors, "error")}, ${count(warnings, "warning")}, ${report.allowed.length} allowed${failed}`;
+}
+
 export function renderMarkdown(report: Report): string {
   const lines = [
     "# Visual lint report",
     "",
     `Base URL ${report.baseUrl}, generated ${report.generatedAt}.`,
-    `${report.routes.length} routes × ${report.combos.length} views; ${report.violations.length} violations, ${report.allowed.length} allowed, ${report.errors.length} errors.`,
+    `${report.routes.length} routes × ${report.combos.length} views; ${severityText(report)}.`,
     "",
   ];
   if (report.violations.length === 0) lines.push("No violations.", "");
