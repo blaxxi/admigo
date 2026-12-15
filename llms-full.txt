@@ -153,7 +153,9 @@ Group unresolved questions, with concrete proposals from the code:
 - Deletion policy, confirmations, bulk changes and second-person approval. The
   default (and `--yes`) is `dangerousActions: "confirm"`: deletes the API declares
   are offered behind a confirmation. `"disabled"` turns every delete off; init and
-  `doctor` print the policy in force.
+  `doctor` print the policy in force. Native bulk delete always asks first and bulk
+  update is a form the user submits, so do not add `confirm` overrides for them; a
+  read (GET) is never confirmed.
 - Development API URL, environment, permission to read and a test sign-in flow.
 
 Present location, deployment URL, languages, currency, timezone, number and date
@@ -489,6 +491,14 @@ cost time when the prefix is not `api/*`:
   resources extend) or keep the wrap. When the spec documents the wrap, `admigo init`
   sets the REST mapping's `response.itemEnvelope` itself. Pick one and keep the spec
   and the responses the same.
+- Sign-in: Sanctum's `/login`, `/logout` and `/sanctum/csrf-cookie` live at the site
+  root, outside the API prefix. `admigo init` writes `preset: "sanctum"` (with `me` from
+  the spec), which sends them to the API origin, and `API_PROXY_ROUTES` in
+  `.env.development` so the dev server forwards them. Do not point them under `/api`.
+- Filters: `filter[field]` is equality (or any of, comma-joined), and operator keys the
+  spec declares, `filter[total][gt]` (`gt`, `gte`, `lt`, `lte`) and `filter[tags][in]` on
+  a list field (has any of), are mapped by `admigo init` with comma-joined values; do not
+  add `filterParams` for them by hand.
 - Scramble: set `api_path` to the prefix (`'desk/api'`), then re-export the spec after
   every route, request or resource change (`php artisan scramble:export --path=openapi.json`)
   and run `admigo init --refresh`.
@@ -1243,6 +1253,12 @@ Field types: `string`, `text`, `number`, `integer`, `boolean`, `date`, `datetime
 `email`, `url`, `enum`, `json`, `object`, `list`, `translatable`, `relation`,
 `file`, `image`, `money`. A `format` refines the control (for example a color or a
 markdown body).
+
+A decimal `number` named for an amount (`price`, `unit_price`, `total`, `refunded`,
+`revenue`, `cost`, `fee`, `balance` and similar, nested items included) reads as money
+in the admin currency without an override; an `integer` `total` stays a count. Override
+only when the name says nothing (`{ type: "money" }`) or the field is not money
+(`{ type: "number" }`).
 
 ## Rules
 

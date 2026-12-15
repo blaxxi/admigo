@@ -37,7 +37,7 @@ describe("record notices", () => {
   it("should_show_a_notice_while_its_rule_holds_with_its_filled_copy_and_action", async () => {
     const { screen } = await orderPage(40);
 
-    const notice = screen.getByRole("status").filter({ hasText: "Refunded 40 of 184.5" });
+    const notice = screen.getByRole("status").filter({ hasText: "Refunded $40.00 of $184.50" });
     await expect.element(notice).toBeVisible();
     await expect.element(notice.getByText("Check the refund before shipping.")).toBeVisible();
     expect(notice.element().getAttribute("data-tone")).toBe("warning");

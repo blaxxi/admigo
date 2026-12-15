@@ -77,7 +77,6 @@ describe("grouped section fields", () => {
     expect(lifecycle?.textContent).toContain("Paid");
     expect(lifecycle?.querySelectorAll('[data-slot="fact-part"]').length).toBe(2);
     const details = document.querySelector('[data-slot="details"]')?.textContent ?? "";
-    expect(details).toContain("Refunded");
     expect(details).not.toContain("Status");
     expect(details).not.toContain("Total");
   });

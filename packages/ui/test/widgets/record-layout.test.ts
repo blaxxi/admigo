@@ -525,7 +525,7 @@ describe("record rail", () => {
     expect(rail.facts).toEqual([]);
   });
 
-  it("should_leave_images_to_the_gallery_and_keep_the_category_status_and_price", () => {
+  it("should_leave_images_to_the_gallery_and_keep_the_category_status_and_amounts", () => {
     const def = createTestAdmin([], PRODUCTS).resource("products").def;
     const statuses = {
       "products.status": { active: { glyph: "check" as const, hue: "green" as const } },
@@ -535,7 +535,7 @@ describe("record rail", () => {
 
     expect(rail.image).toBeUndefined();
     expect(names(rail.relations)).toEqual(["category"]);
-    expect(names(rail.facts)).toEqual(["status", "price"]);
+    expect(names(rail.facts)).toEqual(["status", "price", "revenue"]);
   });
 
   it("should_add_a_payment_event_at_creation_to_the_timeline", () => {
