@@ -25,6 +25,7 @@
 
 <p>
   <a href="https://admigo.dev"><b>Website</b></a> ·
+  <a href="https://admigo.dev/demo/lumen/"><b>Live demo</b></a> ·
   <a href="https://admigo.dev/docs"><b>Docs</b></a> ·
   <a href="https://github.com/blaxxi/admigo/discussions"><b>Discussions</b></a> ·
   <a href="https://github.com/blaxxi/admigo/releases"><b>Changelog</b></a>
@@ -32,13 +33,18 @@
 
 <br />
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/lumen-dashboard-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/screenshots/lumen-dashboard-light.png" />
-  <img src="docs/assets/screenshots/lumen-dashboard-light.png" alt="Lumen Store admin built with Admigo: a dashboard with today's sales and orders, the orders that need attention, sales charts, the order flow and top products and customers" width="100%" />
-</picture>
+<img src="docs/assets/agent-demo.gif" alt="A real Claude Code session in the Lumen Store Laravel API: the prompt 'add an admin for this project', the agent's questions and plan, then the generated admin with a sales dashboard, a product gallery, a product record and the orders list in light and dark" width="100%" />
+
+<sub>A real session with Admigo 1.0.0-beta.1, sped up.</sub>
 
 </div>
+
+Tell your agent, after the [quickstart](#quickstart):
+
+> add an admin for this project
+
+Works with Laravel, FastAPI, Django, Rails, NestJS, Express, Go, Supabase, PostgREST, Hasura
+and any GraphQL API. See [supported backends](#supported-backends).
 
 > [!NOTE]
 > Admigo is in public beta. Packages are published as `1.0.0-beta.N` under the `beta` npm tag,
