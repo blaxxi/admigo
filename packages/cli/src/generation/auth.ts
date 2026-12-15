@@ -204,8 +204,14 @@ function conventionConfig(
       .join(", ");
   switch (state.auth) {
     case "cookie":
-      if (auth?.sessionPreset && !me && !login)
-        return `{ kind: "session", baseUrl, fetch: devFetch, preset: ${JSON.stringify(auth.sessionPreset)} }`;
+      if (auth?.sessionPreset && !login)
+        return `{ ${entries({
+          kind: '"session"',
+          baseUrl: "baseUrl",
+          fetch: "devFetch",
+          preset: JSON.stringify(auth.sessionPreset),
+          me: me && meSource(me, mapping),
+        })} }`;
       return `{ ${entries({
         kind: '"session"',
         baseUrl: "baseUrl",

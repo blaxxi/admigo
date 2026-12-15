@@ -45,6 +45,19 @@ describe("auth from the spec", () => {
     expect(config).not.toContain("sanctum");
   });
 
+  it("should_keep_the_recipe_session_preset_when_the_spec_only_declares_the_current_user", () => {
+    const config = authConfig(
+      state("cookie", "laravel"),
+      operationsOf("lumen-store.openapi.json"),
+      "laravel",
+      laravel.auth,
+    );
+
+    expect(config).toContain('preset: "sanctum"');
+    expect(config).toMatch(/me: (?:"\/me"|\{ url: "\/me")/);
+    expect(config).not.toContain("login:");
+  });
+
   it("should_send_the_csrf_expiry_status_only_when_the_recipe_declares_one", () => {
     const operations = operationsOf("scramble-catalog.openapi.json");
 

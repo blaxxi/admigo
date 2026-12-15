@@ -21,10 +21,16 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
-async function backend(): Promise<{ url: string; seen: IncomingHttpHeaders[] }> {
+async function backend(): Promise<{
+  url: string;
+  seen: IncomingHttpHeaders[];
+  paths: string[];
+}> {
   const seen: IncomingHttpHeaders[] = [];
+  const paths: string[] = [];
   const server: Server = createServer((request, response) => {
     seen.push(request.headers);
+    paths.push(request.url ?? "");
     response.writeHead(200, { "content-type": "application/json" });
     response.end("{}");
   });
@@ -32,10 +38,10 @@ async function backend(): Promise<{ url: string; seen: IncomingHttpHeaders[] }> 
   cleanups.push(() => new Promise<void>((resolve) => server.close(() => resolve())));
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("No port");
-  return { url: `http://127.0.0.1:${String(address.port)}`, seen };
+  return { url: `http://127.0.0.1:${String(address.port)}`, seen, paths };
 }
 
-async function app(target: string, devProxy?: string): Promise<string> {
+async function app(target: string, devProxy?: string, routes?: string): Promise<string> {
   const root = await mkdtemp(join(HERE, ".dev-proxy-"));
   cleanups.push(() => rm(root, { recursive: true, force: true }));
   await writeFile(join(root, "vite.config.ts"), await readFile(TEMPLATE, "utf8"));
@@ -43,9 +49,11 @@ async function app(target: string, devProxy?: string): Promise<string> {
   await writeFile(join(root, "src/app/dev-request.ts"), await readFile(DEV_REQUEST, "utf8"));
   process.env["VITE_API_URL"] = PREFIX;
   process.env["API_PROXY_TARGET"] = target;
+  if (routes !== undefined) process.env["API_PROXY_ROUTES"] = routes;
   cleanups.push(async () => {
     delete process.env["VITE_API_URL"];
     delete process.env["API_PROXY_TARGET"];
+    delete process.env["API_PROXY_ROUTES"];
   });
   await writeFile(join(root, "index.html"), "<!doctype html><title>app</title>");
   if (devProxy !== undefined) {
@@ -95,6 +103,17 @@ it("should_proxy_unchanged_when_the_app_has_no_dev_proxy_module", async () => {
   expect(response.status).toBe(200);
   expect(api.seen).toHaveLength(1);
   expect(api.seen[0]?.["x-gateway-assertion"]).toBeUndefined();
+});
+
+it("should_forward_the_backend_root_routes_to_the_api_origin", async () => {
+  const api = await backend();
+  const base = await serve(await app(`${api.url}${PREFIX}`, undefined, "/login,/sanctum"));
+
+  await fetch(`${base}/sanctum/csrf-cookie`);
+  await fetch(`${base}/login`, { method: "POST" });
+  await fetch(`${base}${PREFIX}/me`);
+
+  expect(api.paths).toEqual(["/sanctum/csrf-cookie", "/login", "/api/me"]);
 });
 
 function request(headers: IncomingHttpHeaders): IncomingHttpHeaders {
