@@ -1,4 +1,6 @@
+import { resolveConfig } from "@admigo/core";
 import type { FieldDef, ResourceDef } from "@admigo/core";
+import { introspectOpenApi } from "@admigo/core/openapi";
 import { describe, expect, it } from "vitest";
 import {
   availableColumns,
@@ -10,6 +12,7 @@ import {
 } from "../../src/widgets/resource-table/model/columns";
 import { KIND_LIMITS } from "../../src/entities/resource";
 import { ESSENTIAL } from "../../src/widgets/resource-table/model/sizing";
+import lumenStoreSpec from "../../../core/test/fixtures/lumen-store.openapi.json" with { type: "json" };
 
 function field(name: string, type: FieldDef["type"], extra: Partial<FieldDef> = {}): FieldDef {
   return { name, type, label: name, nullable: false, readOnly: false, required: false, ...extra };
@@ -443,5 +446,55 @@ describe("echoed columns", () => {
 
     expect(defaults(def)).not.toContain("country");
     expect(defaults(def)).toContain("countryName");
+  });
+});
+
+describe("the date of the record's own event", () => {
+  function lumenOrders(sortedBy: string): ResourceDef {
+    const generated = introspectOpenApi(lumenStoreSpec, {
+      specUrl: "http://lumen.test/docs/api.json",
+      baseUrl: "http://lumen.test/api",
+    });
+    const all = {
+      id: "all",
+      resource: "orders",
+      name: "All",
+      scope: "global" as const,
+      isDefault: true,
+      query: {
+        filters: [],
+        sort: [{ field: sortedBy, dir: "desc" as const }],
+        page: { kind: "offset" as const, page: 1, perPage: 25 },
+      },
+    };
+    const config = resolveConfig(generated, { resources: { orders: { views: [all] } } });
+    const orders = config.resources.find((resource) => resource.name === "orders");
+    if (orders === undefined) throw new Error("No orders resource.");
+    return orders;
+  }
+
+  it("should_rank_the_record_event_date_above_nested_and_audit_dates", () => {
+    const orders = lumenOrders("created_at");
+    const columns = availableColumns(orders, {});
+    const ids = defaultColumnIds(orders, columns);
+
+    const tiers = hideTiers(
+      orders,
+      columns.filter((column) => ids.includes(column.id)),
+    );
+
+    expect(tiers.get("placed_on")).toBe(HIDE_TIERS.lead);
+    expect(tiers.get("payment.due_on") ?? ESSENTIAL).toBeLessThan(HIDE_TIERS.fact);
+    expect(tiers.get("created_at")).toBe(HIDE_TIERS.audit);
+  });
+
+  it("should_list_the_record_event_date_before_nested_and_audit_dates", () => {
+    const orders = lumenOrders("placed_on");
+
+    const dates = defaults(orders).filter((id) =>
+      ["placed_on", "payment.due_on", "created_at"].includes(id),
+    );
+
+    expect(dates[0]).toBe("placed_on");
   });
 });

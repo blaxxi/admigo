@@ -86,6 +86,25 @@ it("should_open_every_row_newest_first_and_offer_queue_views_beside_it", () => {
   expect(overrides.resources?.colors).toBeUndefined();
 });
 
+it("should_open_rows_by_the_date_of_their_own_event_newest_first_when_one_is_named", () => {
+  const orders = resource("orders", [
+    field("id", "integer"),
+    field("placed_on", "date"),
+    field("created_at", "datetime"),
+  ]);
+
+  const overrides = suggestedOverrides({
+    ...METADATA,
+    resources: [orders],
+    operations: [list("orders", "Orders")],
+  });
+
+  const entry = overrides.resources?.orders;
+  expect(entry && "views" in entry ? entry.views?.[0]?.query.sort : undefined).toEqual([
+    { field: "placed_on", dir: "desc" },
+  ]);
+});
+
 it("should_take_the_page_size_the_list_declares_as_its_default", () => {
   const operation = {
     ...list("parcels", "Parcels"),

@@ -14,4 +14,5 @@ export declare function isRecord(value: unknown): value is Record<string, unknow
 export declare function isEmptyValue(value: unknown): boolean;
 export declare function imageWord(word: string): string | undefined;
 export declare function isCodeWord(word: string | undefined): boolean;
+export declare function isEventDateName(name: string): boolean;
 export {};

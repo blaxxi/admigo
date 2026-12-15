@@ -63,6 +63,7 @@ const EXPECTED: Record<EntryPoint, EntryNames> = {
       "imageWord",
       "isCodeWord",
       "isEmptyValue",
+      "isEventDateName",
       "isId",
       "isRecord",
       "labelFromName",

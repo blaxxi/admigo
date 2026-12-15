@@ -66,8 +66,7 @@ describe("phone list rows", () => {
     const labels = [...document.querySelectorAll('[data-slot="stacked-fact-label"]')].map(
       (node) => node.textContent,
     );
-    expect(labels).toEqual(["Refunded"]);
-    expect(stacked()?.textContent).toContain("Refunded$12.00");
+    expect(labels).toEqual(["Placed on"]);
   });
 
   it("should_start_labeled_facts_on_their_own_line_so_rows_wrap_alike", async () => {

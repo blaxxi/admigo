@@ -312,7 +312,8 @@ fields fail the refresh until fixed. New resources are offered one by one. A sta
 or workspace choice is remembered.
 
 Init proposes saved views per list: a default "All" view with every row, newest
-first when there is a creation date, at the page size the list declares as its
+first by the record's own event date (`placed_on`, `issued_at`) or else its
+creation date, at the page size the list declares as its
 default, and queue views (pending, failed, in review…) beside it, never as the
 default. Edit or replace them in `views` of the resource.
 

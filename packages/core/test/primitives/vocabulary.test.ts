@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { binaryType } from "../../src/openapi/field-type.js";
 import { oneValueIssues } from "../../src/config/validate/one-value.js";
+import { isEventDateName } from "../../src/primitives/vocabulary.js";
 import { makeField, makeResource } from "../factories.js";
 
 const BINARY = { type: "string", format: "binary" };
@@ -31,4 +32,18 @@ describe("field vocabulary", () => {
 
     expect(issues.filter(({ code }) => code === "resource.codeTitle")).toHaveLength(count);
   });
+
+  it.each(["placed_on", "orderedAt", "issued_on", "paid_at", "shipped_at", "payment_received_on"])(
+    "should_read_%s_as_the_date_of_the_record_event",
+    (name) => {
+      expect(isEventDateName(name)).toBe(true);
+    },
+  );
+
+  it.each(["created_at", "updated_on", "deleted_at", "due_on", "starts_at", "placed", "birthday"])(
+    "should_not_read_%s_as_the_date_of_the_record_event",
+    (name) => {
+      expect(isEventDateName(name)).toBe(false);
+    },
+  );
 });
