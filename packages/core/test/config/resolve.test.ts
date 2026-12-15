@@ -21,7 +21,7 @@ function setup() {
       makeResource({
         name: "products",
         fields: [
-          makeField({ name: "price", type: "number", label: "Price" }),
+          makeField({ name: "weight", type: "number", label: "Weight" }),
           makeField({ name: "password_hash" }),
         ],
       }),
@@ -88,10 +88,10 @@ describe("resolveConfig", () => {
 
   it("should_override_field_type_when_field_override_given", () => {
     const out = resolveConfig(setup(), {
-      resources: { products: { fields: { price: { type: "money" } } } },
+      resources: { products: { fields: { weight: { type: "money" } } } },
     });
-    const price = out.resources[0]?.fields.find((f) => f.name === "price");
-    expect(price).toEqual(makeField({ name: "price", type: "money", label: "Price" }));
+    const weight = out.resources[0]?.fields.find((f) => f.name === "weight");
+    expect(weight).toEqual(makeField({ name: "weight", type: "money", label: "Weight" }));
   });
 
   it("should_keep_a_lifecycle_when_a_field_override_declares_one", () => {
@@ -125,7 +125,7 @@ describe("resolveConfig", () => {
     const out = resolveConfig(setup(), {
       resources: { products: { hiddenFields: ["password_hash"] } },
     });
-    expect(out.resources[0]?.fields.map((f) => f.name)).toEqual(["price"]);
+    expect(out.resources[0]?.fields.map((f) => f.name)).toEqual(["weight"]);
   });
 
   it("should_override_idField_and_operations_when_given", () => {
@@ -200,11 +200,11 @@ describe("resolveConfig", () => {
     const generated = setup();
 
     const out = resolveConfig(generated, {
-      resources: { products: { fields: { price: { type: undefined, label: "Cost" } } } },
+      resources: { products: { fields: { weight: { type: undefined, label: "Cost" } } } },
     });
 
-    const price = out.resources[0]?.fields.find((f) => f.name === "price");
-    expect(price).toEqual(makeField({ name: "price", type: "number", label: "Cost" }));
+    const weight = out.resources[0]?.fields.find((f) => f.name === "weight");
+    expect(weight).toEqual(makeField({ name: "weight", type: "number", label: "Cost" }));
   });
 
   it("should_keep_generated_operation_when_operation_override_is_undefined", () => {
@@ -268,7 +268,7 @@ describe("resolveConfig", () => {
   it("should_drop_field_when_hidden_and_overridden", () => {
     const out = resolveConfig(setup(), {
       resources: {
-        products: { hiddenFields: ["price"], fields: { price: { type: "money" } } },
+        products: { hiddenFields: ["weight"], fields: { weight: { type: "money" } } },
       },
     });
 
@@ -546,7 +546,20 @@ describe("resolveConfig input parsing", () => {
     expect(typed(out.resources.find((r) => r.name === "customers")?.fields)).toContain(
       "email:email",
     );
-    const unrefined = (field: { name: string }) => !["image_url", "email"].includes(field.name);
+    expect(typed(out.resources.find((r) => r.name === "orders")?.fields)).toEqual(
+      expect.arrayContaining(["total:money", "refunded:money"]),
+    );
+    const refined = [
+      "image_url",
+      "email",
+      "price",
+      "revenue",
+      "total",
+      "refunded",
+      "refunds",
+      "lines",
+    ];
+    const unrefined = (field: { name: string }) => !refined.includes(field.name);
     expect(
       out.resources.map((resource) => ({
         ...resource,

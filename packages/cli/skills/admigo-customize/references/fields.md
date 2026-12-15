@@ -10,6 +10,12 @@ Field types: `string`, `text`, `number`, `integer`, `boolean`, `date`, `datetime
 `file`, `image`, `money`. A `format` refines the control (for example a color or a
 markdown body).
 
+A decimal `number` named for an amount (`price`, `unit_price`, `total`, `refunded`,
+`revenue`, `cost`, `fee`, `balance` and similar, nested items included) reads as money
+in the admin currency without an override; an `integer` `total` stays a count. Override
+only when the name says nothing (`{ type: "money" }`) or the field is not money
+(`{ type: "number" }`).
+
 ## Rules
 
 **Let rules read what was picked.** `$picked.<relation field>.<path>` in
