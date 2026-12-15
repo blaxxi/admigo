@@ -100,7 +100,11 @@ const PEEK_LIMIT = 5;
 
 function useLayout(def: ResourceDef): RecordLayout {
   const { statuses } = useSettings();
-  return useMemo(() => recordLayout(def, statuses), [def, statuses]);
+  const admin = useAdmin();
+  return useMemo(
+    () => recordLayout(def, statuses, (name) => admin.findResource(name)?.def),
+    [def, statuses, admin],
+  );
 }
 
 const LOADING_LINES = 6;

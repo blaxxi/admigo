@@ -6,6 +6,7 @@ import {
   isContactList,
   cellKind,
   isPerson,
+  linkedResourceName,
   recordFields,
   listShape,
   periodField,
@@ -124,7 +125,13 @@ function syntheticKey(def: ResourceDef, field: FieldDef): boolean {
   return field.name === def.idField && key.length > 1 && !key.includes(def.idField);
 }
 
-export function recordLayout(def: ResourceDef, statuses: StatusStyles): RecordLayout {
+const NO_RESOURCES: FindResource = () => undefined;
+
+export function recordLayout(
+  def: ResourceDef,
+  statuses: StatusStyles,
+  find: FindResource = NO_RESOURCES,
+): RecordLayout {
   const fields = recordFields(def).filter(
     (field) => !isTwin(def, field) && !syntheticKey(def, field),
   );
@@ -147,6 +154,7 @@ export function recordLayout(def: ResourceDef, statuses: StatusStyles): RecordLa
       return [{ field, kind: "text" }];
     }
     if (kind(field) === "gallery") return [{ field, kind: "gallery" }];
+    if (kind(field) === "chips" && find(linkedResourceName(def, field)) !== undefined) return [];
     if (field.itemOperations !== undefined || field.catalog !== undefined)
       return [{ field, kind: "list" }];
     if (kind(field) === "json") return [{ field, kind: "items" }];

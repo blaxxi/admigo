@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { introspectOpenApi } from "../../src/openapi/index.js";
 import { resolveConfig } from "../../src/config/index.js";
+import lumenStoreSpec from "../fixtures/lumen-store.openapi.json" with { type: "json" };
 
 const options: Parameters<typeof introspectOpenApi>[1] = {
   specUrl: "https://api.example.com/openapi.json",
@@ -125,5 +126,48 @@ describe("item operations keyed by a nested list item", () => {
 
     expect(field?.itemOperations).toBeUndefined();
     expect(field?.catalog).toBeUndefined();
+  });
+});
+
+describe("item operations on the exported Lumen Store spec", () => {
+  const lumen = introspectOpenApi(lumenStoreSpec, options);
+
+  function productList(name: string) {
+    return lumen.resources
+      .find((resource) => resource.name === "products")
+      ?.fields.find((field) => field.name === name);
+  }
+
+  it("should_key_an_item_delete_by_the_item_id_when_the_path_param_names_the_item", () => {
+    expect(productList("images")?.itemOperations).toMatchObject({
+      delete: "products.images.destroy",
+      key: "id",
+    });
+    expect(productList("tags")?.itemOperations).toMatchObject({
+      delete: "products.tags.destroy",
+      key: "id",
+    });
+  });
+
+  it("should_wire_the_list_post_as_the_item_create_when_the_parent_takes_one", () => {
+    expect(productList("images")?.itemOperations?.create).toBe("products.images.store");
+    expect(productList("tags")?.itemOperations?.create).toBe("products.tags.store");
+  });
+
+  it("should_keep_wired_item_operations_off_the_record_actions", () => {
+    const config = resolveConfig(lumen, {});
+    const wired = ["products.images.store", "products.tags.store", "products.images.destroy"];
+
+    expect(config.actions.filter((action) => wired.includes(action.operationId))).toEqual([]);
+  });
+
+  it("should_place_a_wired_item_operation_when_an_override_places_it", () => {
+    const config = resolveConfig(lumen, {
+      operations: { "products.images.store": { placement: ["detail"] } },
+    });
+
+    const placed = config.actions.find((action) => action.operationId === "products.images.store");
+
+    expect(placed?.placement).toEqual(["detail"]);
   });
 });

@@ -789,6 +789,11 @@ export const generated = {
           absentFrom: ["create", "update"],
           sortable: false,
           filterOps: [],
+          itemOperations: {
+            create: "products.images.store",
+            delete: "products.images.destroy",
+            key: "id",
+          },
         },
         {
           name: "tags",
@@ -826,6 +831,11 @@ export const generated = {
           absentFrom: ["create", "update"],
           sortable: false,
           filterOps: ["hasAny"],
+          itemOperations: {
+            create: "products.tags.store",
+            delete: "products.tags.destroy",
+            key: "id",
+          },
         },
         {
           name: "created_at",

@@ -397,6 +397,19 @@ function actionOperations(
   return operations.filter((operation) => !native.has(operation.id));
 }
 
+function itemOperationIds(resources: readonly ResourceDef[]): ReadonlySet<string> {
+  return new Set(
+    resources.flatMap((resource) =>
+      resource.fields.flatMap((field) => {
+        const wired = field.itemOperations;
+        return wired === undefined
+          ? []
+          : [wired.create, wired.update, wired.delete].filter((id) => id !== undefined);
+      }),
+    ),
+  );
+}
+
 function toResourceDef(name: string, entry: ManualResource): ResourceDef {
   return {
     name,
@@ -572,6 +585,7 @@ export function resolveConfig(
       overrides.operations,
       new Map(resources.map((resource) => [resource.name, resource.path])),
       new Set(documents.flatMap((document) => document.actions)),
+      itemOperationIds(resources),
     ),
     documents,
   });
