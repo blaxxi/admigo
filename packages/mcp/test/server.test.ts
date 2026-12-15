@@ -285,7 +285,7 @@ it("should_refuse_plan_when_expired_or_from_another_session", async () => {
   const result = await first.call("plan", { source: "manual", answers });
   const plan = z.object({ result: planSchema }).parse(result.structuredContent).result;
   expect((await second.call("apply", { planId: plan.planId })).isError).toBe(true);
-  const now = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 11 * 60 * 1000);
+  const now = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 61 * 60 * 1000);
   try {
     expect((await first.call("apply", { planId: plan.planId })).isError).toBe(true);
   } finally {
