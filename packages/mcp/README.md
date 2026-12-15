@@ -3,6 +3,7 @@
 Local stdio MCP tools for installing and maintaining an Admigo admin app over an
 existing API. Requires Node 24+. All build operations reuse `@admigo/cli/operations`.
 The server has no telemetry, HTTP listener or package installation side effects.
+Its MCP Registry name is `io.github.blaxxi/admigo`.
 
 ## Install
 

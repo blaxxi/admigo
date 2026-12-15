@@ -10,7 +10,8 @@ Add a changeset with `pnpm changeset`. Keep `.changeset/pre.json` in `pre` mode
 with tag `beta`. Changesets retains consumed entries during prerelease mode;
 do not remove them or run `pre exit` during the beta.
 
-`pnpm release:version` checks the prerelease state, runs Changesets, checks the
+`pnpm release:version` checks the prerelease state, runs Changesets, moves the
+MCP Registry entry `packages/mcp/server.json` to the new version, checks the
 resulting versions and updates the pnpm lockfile. Generated `CHANGELOG.md` entries
 become the notes for GitHub prereleases. The Changesets `fixed` group
 `["@admigo/*", "create-admigo"]` releases every public package together, and
@@ -28,7 +29,10 @@ queues the adapter for the next beta, and versioning tests preserve its exports.
 
 `pnpm release:check` and the publishing check require one shared `1.0.0-beta.N`
 across public packages, exact internal pins, the metadata, beta tag, public access
-and provenance settings. `pnpm check:packages` also rejects built output that
+and provenance settings, and an MCP Registry entry that matches `@admigo/mcp`'s
+`mcpName` and version. After a release publishes `@admigo/mcp`, the workflow
+installs a pinned, checksum-verified `mcp-publisher`, signs in with the workflow's
+OIDC token and publishes `server.json` to the MCP Registry. `pnpm check:packages` also rejects built output that
 imports an Admigo package its manifest does not declare.
 
 Every public package runs `node ../../tooling/release-guard.mjs` as

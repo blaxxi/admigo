@@ -2,6 +2,7 @@
   "name": "@admigo/mcp",
   "version": "1.0.0-beta.1",
   "description": "Admin panel your AI agent installs for any existing API. Local MCP build tools.",
+  "mcpName": "io.github.blaxxi/admigo",
   "license": "MIT",
   "type": "module",
   "engines": {

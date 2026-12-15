@@ -5,11 +5,22 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { afterEach, expect, it, vi } from "vitest";
-import { checkBeta } from "./check-beta.mjs";
+import { checkBeta, syncRegistryManifest } from "./check-beta.mjs";
 import { publishBeta } from "./publish-beta.mjs";
 
 const directories = [];
 const names = ["@admigo/core", "@admigo/ui", "@admigo/cli", "create-admigo", "@admigo/mcp"];
+const registryName = "io.github.blaxxi/admigo";
+const fixtureVersion = "1.0.0-beta.0";
+const serverPath = "packages/mcp/server.json";
+
+function registryManifest(version) {
+  return {
+    name: registryName,
+    version,
+    packages: [{ registryType: "npm", identifier: "@admigo/mcp", version }],
+  };
+}
 
 function fixture() {
   const cwd = mkdtempSync(join(tmpdir(), "admigo-beta-"));
@@ -31,7 +42,7 @@ function fixture() {
     write(cwd, `${path}/package.json`, {
       ...base,
       name,
-      version: "1.0.0-beta.0",
+      version: fixtureVersion,
       dependencies: {},
       repository: { ...base.repository, directory: path },
       ...(name === "@admigo/cli" && {
@@ -44,8 +55,10 @@ function fixture() {
         exports: undefined,
         bin: { "create-admigo": "./dist/bin.mjs" },
       }),
+      ...(name === "@admigo/mcp" && { mcpName: registryName }),
     });
   }
+  write(cwd, serverPath, registryManifest(fixtureVersion));
   return cwd;
 }
 
@@ -282,4 +295,59 @@ it("should_ship_a_changelog_with_every_public_package", () => {
       new RegExp(`^# ${name}\\n`),
     );
   }
+});
+
+it.each([
+  ["version", (server) => (server.version = "1.0.0-beta.1")],
+  ["package version", (server) => (server.packages[0].version = "1.0.0-beta.1")],
+  ["package identifier", (server) => (server.packages[0].identifier = "@admigo/cli")],
+  ["name", (server) => (server.name = "io.github.blaxxi/other")],
+])("should_reject_a_registry_manifest_when_its_%s_drifts", (_, edit) => {
+  const cwd = fixture();
+  change(cwd, serverPath, edit);
+
+  expect(() => checkBeta(cwd)).toThrow(/@admigo\/mcp: invalid server.json/);
+});
+
+it("should_reject_the_mcp_package_when_its_registry_name_is_missing", () => {
+  const cwd = fixture();
+  change(cwd, "packages/mcp/package.json", (pkg) => {
+    delete pkg.mcpName;
+  });
+
+  expect(() => checkBeta(cwd)).toThrow(/@admigo\/mcp: invalid mcpName/);
+});
+
+it("should_reject_the_mcp_package_when_its_registry_manifest_is_missing", () => {
+  const cwd = fixture();
+  rmSync(join(cwd, serverPath));
+
+  expect(() => checkBeta(cwd)).toThrow(/@admigo\/mcp: invalid server.json/);
+});
+
+it("should_move_the_registry_manifest_to_the_mcp_version_when_synced", () => {
+  const cwd = fixture();
+  const next = "1.0.0-beta.1";
+  for (const name of names)
+    change(cwd, `packages/${name.split("/").at(-1)}/package.json`, (pkg) => {
+      pkg.version = next;
+    });
+
+  syncRegistryManifest(cwd);
+
+  expect(JSON.parse(readFileSync(join(cwd, serverPath), "utf8"))).toEqual(registryManifest(next));
+  expect(checkBeta(cwd)).toHaveLength(5);
+});
+
+it("should_keep_the_committed_registry_manifest_on_the_mcp_version", () => {
+  const root = new URL("../", import.meta.url);
+  const pkg = JSON.parse(readFileSync(new URL("packages/mcp/package.json", root)));
+  const server = JSON.parse(readFileSync(new URL(serverPath, root)));
+
+  expect(pkg.mcpName).toBe(registryName);
+  expect(server).toMatchObject({
+    name: registryName,
+    version: pkg.version,
+    packages: [{ registryType: "npm", identifier: pkg.name, version: pkg.version }],
+  });
 });
