@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Admigo",
+  "description": "Admin panels for any backend, set up by your coding agent: a React admin app over the API you already have, described in one typed config, with OpenAPI, PostgREST and GraphQL adapters, a CLI, agent skills and a local MCP server.",
+  "folders": ["packages"],
+  "excludeFolders": [
+    "**/node_modules",
+    "**/vendor",
+    "**/dist",
+    "**/test",
+    "**/tests",
+    "packages/*/src",
+    "packages/*/api",
+    "packages/*/templates"
+  ]
+}
