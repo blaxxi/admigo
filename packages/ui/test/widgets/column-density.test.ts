@@ -220,4 +220,58 @@ describe("columns the title already shows", () => {
 
     expect([...demotedColumnIds(columns, data, accounts)]).not.toContain("name");
   });
+
+  it("should_demote_the_source_field_when_the_title_repeats_its_text", () => {
+    const products = def(
+      [
+        plain("id", "integer"),
+        { ...plain("name", "translatable"), locales: ["en", "de"] },
+        plain("display_name", "string"),
+        plain("sku", "string"),
+      ],
+      "display_name",
+    );
+    const columns = availableColumns(products, {});
+    const data = ["Halo desk lamp", "Linen shade"].map((title, index) => ({
+      id: index,
+      name: { en: title, de: `${title} DE` },
+      display_name: title,
+      sku: `SKU-${String(index)}`,
+    }));
+
+    const demoted = [...demotedColumnIds(columns, data, products)];
+
+    expect(demoted).toContain("name");
+    expect(demoted).not.toContain("sku");
+  });
+
+  it("should_keep_a_field_whose_text_differs_from_the_title_on_some_rows", () => {
+    const people = def([
+      plain("id", "integer"),
+      plain("name", "string"),
+      plain("nickname", "string"),
+    ]);
+    const columns = availableColumns(people, {});
+    const data = [
+      { id: 1, name: "Dana Scully", nickname: "Dana Scully" },
+      { id: 2, name: "Fox Mulder", nickname: "Spooky" },
+    ];
+
+    expect([...demotedColumnIds(columns, data, people)]).not.toContain("nickname");
+  });
+
+  it("should_demote_the_source_field_when_the_title_is_a_formatted_variant_of_it", () => {
+    const parcels = def(
+      [plain("id", "integer"), plain("code", "string"), plain("label", "string")],
+      "label",
+    );
+    const columns = availableColumns(parcels, {});
+    const data = ["Berlin hub", "Lisbon depot"].map((code, index) => ({
+      id: index,
+      code,
+      label: `${code} · parcel ${String(index)}`,
+    }));
+
+    expect([...demotedColumnIds(columns, data, parcels)]).toContain("code");
+  });
 });
