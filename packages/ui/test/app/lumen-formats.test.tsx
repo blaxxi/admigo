@@ -26,7 +26,7 @@ describe("Lumen orders in a fixed European format", () => {
     });
 
     await expect.element(screen.getByText("05.03.2026").first()).toBeVisible();
-    await expect.element(screen.getByText(/^1\s234,56$/u).first()).toBeVisible();
+    await expect.element(screen.getByText(/^1\s234,56\s€$/u).first()).toBeVisible();
     await expect.element(screen.getByText("03.11.2026 09:00").first()).toBeVisible();
   });
 });

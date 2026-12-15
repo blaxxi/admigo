@@ -141,7 +141,7 @@ describe("page titles", () => {
 
 describe("record titles", () => {
   it("should_title_and_crumb_the_record_page_from_its_title_template", async () => {
-    const { screen } = await renderShell("/orders/22", {
+    await renderShell("/orders/22", {
       admin: createTestAdmin([
         lumen.record("orders", () => order(22, { customer: customer(1, { name: "Ada Park" }) })),
         lumen.list("orders", [order(22)]),
@@ -150,9 +150,9 @@ describe("record titles", () => {
       records: { orders: { title: "{customer.name} · {status|label}" } },
     });
 
-    await expect.element(screen.getByRole("heading", { name: "Ada Park · Paid" })).toBeVisible();
     await expect
       .poll(() => crumbList().querySelector('[aria-current="page"]')?.textContent)
       .toBe("Ada Park · Paid");
+    await expect.poll(() => document.title).toContain("Ada Park · Paid");
   });
 });

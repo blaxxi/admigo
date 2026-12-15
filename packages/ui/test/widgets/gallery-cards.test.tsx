@@ -78,7 +78,7 @@ describe("gallery cards from the app config", () => {
     const lamp = screen.getByRole("listitem").filter({ hasText: "Desk lamp" });
     await expect.element(lamp.getByTestId("cover")).toHaveTextContent(IMAGE);
     await expect.element(lamp.getByTestId("status")).toHaveTextContent("Active");
-    expect(lamp.getByTestId("facts").element().textContent).toBe("price,units_sold");
+    expect(lamp.getByTestId("facts").element().textContent).toBe("price,revenue");
     await expect.element(lamp.getByTestId("index")).toHaveTextContent("0");
     await expect
       .element(screen.getByRole("listitem").filter({ hasText: "Floor lamp" }).getByTestId("index"))

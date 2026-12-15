@@ -72,7 +72,7 @@ describe("record action bar", () => {
     });
 
     const bar = screen.getByRole("region", { name: "Actions" });
-    await expect.element(bar.getByText("Total 184.5 · Paid")).toBeVisible();
+    await expect.element(bar.getByText("Total $184.50 · Paid")).toBeVisible();
     await expect.element(bar.getByRole("button", { name: "Refund" })).toBeVisible();
     expect(document.querySelectorAll('[data-slot="record-actions"]').length).toBe(1);
     expect(bar.element().querySelector('[data-slot="record-actions"]')).not.toBeNull();

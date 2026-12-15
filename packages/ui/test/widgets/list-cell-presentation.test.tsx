@@ -42,6 +42,7 @@ function listAdmin() {
           fields: {
             status: { surfaces: { list: { enumLabels: { paid: "PD" } } } },
             refunded: {
+              type: "number",
               tones: [{ when: { field: "refunded", op: "eq", value: 0 }, tone: "muted" }],
             },
           },

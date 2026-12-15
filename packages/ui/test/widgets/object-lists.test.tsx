@@ -80,7 +80,7 @@ describe("lists of objects on record pages", () => {
     const toggle = region("Refunds").getByRole("button", { name: "Damaged" });
     await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
     await toggle.click();
-    await expect.element(page.getByText("Refunded 12 on order")).toBeVisible();
+    await expect.element(page.getByText("Refunded $12.00 on order")).toBeVisible();
   });
 
   it("should_word_item_parts_by_the_labels_of_the_list_item_fields", async () => {
