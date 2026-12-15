@@ -1,4 +1,5 @@
-import { writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import { checkUi } from "../src/checks/ui.js";
@@ -126,6 +127,21 @@ it("should_fail_when_a_page_shows_developer_text", async () => {
 
   expect(result.failed).toBe(true);
   expect(result.lines.join("\n")).toMatch(/[1-9]\d* errors?/);
+});
+
+it("should_count_the_same_errors_in_the_report_when_a_page_shows_developer_text", async () => {
+  const url = await admin("<p>Owner: [object Object]</p>");
+  const out = await mkdtemp(join(tmpdir(), "admigo-check-ui-report-"));
+
+  try {
+    const result = await checkUi({ url, ...VIEW, only: ["content.dev-text"], out }, quiet);
+    const counts = /Severity: (\d+ errors?, \d+ warnings?)/.exec(result.lines.join("\n"))?.[1];
+
+    expect(counts).toMatch(/^[1-9]\d* errors?/);
+    expect(await readFile(join(out, "report.md"), "utf8")).toContain(`${counts},`);
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
 });
 
 it("should_fail_and_name_the_config_key_when_a_click_lands_on_a_missing_page", async () => {

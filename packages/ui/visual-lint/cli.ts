@@ -7,7 +7,7 @@ import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import { checkerScript } from "./bundle.ts";
 import { DEFAULT_VIEWPORTS } from "./crawl.ts";
-import { writeReport } from "./report.ts";
+import { severityText, writeReport } from "./report.ts";
 import { runVisualLint } from "./run.ts";
 
 const DEFAULT_OUT = ".superpowers/sdd/2026-11-12-plan-2c2-ui-mvp/visual-lint";
@@ -100,7 +100,7 @@ async function main(): Promise<number> {
     });
     await writeReport(out, report, images);
     process.stdout.write(
-      `visual lint: ${report.violations.length} violations, ${report.allowed.length} allowed, ${report.errors.length} errors\nvisual lint: ${join(out, "report.md")}\n`,
+      `visual lint: ${severityText(report)}\nvisual lint: ${join(out, "report.md")}\n`,
     );
     return report.violations.length > 0 || report.errors.length > 0 ? 1 : 0;
   } finally {
