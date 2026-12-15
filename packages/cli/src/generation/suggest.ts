@@ -4,7 +4,7 @@ import pluralize from "pluralize-esm";
 import { x } from "tinyexec";
 import { glob } from "tinyglobby";
 import { createQuery, resourceStructure } from "@admigo/core";
-import { nameWords } from "@admigo/core/primitives";
+import { isEventDateName, nameWords } from "@admigo/core/primitives";
 import type { ConfigOverrides, FieldDef, ResourceDef, ResourceStructure } from "@admigo/core";
 import type { Metadata } from "../sources/load.js";
 
@@ -37,6 +37,18 @@ function declaredPageSize(resource: ResourceDef, operations: Metadata["operation
   return typeof size === "number" && Number.isInteger(size) && size > 0 ? size : undefined;
 }
 
+function isDated(field: FieldDef): boolean {
+  return /date/.test(field.type) && sortable(field);
+}
+
+function newestFirst(resource: ResourceDef): FieldDef | undefined {
+  return (
+    resource.fields.find(
+      (field) => isDated(field) && !field.nullable && isEventDateName(field.name),
+    ) ?? resource.fields.find((field) => isDated(field) && CREATED_FIELD.test(field.name))
+  );
+}
+
 function viewsFor(resource: ResourceDef, perPage: number | undefined): SavedViews {
   const page = perPage === undefined ? {} : { page: { kind: "offset" as const, page: 1, perPage } };
   const queues: SavedViews[number][] = [];
@@ -53,10 +65,8 @@ function viewsFor(resource: ResourceDef, perPage: number | undefined): SavedView
       query: createQuery({ filters: [{ field: status!.name, op: "eq", value }], ...page }),
     });
   }
-  const created = resource.fields.find(
-    (field) => CREATED_FIELD.test(field.name) && /date/.test(field.type) && sortable(field),
-  );
-  if (!created && queues.length === 0 && perPage === undefined) return [];
+  const newest = newestFirst(resource);
+  if (!newest && queues.length === 0 && perPage === undefined) return [];
   return [
     {
       id: "all",
@@ -64,7 +74,7 @@ function viewsFor(resource: ResourceDef, perPage: number | undefined): SavedView
       name: "All",
       scope: "global",
       query: createQuery({
-        ...(created && { sort: [{ field: created.name, dir: "desc" as const }] }),
+        ...(newest && { sort: [{ field: newest.name, dir: "desc" as const }] }),
         ...page,
       }),
       isDefault: true,

@@ -1,4 +1,4 @@
-import { isRecord, labelFromName, nameWords } from "@admigo/core/primitives";
+import { isEventDateName, isRecord, labelFromName, nameWords } from "@admigo/core/primitives";
 import type { FieldDef, ResourceDef } from "@admigo/core";
 import {
   defaultQuery,
@@ -209,10 +209,13 @@ export function actionColumns(
   );
 }
 
+function isPart(column: ColumnSpec): boolean {
+  return column.locale === undefined && column.id !== column.field.name;
+}
+
 function rank(column: ColumnSpec): number {
-  if ((column.kind === "date" || column.kind === "datetime") && TIMESTAMP.test(column.id)) {
-    return RANK.datetime + 1;
-  }
+  const dated = column.kind === "date" || column.kind === "datetime";
+  if (dated && (TIMESTAMP.test(column.id) || isPart(column))) return RANK.datetime + 1;
   return RANK[column.kind];
 }
 
@@ -345,12 +348,24 @@ export function isAuditDate(column: ColumnSpec): boolean {
   return TIMES.has(sizingKind(column)) && META_DATE.test(column.field.name);
 }
 
+function isDate(field: FieldDef): boolean {
+  return field.type === "date" || field.type === "datetime";
+}
+
+function eventDate(def: ResourceDef): FieldDef | undefined {
+  return def.fields.find(
+    (field) => isDate(field) && !field.nullable && isEventDateName(field.name),
+  );
+}
+
 export function drivingDates(def: ResourceDef): ReadonlySet<string> {
   const sorted = defaultQuery(def).sort[0]?.field;
-  const sortedDate = def.fields.find(
-    (field) => field.name === sorted && (field.type === "date" || field.type === "datetime"),
+  const sortedDate = def.fields.find((field) => field.name === sorted && isDate(field));
+  const ownSorted =
+    sortedDate === undefined || META_DATE.test(sortedDate.name) ? undefined : sortedDate;
+  const lead = [dueField(def), scheduleStart(def), ownSorted, eventDate(def), sortedDate].find(
+    (field) => field !== undefined,
   );
-  const lead = [dueField(def), scheduleStart(def), sortedDate].find((field) => field !== undefined);
   return new Set(lead === undefined ? [] : [lead.name]);
 }
 
@@ -365,6 +380,7 @@ function ownTier(def: ResourceDef, column: ColumnSpec, driving: ReadonlySet<stri
   if (kind === "id" || kind === "code") return HIDE_TIERS.id;
   if (kind === "relation" && AUDIT_ACTOR.test(name)) return HIDE_TIERS.spare;
   if (SPARE_KINDS.has(kind) || kind === "json") return HIDE_TIERS.spare;
+  if (TIMES.has(kind) && isPart(column)) return HIDE_TIERS.spare;
   if (TIMES.has(kind)) return driving.has(name) ? HIDE_TIERS.lead : HIDE_TIERS.fact;
   if (kind === "chips") return HIDE_TIERS.secondary;
   return HIDE_TIERS.fact;
