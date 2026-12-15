@@ -304,6 +304,24 @@ it("should_report_a_same_origin_api_when_the_base_url_is_a_path", async () => {
   expect(report).toContain("Cookie session: same origin");
 });
 
+it("should_report_site_icons_off_when_the_entry_imports_the_saved_off_answer", async () => {
+  const { directory } = await createApp();
+  const config = join(directory, "src/admin.config.ts");
+  const saved = (await readFile(config, "utf8")).replace(/"(\w+)":/g, "$1:");
+  await writeFile(config, saved);
+  await mkdir(join(directory, "src/app"), { recursive: true });
+  await writeFile(
+    join(directory, "src/app/main.tsx"),
+    'import { installation } from "../admin.config";\nroot.render(<AdmigoApp admin={admin} colorScheme={installation.defaults.look} />);\n',
+  );
+
+  const report = (await doctor({ cwd: directory }, quiet)).lines;
+
+  expect(report).toContain(
+    "Site icons: off; no external icon requests (values show a colored dot)",
+  );
+});
+
 it("should_read_site_icons_from_a_display_module_the_entry_imports", async () => {
   const { directory } = await createApp();
   await mkdir(join(directory, "src/app"), { recursive: true });
