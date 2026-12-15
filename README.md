@@ -194,6 +194,13 @@ npx admigo skill install --client claude-code
 npx admigo mcp install --client claude-code --dry-run
 ```
 
+In Claude Code, the skills also install from this repository's plugin marketplace:
+
+```text
+/plugin marketplace add blaxxi/admigo
+/plugin install admigo@admigo
+```
+
 Then tell your agent:
 
 > add an admin for this project

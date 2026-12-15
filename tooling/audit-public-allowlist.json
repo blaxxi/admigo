@@ -130,6 +130,11 @@
         "7a3f04792e91e20648c0170525569e73f21c2a5401515f628469cde0abf24669"
       ],
       "reason": "Reviewed supported client identifiers, client configuration and skill paths, and official client documentation links."
+    },
+    {
+      "path": "README.md",
+      "hashes": ["aa9ac194c4835f00231bd9c32244c05eb4b882d89f93beb1d0be0fbcbdd0205e"],
+      "reason": "Reviewed client name introducing the plugin marketplace install commands for the bundled skills."
     }
   ]
 }
