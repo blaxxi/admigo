@@ -44,14 +44,18 @@ async function installedVersion(directory: string, name: string): Promise<string
 
 const LOCAL_IMPORT = /\bfrom\s+["'](\.{1,2}\/[^"']+)["']/g;
 const SOURCE_EXTENSIONS = [".tsx", ".ts", ".jsx", ".js"];
+const CONFIG_FILE = "src/admin.config.ts";
 
-async function entrySource(path: string): Promise<string | undefined> {
+async function entrySource(directory: string): Promise<string | undefined> {
+  const path = join(directory, MAIN_FILE);
   const main = await optionalText(path);
   if (main === undefined) return undefined;
+  const answers = join(directory, CONFIG_FILE);
   const imported = await Promise.all(
     [...main.matchAll(LOCAL_IMPORT)].map(async ([, specifier = ""]) => {
       const base = join(dirname(path), specifier);
       for (const candidate of [base, ...SOURCE_EXTENSIONS.map((extension) => base + extension)]) {
+        if (candidate === answers) return "";
         const text = /\.[cm]?[jt]sx?$/.test(candidate) ? await optionalText(candidate) : undefined;
         if (text !== undefined) return text;
       }
@@ -360,12 +364,7 @@ export async function doctor(
   if (proxy) report.push(`Dev proxy: ${proxy.prefix} -> ${proxy.target}`);
   report.push(...(await environmentReport(directory, app.resolved.dataSource.baseUrl, proxy)));
   report.push(...(await themeReport(directory)));
-  report.push(
-    describeFavicons(
-      await entrySource(join(directory, MAIN_FILE)),
-      app.installation.defaults.favicons,
-    ),
-  );
+  report.push(describeFavicons(await entrySource(directory), app.installation.defaults.favicons));
   report.push(...(await customizationReport(directory)));
   const adapter = await adapterFor(app);
   for (const issue of validateConfig(app.resolved, {
