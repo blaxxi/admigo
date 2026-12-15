@@ -1,0 +1,15 @@
+{
+  "name": "admigo",
+  "description": "Admigo agent skills: install and customize an admin panel over any existing API.",
+  "owner": {
+    "name": "blaxxi",
+    "url": "https://github.com/blaxxi"
+  },
+  "plugins": [
+    {
+      "name": "admigo",
+      "source": "./packages/cli",
+      "description": "Skills to install, refresh and customize an Admigo admin panel for any existing API."
+    }
+  ]
+}

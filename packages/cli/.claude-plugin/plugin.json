@@ -1,0 +1,22 @@
+{
+  "name": "admigo",
+  "description": "Skills to install, refresh and customize an Admigo admin panel for any existing API.",
+  "author": {
+    "name": "blaxxi"
+  },
+  "homepage": "https://admigo.dev",
+  "repository": "https://github.com/blaxxi/admigo",
+  "license": "MIT",
+  "keywords": [
+    "admin",
+    "admin-panel",
+    "dashboard",
+    "back-office",
+    "crud",
+    "openapi",
+    "graphql",
+    "postgrest",
+    "react",
+    "skills"
+  ]
+}
