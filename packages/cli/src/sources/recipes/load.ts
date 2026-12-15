@@ -39,6 +39,7 @@ const recipeModuleSchema = z.object({
   auth: z
     .object({
       sessionPreset: z.string().optional(),
+      sessionRoutes: z.array(z.string().startsWith("/")).optional(),
       disableGateway: z.boolean().optional(),
       csrf: z
         .object({ cookie: z.string(), header: z.string(), expiredStatus: z.number().optional() })

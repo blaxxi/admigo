@@ -83,6 +83,30 @@ describe("session sign-in", () => {
     expect(auth.method).toEqual({ kind: "password", identifier: "email", remember: false });
   });
 
+  it("should_reach_the_preset_routes_at_the_api_origin_when_the_base_url_has_a_path", async () => {
+    const network = recorder([
+      answer.ok("/sanctum/csrf-cookie"),
+      answer.ok("/login", "post"),
+      answer.json("/api/me", { data: LUMEN_USER }),
+      answer.ok("/logout", "post"),
+    ]);
+    const auth = sanctum(network, {
+      baseUrl: `${AUTH_BASE_URL}/api`,
+      me: { url: "/me", path: "data" },
+    });
+
+    await auth.login(CREDENTIALS);
+    await auth.currentUser();
+    await auth.logout();
+
+    expect(network.paths()).toEqual([
+      "GET /sanctum/csrf-cookie",
+      "POST /login",
+      "GET /api/me",
+      "POST /logout",
+    ]);
+  });
+
   it("should_reject_as_validation_without_server_detail_when_credentials_are_wrong", async () => {
     const network = recorder([
       answer.ok("/sanctum/csrf-cookie"),

@@ -1,5 +1,7 @@
 import { AdminError } from "@admigo/core";
+import { webUrl } from "@/shared/lib";
 import { createHttp, failureOf, jsonInit, userSource } from "./http";
+import type { Http } from "./http";
 import { passwordBody, passwordInput, passwordMethod } from "./password";
 import type { AuthMechanism, SessionAuthConfig, UserSource } from "./types";
 
@@ -42,6 +44,10 @@ function readCookie(name: string): string | undefined {
   return entry === undefined ? undefined : decodeURIComponent(entry.slice(prefix.length));
 }
 
+function originOf(baseUrl: string): string {
+  return webUrl(baseUrl)?.origin ?? "";
+}
+
 function csrfOf(config: SessionAuthConfig, preset: Preset | undefined): Csrf | undefined {
   if (config.csrf === false) return undefined;
   return config.csrf ?? preset?.csrf;
@@ -55,6 +61,13 @@ export function createSessionAuth(config: SessionAuthConfig): AuthMechanism {
   if (me === undefined) throw new Error("Session sign-in needs `me`, the current user endpoint.");
   const source = userSource(me);
   const http = createHttp(config.baseUrl, config.fetch, { credentials: "include" });
+  const root = createHttp(originOf(config.baseUrl), config.fetch, { credentials: "include" });
+  const presetCsrf = config.csrf === undefined && preset?.csrf !== undefined;
+  const route = (own: string | undefined, fallback: "login" | "logout"): [Http, string] =>
+    own === undefined
+      ? [preset === undefined ? http : root, preset?.[fallback] ?? DEFAULTS[fallback]]
+      : [http, own];
+  const users = config.me === undefined ? root : http;
 
   function csrfHeaders(): Record<string, string> {
     const token = csrf === undefined ? undefined : readCookie(csrf.cookie);
@@ -62,7 +75,8 @@ export function createSessionAuth(config: SessionAuthConfig): AuthMechanism {
   }
 
   async function endSession(): Promise<void> {
-    const response = await http.send(config.logout ?? preset?.logout ?? DEFAULTS.logout, {
+    const [client, path] = route(config.logout, "logout");
+    const response = await client.send(path, {
       method: config.logoutMethod ?? "POST",
       headers: csrfHeaders(),
     });
@@ -71,7 +85,7 @@ export function createSessionAuth(config: SessionAuthConfig): AuthMechanism {
   }
 
   async function refreshCsrf(): Promise<void> {
-    if (csrf?.url !== undefined) await http.expect(csrf.url);
+    if (csrf?.url !== undefined) await (presetCsrf ? root : http).expect(csrf.url);
   }
 
   return {
@@ -80,8 +94,9 @@ export function createSessionAuth(config: SessionAuthConfig): AuthMechanism {
     login: async (input) => {
       const credentials = passwordInput(input);
       await refreshCsrf();
-      await http.expect(
-        config.login ?? preset?.login ?? DEFAULTS.login,
+      const [client, path] = route(config.login, "login");
+      await client.expect(
+        path,
         jsonInit(passwordBody(form, credentials), { headers: csrfHeaders() }),
       );
     },
@@ -94,7 +109,7 @@ export function createSessionAuth(config: SessionAuthConfig): AuthMechanism {
         await endSession();
       }
     },
-    currentUser: () => http.user(source),
+    currentUser: () => users.user(source),
     headers: () => Promise.resolve(csrfHeaders()),
     query: () => Promise.resolve({}),
     refresh: async (error: AdminError) => {

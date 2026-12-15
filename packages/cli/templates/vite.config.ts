@@ -66,6 +66,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const prefix = env.VITE_API_URL?.startsWith("/") ? env.VITE_API_URL : undefined;
   const target = env.API_PROXY_TARGET;
+  const routes = (env.API_PROXY_ROUTES ?? "")
+    .split(",")
+    .map((route) => route.trim())
+    .filter((route) => route.startsWith("/"));
   return {
     plugins: [react(), ...(prefix && target ? [devProxyHeaders(prefix)] : [])],
     build: { assetsInlineLimit: 0 },
@@ -79,6 +83,12 @@ export default defineConfig(({ mode }) => {
               changeOrigin: true,
               rewrite: (path: string) => path.slice(prefix.length),
             },
+            ...Object.fromEntries(
+              routes.map((route) => [
+                route,
+                { target: new URL(target).origin, changeOrigin: true },
+              ]),
+            ),
           },
         }),
     },

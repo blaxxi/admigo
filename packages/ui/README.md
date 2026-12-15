@@ -1556,6 +1556,11 @@ const auth = createAuth([
 ]);
 ```
 
+A preset's own routes (`/login`, `/logout` and `/sanctum/csrf-cookie` for
+`sanctum`, `/api/auth/*` for `betterAuth`) are the framework's routes, so they
+are sent to the origin of `baseUrl` even when `baseUrl` has a path such as
+`/api`. Paths you set yourself, `me` included, stay under `baseUrl`.
+
 HTTP Basic, API key, token and OIDC sign-in keep the credentials for the tab
 (`storage: "session"`, the default) or in memory (`storage: "memory"`). The tab
 copy sits in `sessionStorage`, so it survives a reload but script injected into

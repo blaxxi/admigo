@@ -387,7 +387,9 @@ it.each(
       expect(requests[0]?.headers.get(DEV_MARKER)).toBe(apiUrl.startsWith("/") ? "1" : null);
       requests.length = 0;
       await auth.currentUser();
-      expect(requests[0]?.url).toBe(`${baseUrl}${recipe === "laravel" ? "/api/user" : "/me"}`);
+      expect(requests[0]?.url).toBe(
+        recipe === "laravel" ? `${new URL(baseUrl).origin}/api/user` : `${baseUrl}/me`,
+      );
       await auth.login({
         kind: "password",
         identifier: "operator@example.test",

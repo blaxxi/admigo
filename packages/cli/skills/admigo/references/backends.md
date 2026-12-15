@@ -88,6 +88,10 @@ cost time when the prefix is not `api/*`:
   resources extend) or keep the wrap. When the spec documents the wrap, `admigo init`
   sets the REST mapping's `response.itemEnvelope` itself. Pick one and keep the spec
   and the responses the same.
+- Sign-in: Sanctum's `/login`, `/logout` and `/sanctum/csrf-cookie` live at the site
+  root, outside the API prefix. `admigo init` writes `preset: "sanctum"` (with `me` from
+  the spec), which sends them to the API origin, and `API_PROXY_ROUTES` in
+  `.env.development` so the dev server forwards them. Do not point them under `/api`.
 - Scramble: set `api_path` to the prefix (`'desk/api'`), then re-export the spec after
   every route, request or resource change (`php artisan scramble:export --path=openapi.json`)
   and run `admigo init --refresh`.

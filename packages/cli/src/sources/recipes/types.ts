@@ -18,6 +18,7 @@ export interface Recipe {
   adminDirectory?: string;
   auth?: {
     sessionPreset?: string;
+    sessionRoutes?: readonly string[];
     disableGateway?: boolean;
     csrf?: { cookie: string; header: string; expiredStatus?: number };
   };

@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { defaults, sourceKinds } from "../src/interview/state.js";
 import type { SourceKind } from "../src/interview/state.js";
 import { renderApp } from "../src/generation/render.js";
+import { laravel } from "../src/sources/recipes/laravel.js";
 
 const UNREPLACED_TOKEN = /ADMIGO_[A-Z_]+/;
 
@@ -66,6 +67,27 @@ it("should_turn_the_dev_proxy_on_when_a_cookie_session_api_lives_on_another_orig
   });
   expect(files[".env.development"]).toBe(
     "VITE_API_URL=/admin-api\nAPI_PROXY_TARGET=http://127.0.0.1:18200/admin-api\n",
+  );
+});
+
+it("should_forward_the_recipe_session_routes_when_the_dev_proxy_is_on", async () => {
+  const state = defaults("admin", "http://localhost:8080/api");
+  state.auth = "cookie";
+  state.source.recipe = "laravel";
+  const files = await renderApp({
+    state,
+    generated: {
+      version: 1,
+      dataSource: { kind: "rest", baseUrl: state.source.baseUrl },
+      resources: [],
+      operations: [],
+    },
+    projectRoot: "/nonexistent",
+    directory: "/nonexistent/admin",
+    recipe: laravel,
+  });
+  expect(files[".env.development"]).toBe(
+    "VITE_API_URL=/api\nAPI_PROXY_TARGET=http://localhost:8080/api\nAPI_PROXY_ROUTES=/login,/logout,/sanctum\n",
   );
 });
 

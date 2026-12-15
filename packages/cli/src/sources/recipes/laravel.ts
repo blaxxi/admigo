@@ -175,6 +175,7 @@ export const laravel: Recipe = {
   adminDirectory: "resources/admin",
   auth: {
     sessionPreset: "sanctum",
+    sessionRoutes: ["/login", "/logout", "/sanctum"],
     disableGateway: true,
     csrf: { cookie: "XSRF-TOKEN", header: "X-XSRF-TOKEN", expiredStatus: 419 },
   },

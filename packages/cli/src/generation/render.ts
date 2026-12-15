@@ -376,7 +376,11 @@ export async function renderApp(options: {
     ".gitignore": "node_modules\ndist\n.pnp.*\n.yarn/install-state.gz\n.env.local\n.env.*.local\n",
     ".env.example": envExample(state),
     ...(proxiedByDefault(state) && {
-      ".env.development": `VITE_API_URL=${proxyPrefix(state)}\nAPI_PROXY_TARGET=${state.source.baseUrl}\n`,
+      ".env.development": `VITE_API_URL=${proxyPrefix(state)}\nAPI_PROXY_TARGET=${state.source.baseUrl}\n${
+        options.recipe?.auth?.sessionRoutes?.length
+          ? `API_PROXY_ROUTES=${options.recipe.auth.sessionRoutes.join(",")}\n`
+          : ""
+      }`,
     }),
     "src/admin.generated.ts": await metadataText(generated, prettier),
     "src/admin.policy.ts": await policyText(state, generated, prettier),
