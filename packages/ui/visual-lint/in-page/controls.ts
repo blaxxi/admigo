@@ -381,13 +381,13 @@ function rowsOf(fields: readonly Element[]): Set<Element> {
   return rows;
 }
 
-function controlOf(child: Element, ignore: string): Placed | undefined {
+function controlOf(row: Element, child: Element, ignore: string): Placed | undefined {
   const all = [child, ...child.querySelectorAll(ROW_CONTROLS)].filter(
     (element) => element.matches(ROW_CONTROLS) && isShown(element, ignore),
   );
   const fields = all
     .filter((element) => element.matches(ROW_FIELDS))
-    .map((element) => surfaceOf(element, child));
+    .map((element) => surfaceOf(element, row));
   const surfaces = [...new Set(fields)];
   const groups = all.filter((element) => element.matches("[data-slot=toggle-group]"));
   const others = all.filter(
@@ -421,7 +421,7 @@ function rowAlign(lint: Lint): void {
     const lines: { readonly box: DOMRect; readonly controls: Placed[] }[] = [];
     for (const child of row.children) {
       if (!isShown(child, ignore)) continue;
-      const placed = controlOf(child, ignore);
+      const placed = controlOf(row, child, ignore);
       if (placed === undefined) continue;
       const box = child.getBoundingClientRect();
       const line = lines.find((candidate) => overlaps(candidate.box, box));

@@ -11,6 +11,8 @@ import "../../src/app/styles/styles.css";
 
 const LONG_CATEGORY = { id: 1, name: "Pendant lights and ceiling fixtures for hallways" };
 const STALE_AFTER_MS = 600_000;
+const PIXEL =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='448' height='448'><rect width='448' height='448' fill='%23888'/></svg>";
 
 afterEach(() => cleanup());
 
@@ -50,6 +52,31 @@ function layout(): string[] {
   });
 }
 
+function pictureAdmin() {
+  const lamp = product(1, {
+    description: { en: "A warm pool of light." },
+    image_url: PIXEL,
+    images: [{ id: 11, url: PIXEL, width: 8, height: 8, position: 0 }],
+  });
+  return createTestAdmin(
+    [
+      lumen.record("products", () => lamp),
+      lumen.list("products", [lamp]),
+      lumen.record("categories", () => ({ ...LONG_CATEGORY, parent_id: null })),
+      lumen.list("categories", [{ ...LONG_CATEGORY, parent_id: null }]),
+      ...emptyLists(),
+    ],
+    {
+      resources: {
+        products: {
+          fields: { image_url: { type: "image", readOnly: true } },
+          hiddenFields: ["images"],
+        },
+      },
+    },
+  );
+}
+
 describe("built-in components under the visual checks", () => {
   it("should_draw_no_double_hairline_when_a_record_header_shows_facts", async () => {
     await renderShell("/orders/1", { handlers: orderHandlers() });
@@ -71,6 +98,37 @@ describe("built-in components under the visual checks", () => {
     await renderShell("/customers/new", { admin: switchAdmin() });
 
     const found = await findings("record", "align.optical-center", '[data-slot="switch"]');
+
+    expect(found).toEqual([]);
+  });
+
+  it("should_line_a_phone_number_up_with_its_country_when_a_form_has_a_phone_field", async () => {
+    await renderShell("/customers/new");
+
+    const found = await findings("record", "form.row-align", 'input[type="tel"]');
+
+    expect(found).toEqual([]);
+  });
+
+  it("should_start_the_sections_with_the_picture_when_a_record_shows_one_beside_its_title", async () => {
+    await renderShell("/products/1", { admin: pictureAdmin() });
+
+    const found = await findings("record", "inset.align", '[data-slot="record-hero"]');
+
+    expect(found).toEqual([]);
+  });
+
+  it("should_keep_the_header_rows_together_when_a_record_shows_a_latest_child_number", async () => {
+    const lamp = product(1, { created_at: "2026-11-11T03:15:00Z" });
+    await renderShell("/categories/2", {
+      handlers: [
+        lumen.record("categories", () => ({ id: 2, name: "Desk lamps", parent_id: 1 })),
+        lumen.list("categories", [{ id: 2, name: "Desk lamps", parent_id: 1 }]),
+        lumen.list("products", [lamp]),
+      ],
+    });
+
+    const found = await findings("record", "void.band", '[data-slot="key-number"]');
 
     expect(found).toEqual([]);
   });

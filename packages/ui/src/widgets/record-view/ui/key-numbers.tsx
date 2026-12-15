@@ -51,6 +51,7 @@ const ROW_FROM: Readonly<Record<number, string>> = {
   3: "@xl/keys:flex @xl/keys:divide-x @xl/keys:*:px-4 @xl/keys:*:first:ps-0",
   4: "@3xl/keys:flex @3xl/keys:divide-x @3xl/keys:*:px-4 @3xl/keys:*:first:ps-0",
 };
+const KEYS = "@container/keys -mt-3";
 const ONE = { kind: "offset", page: 1, perPage: 1 } as const;
 const MOST = 4;
 
@@ -281,7 +282,7 @@ function ChosenNumbers({
   );
   const counts = useRelationCounts(resource, String(id), wanted);
   return (
-    <section data-slot="key-numbers" aria-label={label} className="@container/keys">
+    <section data-slot="key-numbers" aria-label={label} className={KEYS}>
       <div
         className={cn(
           "grid grid-cols-2 gap-x-4 divide-border",
@@ -377,7 +378,7 @@ export function KeyNumbers({ resource: name, id }: KeyNumbersProps): ReactElemen
     <section
       data-slot="key-numbers"
       aria-label={heading}
-      className="@container/keys has-[>div:empty]:hidden"
+      className={cn(KEYS, "has-[>div:empty]:hidden")}
     >
       <div className={cn("grid grid-cols-2 gap-x-4 divide-border", ROW_FROM[tiles.length])}>
         {tiles.map((tile, index) => {

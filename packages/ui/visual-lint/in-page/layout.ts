@@ -1078,7 +1078,7 @@ function insetAlign(lint: Lint): void {
       : atScrollStart(element, strip, () =>
           firstLeafLeft(element, ignore, name === "toolbar" || name === "tabs"),
         );
-    const left = name === "title" ? mediaBeside(main, box, own, ignore) : own;
+    const left = mediaBeside(main, box, own, ignore);
     const end = Math.max(...leaves(element, { ignore }).map(right), left ?? -Infinity);
     const trailing = !strip && left !== undefined && left - box.x > right(box) - end + END_ALIGNED;
     if (left !== undefined && !trailing) placed.push({ name, box, left });
