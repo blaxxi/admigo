@@ -1,3 +1,4 @@
+import { isRecord } from "@admigo/core/primitives";
 import type { ResourceDef } from "@admigo/core";
 import { isEvent, isPerson, kindField, nameRelations, titleField } from "@/entities/resource";
 import type { ColumnSpec, Row } from "./columns";
@@ -6,6 +7,8 @@ const SPARSE_SHARE = 0.9;
 const CONSTANT_MIN_ROWS = 10;
 const PERSON_NAME = "name";
 const MEASURES: ReadonlySet<string> = new Set(["number", "money", "year"]);
+const ECHO_SHARE = 0.9;
+const MIN_ECHO_LENGTH = 4;
 
 function isEmpty(value: unknown, zero: boolean): boolean {
   return (
@@ -32,6 +35,27 @@ function isConstant(column: ColumnSpec, rows: readonly Row[]): boolean {
   return values.size === 1;
 }
 
+function texts(value: unknown): readonly string[] {
+  if (typeof value === "string") return [value.trim().toLowerCase()];
+  if (!isRecord(value)) return [];
+  return Object.values(value).flatMap(texts);
+}
+
+function echoes(title: string, text: string): boolean {
+  return title === text || (text.length >= MIN_ECHO_LENGTH && title.includes(text));
+}
+
+function echoesTitle(column: ColumnSpec, title: string | undefined, rows: readonly Row[]): boolean {
+  if (title === undefined || column.field.name === title || column.kind === "primary") return false;
+  const echoed = rows.filter((row) => {
+    const [own] = texts(row[title]);
+    return (
+      own !== undefined && own !== "" && texts(column.read(row)).some((text) => echoes(own, text))
+    );
+  });
+  return echoed.length / rows.length >= ECHO_SHARE;
+}
+
 export function namingRelation(
   def: ResourceDef | undefined,
   rows: readonly Row[],
@@ -56,6 +80,7 @@ export function demotedColumnIds(
   const naming = namingRelation(def, rows);
   const kind = naming === undefined && def !== undefined ? kindField(def)?.name : undefined;
   const kept = personName(def);
+  const title = def === undefined ? undefined : titleField(def)?.name;
   return new Set(
     columns
       .slice(1)
@@ -63,6 +88,7 @@ export function demotedColumnIds(
         (column) =>
           column.field.name === naming ||
           column.field.name === kind ||
+          echoesTitle(column, title, rows) ||
           (column.field.name !== kept && (isSparse(column, rows) || isConstant(column, rows))),
       )
       .map((column) => column.id),

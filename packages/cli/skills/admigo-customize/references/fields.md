@@ -278,7 +278,10 @@ derive: { template: "{product.name} · {sold_on}" } } } }`. Bad: a list titled
 `#15`, or `globalSearch.title` set only to get a title. Head a resource's ⌘K
 hits with `globalSearch.group: "People"` (and `icon: "resource"`, `subtitleStyle:
 "mono-end"` for a slug or email at the row's end) when the area name reads better than
-the resource label.
+the resource label. A field whose text the title repeats on the rows
+(`name` beside `titleField: "display_name"`, or a code the title formats) leaves
+the default columns on its own. Bad: naming both in a view's `columns`, which
+`check ui` reports as `data.duplicate-column`.
 
 **Write years and identifiers as plain digits.**
 Years (`year`, `*_year`) and identifiers or codes (`*_id`, `sku`, `zip`, phone
