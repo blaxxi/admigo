@@ -76,7 +76,7 @@ describe("lifecycle timeline", () => {
     ).toBe(true);
   });
 
-  it("should_dim_the_whole_bar_when_the_record_left_the_path", async () => {
+  it("should_end_the_walked_path_with_the_real_status_when_the_record_left_it", async () => {
     const { screen } = await renderShell("/orders/22", {
       admin: admin(shipped({ status: "cancelled" })),
       fields: TIMELINE,
@@ -84,12 +84,39 @@ describe("lifecycle timeline", () => {
 
     const bar = screen.getByRole("list", { name: "Status progress" });
     await expect.element(bar).toBeVisible();
-    expect(
-      bar.element().closest('[data-slot="lifecycle-timeline"]')?.hasAttribute("data-off-path"),
-    ).toBe(true);
-    expect(steps().some((step) => step.hasAttribute("aria-current"))).toBe(false);
-    const dot = steps()[0]?.querySelector('[aria-hidden="true"]');
-    expect(dot === null || dot === undefined ? "" : getComputedStyle(dot).opacity).toBe("0.6");
+    expect(steps().map((step) => step.dataset["state"])).toEqual(["done", "done", "done", "ended"]);
+    const ended = steps().at(-1);
+    expect(ended?.textContent).toContain("Cancelled");
+    expect(ended?.getAttribute("aria-current")).toBe("step");
+    expect(ended?.dataset["tone"]).toBe("danger");
+    const faded = [...bar.element().querySelectorAll("*")].filter(
+      (node) => getComputedStyle(node).opacity !== "1",
+    );
+    expect(faded).toEqual([]);
+  });
+
+  it("should_stop_at_the_last_dated_step_when_no_history_is_kept", async () => {
+    const { screen } = await renderShell("/orders/22", {
+      admin: admin(shipped({ status: "refunded", status_history: [] })),
+      fields: TIMELINE,
+    });
+
+    await expect.element(screen.getByRole("list", { name: "Status progress" })).toBeVisible();
+    expect(steps().map((step) => step.dataset["state"])).toEqual(["done", "ended"]);
+    const ended = steps().at(-1);
+    expect(ended?.textContent).toContain("Refunded");
+    expect(ended?.dataset["tone"]).toBe("neutral");
+  });
+
+  it("should_mute_the_path_and_keep_the_real_status_when_nothing_tells_how_far_it_got", async () => {
+    const { screen } = await renderShell("/orders/22", {
+      admin: admin(shipped({ status: "cancelled", status_history: [], placed_on: null })),
+      fields: TIMELINE,
+    });
+
+    await expect.element(screen.getByRole("list", { name: "Status progress" })).toBeVisible();
+    expect(steps().map((step) => step.dataset["state"])).toEqual(["next", "next", "next", "ended"]);
+    expect(steps().at(-1)?.textContent).toContain("Cancelled");
   });
 
   it("should_keep_text_readable_when_the_record_left_the_path", async () => {

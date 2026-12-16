@@ -144,6 +144,15 @@ const MEANINGS: readonly (readonly [StatusStyle, ReadonlySet<string>])[] = [
   ],
 ];
 
+const CALLED_OFF: ReadonlySet<string> = new Set([
+  "cancelled",
+  "canceled",
+  "aborted",
+  "voided",
+  "void",
+  "terminated",
+]);
+
 const SWITCHED_OFF: StatusStyle = { glyph: "slashed", hue: "neutral" };
 
 function isStateField(field: FieldDef): boolean {
@@ -160,6 +169,12 @@ function stateStyle(def: ResourceDef, field: FieldDef, value: string): StatusSty
       hue: valueIdentityHue(valueHueKey(def.name, field.name, value)),
     }
   );
+}
+
+export function endsBadly(value: string): boolean {
+  const words = nameWords(value);
+  const failures = MEANINGS[0]?.[1];
+  return words.some((word) => CALLED_OFF.has(word) || (failures?.has(word) ?? false));
 }
 
 export function inferStatuses(
