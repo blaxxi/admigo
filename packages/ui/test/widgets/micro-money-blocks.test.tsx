@@ -25,7 +25,7 @@ describe("blocks fed by micro-unit strings", () => {
     );
 
     await expect.poll(() => textOf("big-number")).toBe("$125.44");
-    expect(textOf("delta")).toBe("+100.0%");
+    expect(textOf("delta")).toBe("+100%");
     expect(textOf("meta-line")).toContain("$62.72");
   });
 
