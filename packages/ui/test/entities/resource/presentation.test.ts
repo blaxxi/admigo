@@ -245,6 +245,21 @@ describe("isPerson hints", () => {
   it("should_not_treat_a_picture_flag_alone_as_a_person", () => {
     expect(isPerson(resourceWith([fieldOf("picture", "boolean")]))).toBe(false);
   });
+
+  it.each(["photo", "picture", "photo_url"])(
+    "should_not_treat_a_thing_with_a_%s_image_as_a_person",
+    (name) => {
+      const def = resourceWith([fieldOf("vehicle", "string"), fieldOf(name, "image")]);
+
+      expect(isPerson(def)).toBe(false);
+    },
+  );
+
+  it("should_treat_a_named_resource_with_a_photo_as_a_person", () => {
+    const def = resourceWith([fieldOf("name", "string"), fieldOf("photo", "image")]);
+
+    expect(isPerson(def)).toBe(true);
+  });
 });
 
 describe("titleField fallbacks", () => {
