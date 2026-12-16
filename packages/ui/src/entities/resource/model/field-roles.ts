@@ -79,8 +79,16 @@ export function imageFields(fields: readonly FieldDef[]): readonly FieldDef[] {
 function rankedImages(fields: readonly FieldDef[], order: readonly string[]): readonly FieldDef[] {
   return fields
     .filter((field) => field.type === "image")
-    .map((field, index) => ({ field, index, rank: imageRank(field, order) }))
-    .sort((left, right) => left.rank - right.rank || left.index - right.index)
+    .map((field, index) => ({
+      field,
+      index,
+      rank: imageRank(field, order),
+      words: nameWords(field.name).length,
+    }))
+    .sort(
+      (left, right) =>
+        left.rank - right.rank || left.words - right.words || left.index - right.index,
+    )
     .map(({ field }) => field);
 }
 
@@ -88,41 +96,19 @@ export function primaryImage(def: ResourceDef): FieldDef | undefined {
   return imageFields(def.fields)[0];
 }
 
+const PICTURE_FILE = /\.(?:png|jpe?g|gif|webp|avif|svg|bmp)$/i;
+
+export function pictureAddress(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  if (INLINE_IMAGE.test(value)) return value;
+  const href = webHref(value);
+  return href !== undefined && PICTURE_FILE.test(new URL(href).pathname) ? href : undefined;
+}
+
 export function imageSource(value: unknown): string | undefined {
   if (typeof value !== "string" || value === "") return undefined;
   if (ADDRESS_PATH.test(value) || INLINE_IMAGE.test(value)) return value;
   return webHref(value);
-}
-
-export interface RecordPicture {
-  readonly field: FieldDef;
-  readonly source: string;
-}
-
-export function recordPicture(
-  fields: readonly FieldDef[],
-  record: Readonly<Record<string, unknown>>,
-): RecordPicture | undefined {
-  for (const field of imageFields(fields)) {
-    const source = imageSource(record[field.name]);
-    if (source !== undefined) return { field, source };
-  }
-  for (const field of fields) {
-    const nested = record[field.name];
-    if (field.fields === undefined || typeof nested !== "object" || nested === null) continue;
-    for (const child of imageFields(field.fields)) {
-      const source = imageSource(Reflect.get(nested, child.name));
-      if (source !== undefined) return { field, source };
-    }
-  }
-  return undefined;
-}
-
-export function recordImage(
-  fields: readonly FieldDef[],
-  record: Readonly<Record<string, unknown>>,
-): string | undefined {
-  return recordPicture(fields, record)?.source;
 }
 
 export function linkText(url: string): string {

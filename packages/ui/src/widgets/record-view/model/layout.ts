@@ -2,8 +2,10 @@ import { isRecord, labelFromName } from "@admigo/core/primitives";
 import type { FieldDef, ResourceDef } from "@admigo/core";
 import { lowerCase, snakeCase, upperFirst } from "es-toolkit/string";
 import {
+  coverFields,
   dataShape,
   isContactList,
+  isPhotoList,
   cellKind,
   isPerson,
   linkedResourceName,
@@ -187,20 +189,23 @@ export function recordLayout(
   const created = dates.find((field) => CREATED.test(field.name));
   const updated = dates.find((field) => UPDATED.test(field.name));
   const shown = new Set([...facts, status, created, updated].map((field) => field?.name));
+  const cover = coverField(def, fields);
   const details = fields.filter(
     (field) =>
       field.name !== titled &&
       !shown.has(field.name) &&
       !isLead(field) &&
       !sectioned.has(field.name) &&
-      kind(field) !== "image",
+      field.name !== cover?.name,
   );
   const deductions =
     lead.kind === "money"
       ? fields.filter((field) => field.type === "money" && DEDUCTION.test(field.name))
       : [];
-  const gallery = sections.some((section) => section.kind === "gallery");
-  const image = gallery ? undefined : fields.find((field) => kind(field) === "image");
+  const photos = sections.some(
+    (section) => section.kind === "gallery" && isPhotoList(section.field),
+  );
+  const image = photos ? undefined : cover;
   const unions = fields.filter((field) => kind(field) === "payment");
   return {
     lead,
@@ -216,6 +221,14 @@ export function recordLayout(
     image,
     unions,
   };
+}
+
+function coverField(def: ResourceDef, fields: readonly FieldDef[]): FieldDef | undefined {
+  const configured = def.imageField?.split(".")[0];
+  return (
+    fields.find((field) => field.name === configured && field.type === "image") ??
+    coverFields(fields)[0]
+  );
 }
 
 const CONTACT: ReadonlySet<string> = new Set(["email", "phone", "url"]);
