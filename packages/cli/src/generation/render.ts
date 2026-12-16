@@ -15,7 +15,7 @@ import { runtimeMetadata } from "../config/load.js";
 import { apiUrl, isOriginPath } from "../sources/network.js";
 import { rangeOf, versions } from "../version.js";
 import { appFiles, readTemplate } from "./runtime.js";
-import { DEFAULT_LOOK, themeText, withSignIn } from "../theme/look.js";
+import { DEFAULT_LOOK, themeText, withColorScheme, withSignIn } from "../theme/look.js";
 import type { Look } from "../theme/look.js";
 import { faviconDisplay } from "../interview/favicons.js";
 import { optionalText } from "../internal/files.js";
@@ -351,7 +351,7 @@ export async function renderApp(options: {
     "package.json": JSON.stringify(pkg),
     ...(registries.npmrc && { ".npmrc": registries.npmrc }),
     ...(options.manager === "yarn@berry" && { ".yarnrc.yml": await yarnrcText(registries.yarn) }),
-    "index.html": await readTemplate("index.html"),
+    "index.html": withColorScheme(await readTemplate("index.html"), state.defaults.look),
     "tsconfig.json": JSON.stringify({
       compilerOptions: {
         target: "ES2022",

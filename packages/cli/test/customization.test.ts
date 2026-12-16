@@ -133,3 +133,26 @@ it("should_allow_hex_in_custom_property_definitions_and_selectors", async () => 
   expect(report).toContain("src/app/extra.css:3");
   expect(report).toContain("#ddd");
 });
+
+const PAGE_HEAD = '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n';
+
+it("should_flag_a_page_that_leaves_the_color_scheme_to_the_bundle", async () => {
+  const { directory } = await createApp();
+  await writeFile(join(directory, "index.html"), `${PAGE_HEAD}  </head>\n</html>\n`);
+
+  const report = (await customizationReport(directory)).join("\n");
+
+  expect(report).toMatch(/Page: index\.html:\d+: .*color-scheme/);
+});
+
+it("should_report_a_clean_page_when_it_names_its_color_scheme", async () => {
+  const { directory } = await createApp();
+  await writeFile(
+    join(directory, "index.html"),
+    `${PAGE_HEAD}    <meta name="color-scheme" content="light dark" />\n  </head>\n</html>\n`,
+  );
+
+  const report = (await customizationReport(directory)).join("\n");
+
+  expect(report).toContain("Page: index.html names its color scheme");
+});

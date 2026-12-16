@@ -92,6 +92,12 @@ switch and the ⌘K theme action and ignores a stored choice. Good: `admigo them
 --scheme dark` for a control room screen. Bad: removing `ThemeSwitch` from the
 header while the ⌘K action can still flip the scheme.
 
+Keep `<meta name="color-scheme">` in `index.html` in step with the scheme:
+`"light dark"` for a switch or the system scheme, `"light"` or `"dark"` for a
+pinned one. The browser paints the page before the app loads, so a missing tag
+flashes a white page on a dark system; `admigo theme` writes it and
+`admigo doctor` reports a page without it.
+
 ## Verify
 
 Run `admigo doctor` after any theme edit; it resolves the file in light and dark

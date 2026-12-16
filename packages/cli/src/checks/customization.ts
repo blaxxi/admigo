@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { parseModule } from "magicast";
 import { glob } from "tinyglobby";
 import { isNode, keyOf, stringOf, walk } from "../internal/ast.js";
+import { optionalText } from "../internal/files.js";
 
 const SOURCES = ["src/**/*.{ts,tsx,mts,js,jsx,mjs,css}"];
 const IGNORED = [
@@ -12,6 +13,9 @@ const IGNORED = [
   "**/node_modules/**",
 ];
 const THEME_FILE = "src/app/theme.css";
+const PAGE_FILE = "index.html";
+const COLOR_SCHEME_META = /<meta\s[^>]*name=["']?color-scheme["']?[^>]*>/i;
+const HEAD_END = /<\/head>/i;
 const NATIVE_INPUTS: Readonly<Record<string, string>> = {
   date: "a date field so Admigo renders its date picker",
   "datetime-local": "a datetime field so Admigo renders its date and time picker",
@@ -238,6 +242,25 @@ function section(title: string, clean: string, findings: readonly Finding[]): st
     : findings.map((finding) => `${title}: ${finding.file}:${finding.line}: ${finding.message}`);
 }
 
+function pageFindings(page: string): Finding[] {
+  if (COLOR_SCHEME_META.test(page)) return [];
+  const end = HEAD_END.exec(page)?.index ?? page.length;
+  return [
+    {
+      file: PAGE_FILE,
+      line: page.slice(0, end).split("\n").length,
+      message:
+        'no <meta name="color-scheme">; add it with the admin\'s scheme ("light dark", "light" or "dark") so a dark system does not flash a white page before the app loads',
+    },
+  ];
+}
+
+async function pageReport(directory: string): Promise<string[]> {
+  const page = await optionalText(join(directory, PAGE_FILE));
+  if (page === undefined) return [];
+  return section("Page", `${PAGE_FILE} names its color scheme`, pageFindings(page));
+}
+
 export async function customizationReport(directory: string): Promise<string[]> {
   const spelling: Finding[] = [];
   const inputs: Finding[] = [];
@@ -276,6 +299,7 @@ export async function customizationReport(directory: string): Promise<string[]> 
     ...section("Inputs", "no native date, color or disclosure elements in custom code", inputs),
     ...section("Colors", "no raw hex colors outside theme tokens", colors),
     ...section("Navigation icons", "icon overrides are distinct", icons),
+    ...(await pageReport(directory)),
     ...unreadable,
   ];
 }
