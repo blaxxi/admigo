@@ -1,8 +1,9 @@
 import type { AdminResource } from "@admigo/core";
+import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import type { ComponentType, ReactElement } from "react";
-import { firstPage, rememberList } from "@/entities/resource";
+import { firstPage, listQuery, rememberList } from "@/entities/resource";
 import { useRememberRecord } from "@/features/search-global";
 import { useAdmin } from "@/shared/api";
 import { useSettings } from "@/shared/config";
@@ -124,6 +125,8 @@ function ListContent({ resource }: { readonly resource: AdminResource }): ReactE
   const facts = useBoardFacts(def, model, board);
   const active = peek.id === undefined ? {} : { activeId: peek.id };
   const search = query.search === undefined ? {} : { search: query.search };
+  const listed = useQuery({ ...listQuery(resource, query), enabled: false });
+  const listFailed = listed.isError && listed.data === undefined;
   return (
     <div ref={measure} className="relative flex min-h-0 flex-1">
       {facet === undefined || facetLayout.hidden ? null : (
@@ -158,7 +161,7 @@ function ListContent({ resource }: { readonly resource: AdminResource }): ReactE
         )}
         <ListBanner resource={def.name} filters={query.filters} {...search} />
         <ListBefore resource={def.name} query={query} setQuery={state.setQuery} />
-        {QUIET.has(archetype) || (previewed !== undefined && !roomy) ? null : (
+        {QUIET.has(archetype) || listFailed || (previewed !== undefined && !roomy) ? null : (
           <MetricsBand
             resource={def.name}
             filters={query.filters}

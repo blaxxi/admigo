@@ -313,6 +313,19 @@ describe("metrics band", () => {
     expect(retry.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(CONTROL_MIN_PX);
   });
 
+  it("should_leave_the_error_to_the_list_when_the_list_itself_cannot_load", async () => {
+    const down = http.get(`${LUMEN_BASE_URL}/orders*`, () =>
+      HttpResponse.json({ message: "Failed" }, { status: 500 }),
+    );
+    const { screen } = await renderShell("/orders", {
+      admin: setup({ urls: [] }, [down]),
+    });
+
+    await expect.element(screen.getByText("Couldn’t load orders")).toBeVisible();
+    await expect.poll(() => document.querySelector('[data-slot="metrics-band"]')).toBeNull();
+    expect(screen.getByRole("button", { name: /retry|try again/i }).elements()).toHaveLength(1);
+  });
+
   it("should_start_every_tile_label_on_one_line_without_a_column_for_the_toggle", async () => {
     const traffic: Traffic = { urls: [] };
     await renderShell("/orders", { admin: setup(traffic), statuses: STATUSES });
