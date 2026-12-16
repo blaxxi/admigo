@@ -490,7 +490,7 @@ describe("table geometry", () => {
     expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(CENTER_TOLERANCE_PX);
   });
 
-  it("should_keep_cells_on_one_line_with_absolute_dates_and_dash_only_a_missing_payment", async () => {
+  it("should_keep_cells_on_one_line_with_absolute_dates_and_no_dash_for_a_missing_value", async () => {
     const admin = createTestAdmin([lumen.list("orders", [order(1), order(2, { payment: null })])]);
     const { screen } = await renderShell("/orders", { admin, statuses: STATUSES });
     await expect.element(screen.getByText("Paid").first()).toBeVisible();
@@ -501,7 +501,8 @@ describe("table geometry", () => {
       expect(cell.textContent?.trim() ?? "").not.toMatch(RELATIVE);
     }
     const payment = document.querySelector('tr[data-row-id="2"] td[data-col="payment"]');
-    expect(payment?.querySelector('[aria-hidden="true"]')?.textContent).toBe("—");
+    expect(payment?.querySelector('[data-slot="cell-empty"]')).not.toBeNull();
+    expect(payment?.textContent).not.toContain("—");
     for (const time of document.querySelectorAll("time")) {
       expect(time.getAttribute("data-full-value")).toMatch(/2026/);
       expect(time.getAttribute("data-relative-value")).not.toBeNull();

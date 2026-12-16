@@ -685,7 +685,6 @@ function CellValue({
   if (isBlank(field, value) || (Array.isArray(value) && value.length === 0))
     return (
       <EmptyCell
-        dash={kind === "payment"}
         text={emptyText}
         hint={field.emptyHint === undefined ? undefined : fill(field.emptyHint, record, { def })}
       />
@@ -885,7 +884,7 @@ function ContentValue({
       return field.union !== undefined && isRecord(value) ? (
         <UnionCell def={def} field={field} union={field.union} value={value} />
       ) : (
-        <EmptyCell dash />
+        <EmptyCell />
       );
     case "list":
       return <ListCell def={def} field={field} value={value} />;
