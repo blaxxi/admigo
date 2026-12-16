@@ -95,6 +95,26 @@ svg[stroke-width="1.5"] > [stroke-width="1.5"] {
   display: none;
 }
 
+@media (pointer: coarse) {
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"]
+    ),
+    textarea,
+    select,
+    [contenteditable]:not([contenteditable="false"])
+  ) {
+    font-size: max(1rem, 16px) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

@@ -110,7 +110,7 @@ export function PeriodControl({ controls }: { readonly controls: OverviewControl
             onPointerEnter={preloadCalendar}
             onFocus={preloadCalendar}
             aria-label={`${t(($) => $.dashboard.period.label)}: ${summary}`}
-            className="h-7 min-w-0 shrink"
+            className="h-(--control-h) min-w-0 shrink"
           />
         }
       >

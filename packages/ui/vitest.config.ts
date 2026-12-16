@@ -4,6 +4,7 @@ import {
   emulateColorScheme,
   emulatePrint,
   emulateReducedMotion,
+  emulateTouch,
   stubBasemap,
 } from "./test/browser-commands.js";
 import viteConfig from "./vite.config.js";
@@ -39,7 +40,13 @@ export default mergeConfig(
         headless: true,
         provider: playwright(),
         instances: [{ browser: "chromium", maxWorkers: 2 }],
-        commands: { emulateColorScheme, emulatePrint, emulateReducedMotion, stubBasemap },
+        commands: {
+          emulateColorScheme,
+          emulatePrint,
+          emulateReducedMotion,
+          emulateTouch,
+          stubBasemap,
+        },
       },
     },
   }),

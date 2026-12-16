@@ -18,8 +18,8 @@ const PICKER: CSSProperties = {
 const BUTTON: CSSProperties = {
     display: "grid",
     placeItems: "center",
-    inlineSize: 28,
-    blockSize: 28,
+    inlineSize: "var(--control-h)",
+    blockSize: "var(--control-h)",
     padding: 0,
     border: 0,
     borderRadius: "var(--radius-sm)",
