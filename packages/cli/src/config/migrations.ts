@@ -12,6 +12,8 @@ interface Migration {
 
 const ORVAL_TRANSFORMER = "scripts/binary-responses.ts";
 
+const WORKER_START = /worker\.start\(\{(?![^}]*serviceWorker)/;
+
 const MIGRATIONS: readonly Migration[] = [
   {
     file: "README.md",
@@ -62,6 +64,15 @@ const MIGRATIONS: readonly Migration[] = [
       await addScript(directory, ORVAL_TRANSFORMER);
       return generateCode(module.$ast).code;
     },
+  },
+  {
+    file: "src/app/mocks.ts",
+    description: "registers the mock worker under the app's base path",
+    apply: (text) =>
+      text.replace(
+        WORKER_START,
+        "worker.start({ serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` },",
+      ),
   },
   {
     file: "orval.config.ts",
