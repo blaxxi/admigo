@@ -12,6 +12,7 @@ const SPEC = lumenSpecWith({
     catalog_id: { type: ["integer", "null"] },
     sales_count: { type: "integer" },
     website: { type: ["string", "null"] },
+    homepage: { type: ["string", "null"], format: "uri" },
     notes: { type: ["string", "null"] },
     released: { type: ["string", "null"] },
     locale: { type: "string", enum: ["en", "de"] },
@@ -205,21 +206,36 @@ describe("semantic cells", () => {
     expect(document.querySelector("img")).toBeNull();
   });
 
-  it("should_show_the_picture_when_a_link_points_at_an_image_file", async () => {
+  it("should_show_the_picture_when_a_link_points_at_an_image_file_on_the_admin_host", async () => {
     const admin = testAdmin();
-    const picture = "https://cdn.northwind.example/products/291457/nightstand.JPG?w=640";
+    const picture = `${location.origin}/products/291457/nightstand.JPG?w=640`;
 
     await renderWithProviders(
       <>
-        {cellFor(admin, "website", product(1, { website: picture }))}
-        {cellFor(admin, "notes", product(1, { notes: picture }))}
-        {cellFor(admin, "website", product(1, { website: SITE }))}
+        {cellFor(admin, "homepage", product(1, { homepage: picture }))}
+        {cellFor(admin, "homepage", product(1, { homepage: SITE }))}
       </>,
       { admin },
     );
 
     const pictures = document.querySelectorAll('[data-slot="image-cell"] img');
-    expect([...pictures].map((image) => image.getAttribute("src"))).toEqual([picture, picture]);
+    expect([...pictures].map((image) => image.getAttribute("src"))).toEqual([picture]);
+  });
+
+  it("should_keep_a_link_when_a_picture_lives_on_another_host_or_in_free_text", async () => {
+    const admin = testAdmin();
+    const picture = "https://cdn.northwind.example/products/291457/nightstand.jpg";
+
+    const screen = await renderWithProviders(
+      <>
+        {cellFor(admin, "homepage", product(1, { homepage: picture }))}
+        {cellFor(admin, "notes", product(1, { notes: picture }))}
+      </>,
+      { admin },
+    );
+
+    await expect.element(screen.getByRole("link").first()).toHaveAttribute("href", picture);
+    expect(document.querySelector("img")).toBeNull();
   });
 
   it("should_show_an_embedded_record_as_a_card_with_its_picture_title_and_link", async () => {

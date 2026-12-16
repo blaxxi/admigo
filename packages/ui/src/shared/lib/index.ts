@@ -129,6 +129,8 @@ export {
 export type { VocabularyItem } from "./format/vocabulary";
 export { isLanguageCode, isLocaleName, languageName, listText, pluralOf } from "./format/language";
 export { leaveTo, pageLocation, routeSearch, safeHref, webHref, webUrl } from "./routing/location";
+export { imageShow } from "./routing/image-show";
+export type { ImagePolicy, ImageShow } from "./routing/image-show";
 export type { RouteSearch } from "./routing/location";
 export { isTyping } from "./runtime/typing";
 export { filledText, idOf, messageOf, toNumber } from "./format/value";

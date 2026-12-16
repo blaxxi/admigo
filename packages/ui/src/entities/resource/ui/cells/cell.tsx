@@ -22,7 +22,7 @@ import {
 } from "../../model/cell-text";
 import { useSourceOptions } from "../../model/use-source-options";
 import { useAdmin } from "@/shared/api";
-import { listText, replacedText, useMinute, webHref } from "@/shared/lib";
+import { imageShow, listText, replacedText, useMinute, webHref } from "@/shared/lib";
 import { Badge, Button } from "@/shared/ui/shadcn";
 import { kindText, statusStyle, useFieldKind, useKindFormat, useSettings } from "@/shared/config";
 import { useFormat, useLabel } from "@/shared/i18n";
@@ -920,23 +920,15 @@ function ContentValue({
     case "image":
       return <ImageCell value={value} label={label.field(def, field)} />;
     case "url":
-      if (pictureAddress(value) !== undefined)
-        return <ImageCell value={value} label={label.field(def, field)} />;
+      if (ownPicture(value)) return <ImageCell value={value} label={label.field(def, field)} />;
       return (
         <Sited site={site(def, field, value)}>
           <TextValue field={field} value={value} />
         </Sited>
       );
-    case "text":
-      if (pictureAddress(value) !== undefined)
-        return <ImageCell value={value} label={label.field(def, field)} />;
-      return (
-        <Sited site={site(def, field, value)}>
-          <TextValue field={field} value={value} lines={lines} />
-        </Sited>
-      );
     case "color":
     case "custom":
+    case "text":
       return (
         <Sited site={site(def, field, value)}>
           <TextValue field={field} value={value} lines={lines} />
@@ -965,6 +957,11 @@ function Code({
       ? label.enumValue(def, field, value)
       : text;
   return <CodeCell value={codeText(field, value)} title={title} />;
+}
+
+function ownPicture(value: unknown): boolean {
+  const picture = pictureAddress(value);
+  return picture !== undefined && imageShow(picture, "same-origin") === "inline";
 }
 
 function TextValue({

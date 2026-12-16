@@ -1,10 +1,10 @@
 import { cn } from "cn";
 import { lazy, Suspense } from "react";
 import type { ReactElement } from "react";
+import type { ImagePolicy } from "@/shared/lib";
 import { markdownText } from "./plain-text";
 
-export type MarkdownImages =
-  "block" | "link" | "same-origin" | "inline" | { readonly allow: readonly string[] };
+export type MarkdownImages = ImagePolicy;
 
 export interface MarkdownProps {
   readonly children: string;

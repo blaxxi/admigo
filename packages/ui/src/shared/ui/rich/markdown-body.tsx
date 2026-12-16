@@ -6,7 +6,7 @@ import type { ComponentProps, ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { defaultRemarkPlugins, defaultRehypePlugins, Streamdown } from "streamdown";
 import { cn } from "cn";
-import { safeHref, webUrl } from "@/shared/lib";
+import { imageShow, safeHref, webUrl } from "@/shared/lib";
 import { PARAGRAPH } from "./markdown";
 import type { MarkdownImages, MarkdownProps } from "./markdown";
 
@@ -41,21 +41,6 @@ const REMARK_PLUGINS = Object.values(defaultRemarkPlugins);
 const CITED_PLUGINS = [...REMARK_PLUGINS, citationMarkers];
 
 const REL = "noopener noreferrer nofollow";
-const INLINE_IMAGE = /^data:image\/(png|gif|jpe?g|webp|avif);/i;
-
-type ImageShow = "inline" | "link" | "none";
-
-function imageShow(src: string, images: MarkdownImages): ImageShow {
-  if (images === "block") return "none";
-  if (INLINE_IMAGE.test(src)) return images === "link" ? "none" : "inline";
-  const url = webUrl(src, globalThis.location.href);
-  if (url === undefined) return "none";
-  if (images === "inline") return "inline";
-  if (images === "link") return "link";
-  if (url.origin === globalThis.location.origin) return "inline";
-  return typeof images === "object" && images.allow.includes(url.hostname) ? "inline" : "link";
-}
-
 function ImageLink({ src, alt }: { readonly src: string; readonly alt: string }): ReactElement {
   const { t } = useTranslation();
   const host = webUrl(src, globalThis.location.href)?.hostname ?? "";
