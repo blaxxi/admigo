@@ -54,6 +54,27 @@ describe("listArchetypes", () => {
     expect(listArchetypes(def, find)[0]).toBe("gallery");
   });
 
+  it("should_not_offer_a_gallery_when_list_rows_leave_the_pictures_out", () => {
+    const images = field("images", "list", {
+      items: field("image", "image"),
+      absentFrom: ["list"],
+    });
+    const def = resource("lots", [field("title", "string"), images]);
+
+    expect(listArchetypes(def, find)).not.toContain("gallery");
+  });
+
+  it("should_cover_cards_with_the_picture_list_rows_carry_when_another_is_left_out", () => {
+    const cover = field("cover_url", "image", { absentFrom: ["list"] });
+    const def = resource("games", [
+      field("name", "string"),
+      cover,
+      field("thumbnail_url", "image"),
+    ]);
+
+    expect(dataShape(def, find).image?.name).toBe("thumbnail_url");
+  });
+
   it("should_open_a_table_and_offer_a_directory_when_records_are_accounts_of_people", () => {
     const def = resource("customers", [field("name", "string"), field("email", "email")]);
 
