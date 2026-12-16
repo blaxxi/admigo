@@ -79,7 +79,7 @@ describe("Metric fed by values", () => {
 
     await expect.element(page.getByText("Revenue")).toBeVisible();
     expect(tile().textContent).toContain("$1,500");
-    expect(delta()?.textContent).toBe("+25.0%");
+    expect(delta()?.textContent).toBe("+25%");
     expect(delta()?.dataset.tone).toBe("good");
     expect(delta()?.dataset.trend).toBe("up");
     expect(tile().textContent).toContain("vs $1,200.00");
@@ -91,7 +91,7 @@ describe("Metric fed by values", () => {
     await expect.poll(() => delta()?.dataset.tone).toBe("bad");
     expect(delta()?.dataset.trend).toBe("up");
     expect(delta()?.dataset.polarity).toBe("inverse");
-    expect(delta()?.textContent).toBe("+50.0%");
+    expect(delta()?.textContent).toBe("+50%");
   });
 
   it("should_show_percentage_points_for_a_share", async () => {

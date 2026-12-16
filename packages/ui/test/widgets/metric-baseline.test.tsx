@@ -47,7 +47,7 @@ describe("a metric without a previous value", () => {
 
     await expect
       .poll(() => document.querySelector('[data-slot="delta"]')?.textContent)
-      .toBe("+20.0%");
+      .toBe("+20%");
     expect(page.getByText(CAPTION).query()).toBeNull();
   });
 });

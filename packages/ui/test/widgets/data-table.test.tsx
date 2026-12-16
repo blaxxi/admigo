@@ -84,11 +84,11 @@ describe("DataTable", () => {
     const [cedar] = bodyRows();
     expect(cedar?.[0]).toBe("Cedar");
     expect(cedar?.[1]).toContain("30");
-    expect(cedar?.[1]).toContain("+50.0%");
+    expect(cedar?.[1]).toContain("+50%");
     expect(cedar?.[1]).toContain("vs 20");
     expect(cedar?.[2]).toBe("$1,500.00");
     expect(cedar?.[3]).toBe("12.0%");
-    expect(cedar?.[4]).toBe("+25.0%");
+    expect(cedar?.[4]).toBe("+25%");
     expect(cedar?.[5]).toBe("Oct 1, 2026");
     await expect
       .element(page.getByRole("link", { name: "Cedar" }))
@@ -121,7 +121,7 @@ describe("DataTable", () => {
 
     await expect.poll(() => totals()[0]).toBe("Total");
     expect(totals()[1]).toContain("40");
-    expect(totals()[1]).toContain("+25.0%");
+    expect(totals()[1]).toContain("+25%");
     expect(totals()[2]).toBe("$1,900.00");
     expect(totals()[3]).toBe("");
     cleanup();

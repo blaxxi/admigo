@@ -137,7 +137,7 @@ describe("metrics band", () => {
     await expect.element(region.getByText("Total, 30 days")).toBeVisible();
     await expect.poll(() => band().textContent).toContain("$500");
     expect(band().textContent).toContain(String(ORDER_COUNT));
-    expect(band().textContent).toMatch(/\+100\.0%/);
+    expect(band().textContent).toMatch(/\+100%/);
   });
 
   it("should_leave_out_an_empty_breakdown_when_nothing_matches", async () => {

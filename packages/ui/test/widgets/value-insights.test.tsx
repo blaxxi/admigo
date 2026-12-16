@@ -46,10 +46,10 @@ describe("Funnel fed by values", () => {
     expect(steps).toHaveLength(3);
     expect(steps[0]).toContain("Opened checkout");
     expect(steps[0]).toContain("1,000");
-    expect(steps[0]).toContain("+25.0%");
+    expect(steps[0]).toContain("+25%");
     expect(steps[1]).toContain("25% of Opened checkout");
     expect(steps[2]).toContain("20% of Sent to Stripe");
-    expect(steps[2]).toContain("−16.7%");
+    expect(steps[2]).toContain("−17%");
     expect(
       document.querySelector('[data-slot="funnel-step"]')?.closest("[data-chart]"),
     ).not.toBeNull();

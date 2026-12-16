@@ -34,6 +34,11 @@ export interface DeltaProps {
 const MINUS = "−";
 const SIGN = /^[+\-−]/u;
 const POINTS = 100;
+const WHOLE_FROM = 10;
+
+function shownDigits(points: number, digits: number): number {
+  return Math.abs(Number(points.toFixed(digits))) >= WHOLE_FROM ? 0 : digits;
+}
 const TONES: Record<DeltaTrend, string> = {
   good: "text-success-foreground",
   bad: "text-destructive-foreground",
@@ -74,16 +79,18 @@ export function Delta({
   const fresh = mode === "percent" && before.units === 0n && now.units !== 0n;
   if (fresh && fromZero === "hide") return null;
   const shown = fresh && fromZero === "absolute" ? "absolute" : mode;
+  const share = amountNumber(change) * POINTS;
+  const ratio = changeRatio(now, before) ?? 0;
   const text =
     fresh && fromZero === "new"
       ? t(($) => $.blocks.delta.new)
       : shown === "points"
         ? t(($) => $.blocks.delta.points, {
-            value: signed(digits).format(amountNumber(change) * POINTS),
+            value: signed(shownDigits(share, digits)).format(share),
           })
         : shown === "absolute"
           ? `${difference > 0 ? "+" : ""}${(format ?? formats.number)(amountText(change))}`
-          : signed(digits, "percent").format(changeRatio(now, before) ?? 0);
+          : signed(shownDigits(ratio * POINTS, digits), "percent").format(ratio);
   const trend = trendOf(difference, polarity);
   const up = difference > 0;
   const glyph =
