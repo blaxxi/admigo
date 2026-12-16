@@ -284,9 +284,14 @@ order and delete. Bad: `as: "numbered"` with an item title such as "{width} ×
 `data.media-without-picture`).
 An object named for an image (`image: { url, thumbUrl, width, height }`) reads
 its `url`, `src` or `path` as the picture, and addresses named for banners,
-posters, screenshots, artwork, backdrops and favicons read as images too. Any
-link or text value that ends in .jpg, .png, .webp, .gif, .avif or .svg shows the
-picture; a stored key with no address (`covers/124610.jpg`) stays text. A
+posters, screenshots, artwork, backdrops and favicons read as images too. A
+`url` field whose address ends in .jpg, .png, .webp, .gif, .avif or .svg shows
+the picture only when it is on the admin's own host; from any other host, and in
+free text, it stays a link, so a record cannot load an outside image you did not
+choose. To show pictures from an image host, type the field as an image in the
+resource override (`fields: { original_url: { type: "image" } }`); for Markdown
+bodies pass `images={{ allow: ["cdn.example.com"] }}` to `Markdown`. A stored
+key with no address (`covers/124610.jpg`) stays text. A
 record's big picture is `imageField`, then its other filled image fields (the
 plainest name first), then the first photo of its own photo list; a list of
 related records with pictures (`expansions`, `versions`) never replaces it, and

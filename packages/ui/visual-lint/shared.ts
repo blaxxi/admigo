@@ -495,7 +495,7 @@ export const FIXES: Readonly<Record<RuleId, string>> = {
   "data.gallery-without-pictures":
     'Offer the gallery only when list rows carry a picture: Admigo leaves fields marked `absentFrom: ["list"]` out of the cards, so return the picture (or a thumbnail) from the list endpoint, point `imageField` at a field the list returns, or open the list as a table with `display.views.<resource>`.',
   "data.picture-as-link":
-    'Show pictures as pictures: type the field as an image in the resource override (`fields.<field>: { type: "image" }`), or for an object or list of pictures name the address part `url`, `src` or `path` under a field named for images; Admigo already shows any link that ends in .jpg, .png, .webp, .gif, .avif or .svg as a picture.',
+    'Show pictures as pictures: type the field as an image in the resource override (`fields.<field>: { type: "image" }`), which also trusts the host it loads from; for an object or list of pictures name the address part `url`, `src` or `path` under a field named for images. A `url` field shows a picture by itself only from the admin\'s own host, and Markdown bodies load outside images only from hosts in `images={{ allow: ["cdn.example.com"] }}`.',
   "data.broken-picture":
     "Make the picture address load from the admin: return absolute URLs (or paths on the admin's own host), let the image host serve the admin's origin without a sign-in, and give records several image fields only when each one loads; Admigo tries the next filled image when one fails.",
   "kpi.trivial-tile":
