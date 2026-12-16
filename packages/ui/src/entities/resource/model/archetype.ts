@@ -82,6 +82,17 @@ function isOwnField(def: ResourceDef, field: FieldDef): boolean {
   return field.name !== def.idField && !field.name.startsWith("_") && field.writeOnly !== true;
 }
 
+function isListed(field: FieldDef): boolean {
+  return field.absentFrom?.includes("list") !== true;
+}
+
+function coverOf(fields: readonly FieldDef[]): FieldDef | undefined {
+  return (
+    coverFields(fields).find((field) => !AVATAR.test(snakeName(field.name))) ??
+    fields.find((field) => isGallery(field))
+  );
+}
+
 function personLike(def: ResourceDef | undefined): boolean {
   if (def === undefined || titleField(def) === undefined) return false;
   return (
@@ -133,9 +144,7 @@ export function dataShape(def: ResourceDef, find: FindResource): DataShape {
   );
   return {
     title,
-    image:
-      coverFields(own).find((field) => !AVATAR.test(snakeName(field.name))) ??
-      own.find((field) => isGallery(field)),
+    image: coverOf(own.filter(isListed)) ?? coverOf(own),
     avatar: own.find((field) => AVATAR.test(snakeName(field.name)) && field.type === "image"),
     email: ownEmailField(def),
     phone: own.find((field) => field.type === "string" && PHONE.test(snakeName(field.name))),
@@ -225,7 +234,7 @@ function fits(def: ResourceDef, shape: DataShape, archetype: ListArchetype): boo
     case "lookup":
       return isLookup(def, shape);
     case "gallery":
-      return shape.title !== undefined && shape.image !== undefined;
+      return shape.title !== undefined && shape.image !== undefined && isListed(shape.image);
     case "timeline":
       return shape.start !== undefined && shape.end !== undefined;
     case "calendar":
