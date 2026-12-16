@@ -455,6 +455,36 @@ function rowAlign(lint: Lint): void {
   }
 }
 
+const TYPED =
+  "input:not([type=checkbox], [type=radio], [type=hidden], [type=range], [type=file], [type=color], [type=submit], [type=button], [type=reset]), textarea, select, [contenteditable]:not([contenteditable=false])";
+const COARSE = "(pointer: coarse)";
+const ZOOM_FREE_PX = 16;
+
+function touchText(lint: Lint): void {
+  if (!matchMedia(COARSE).matches) return;
+  const { ignore } = lint.context.selectors;
+  for (const field of shownAll(lint.root, TYPED, ignore)) {
+    const size = px(styleOf(field).fontSize);
+    if (size < ZOOM_FREE_PX)
+      lint.report(
+        "form.touch-text",
+        field,
+        `Field text is ${Math.round(size * 10) / 10}px on a touch screen; under ${ZOOM_FREE_PX}px a phone zooms the page when the field takes focus`,
+        { size },
+      );
+  }
+}
+
+function nativeFile(lint: Lint): void {
+  const { ignore } = lint.context.selectors;
+  for (const input of shownAll(lint.root, "input[type=file]", ignore))
+    lint.report(
+      "form.native-file",
+      input,
+      "The browser's own file control is on screen; it ignores the theme and reads differently in every browser",
+    );
+}
+
 export const CONTROL_RULES: Readonly<Record<string, Rule>> = {
   "form.control-surface": controlSurface,
   "form.row-align": rowAlign,
@@ -463,4 +493,6 @@ export const CONTROL_RULES: Readonly<Record<string, Rule>> = {
   "focus.double-ring": doubleRing,
   "segmented.track": segmentedTrack,
   "cursor.pointer": pointerCursor,
+  "form.touch-text": touchText,
+  "form.native-file": nativeFile,
 };

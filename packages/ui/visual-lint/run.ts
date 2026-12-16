@@ -251,6 +251,7 @@ async function auditCombo(
     viewport: combo.viewport,
     colorScheme: combo.scheme,
     reducedMotion: "no-preference",
+    hasTouch: combo.viewport.width < PHONE_BELOW,
     ...(plan.storageState === undefined ? {} : { storageState: plan.storageState }),
   });
   await withSession(context, plan.storageState);

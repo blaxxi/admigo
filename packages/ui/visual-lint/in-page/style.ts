@@ -333,6 +333,8 @@ function bareCounts(lint: Lint): void {
 }
 
 const TWO_LINE_CONTROL = 48;
+const TWO_LINE_TOUCH_CONTROL = 56;
+const COARSE_POINTER = "(pointer: coarse)";
 
 function textLines(control: Element, ignore: string, avatar: string): number {
   const boxes = textNodes(control, ignore)
@@ -344,7 +346,8 @@ function textLines(control: Element, ignore: string, avatar: string): number {
 
 function scaleControl(lint: Lint): void {
   const { ignore } = lint.context.selectors;
-  const range = lint.context.thresholds.control;
+  const touch = matchMedia(COARSE_POINTER).matches;
+  const range = touch ? lint.context.thresholds.touchControl : lint.context.thresholds.control;
   for (const control of shownAll(lint.root, CONTROLS, ignore)) {
     if (control.matches(SKIP_CONTROLS)) continue;
     const box = boxOf(control);
@@ -352,13 +355,13 @@ function scaleControl(lint: Lint): void {
       continue;
     const allowed =
       textLines(control, ignore, lint.context.selectors.avatar) >= 2
-        ? { ...range, max: TWO_LINE_CONTROL }
+        ? { ...range, max: touch ? TWO_LINE_TOUCH_CONTROL : TWO_LINE_CONTROL }
         : range;
     if (outside(box.height, allowed))
       lint.report(
         "scale.control",
         control,
-        `Control is ${Math.round(box.height)}px high, the scale is ${allowed.min}–${allowed.max}px`,
+        `Control is ${Math.round(box.height)}px high, the ${touch ? "touch " : ""}scale is ${allowed.min}–${allowed.max}px`,
         {
           height: Math.round(box.height),
         },

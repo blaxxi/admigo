@@ -177,6 +177,20 @@ shows upload progress. Specs that declare `contentMediaType` or a multipart
 `encoding.<field>.contentType` fill `accept` already. Bad: checking the size in
 a custom input, or leaving the limit to a 422 after a long upload.
 
+**Let the form draw the file picker.** A field typed `file` or `image` shows a
+drop zone ("Drop an image here or choose one"); a chosen file shows its name,
+size and, for a picture, a thumbnail, with Replace and Remove. Bad: a custom
+input around `<input type="file">`: the browser's own control ignores the theme
+and reads differently in every browser, and `check ui` reports it as
+`form.native-file`.
+
+**Keep typed fields at their touch size.** Under a coarse pointer the shared
+inputs, text areas and selects grow to 16px text and the controls to 40px, so a
+phone does not zoom the page when a field takes focus. Bad: a font size or a
+fixed height pinned on an input in a custom kind or page (`check ui` reports
+`form.touch-text` and `scale.control` on its phone pass, which runs as a touch
+screen); size custom controls with `var(--control-h)` and `var(--field-h)`.
+
 **Fill lists from where the values live.** A list of ids or keys takes `pick`
 sources: `from: { resource, param }` picks a record and adds what the operation
 returns for it (every member of another group), `search: "<param>"` looks values

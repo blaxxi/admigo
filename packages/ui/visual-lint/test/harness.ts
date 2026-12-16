@@ -40,6 +40,7 @@ async function lintPage(
   const context = await browser.newContext({
     viewport: { width, height },
     colorScheme: view.scheme ?? DEFAULT_VIEW.scheme,
+    hasTouch: view.touch ?? false,
   });
   try {
     const page = await context.newPage();
