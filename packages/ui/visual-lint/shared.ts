@@ -43,6 +43,7 @@ export interface Thresholds {
   readonly baselineTolerance: number;
   readonly insetTolerance: number;
   readonly control: Range;
+  readonly touchControl: Range;
   readonly icon: Range;
   readonly cardPadding: Range;
   readonly titleMax: number;
@@ -287,6 +288,9 @@ export const RULES = {
   "segmented.track":
     "A segmented control's selected segment touches the track, mismatches its radius or is split by separators",
   "cursor.pointer": "A clickable element shows the arrow cursor",
+  "form.touch-text":
+    "A typed field on a touch screen has text under 16px, so phones zoom in on focus",
+  "form.native-file": "A form shows the browser's own file control",
   "route.not-found": "A crawled link or click lands on a missing page or an error state",
   "http.client-error": "The screen's API requests answer with an HTTP error",
   "content.raw-label": "A header, label or tile shows a raw field name",
@@ -354,7 +358,7 @@ export const FIXES: Readonly<Record<RuleId, string>> = {
   "align.optical-center":
     "Center the icon, badge or avatar on the text's cap height instead of its line box.",
   "scale.control":
-    "Keep controls 28–32px high, or up to 48px for a two-line block such as a name over an email; remove custom heights and padding on buttons and inputs.",
+    "Keep controls 28–32px high (28–44px under a coarse pointer, where the shared controls grow to 40px), or up to 48px for a two-line block such as a name over an email; remove custom heights and padding on buttons and inputs.",
   "scale.icon":
     "Keep icons 14–16px and chevrons, sort arrows and tree toggles (data-slot chevron, sort-arrow, tree-toggle) 12–16px; remove custom icon sizes.",
   "scale.card-padding":
@@ -457,6 +461,10 @@ export const FIXES: Readonly<Record<RuleId, string>> = {
   "segmented.track":
     "Use the shared segmented control; do not restyle its track, radius or separators.",
   "cursor.pointer": "Give clickable elements cursor: pointer, or use a button or link element.",
+  "form.touch-text":
+    "Use the shared inputs, which grow to 16px text under a coarse pointer; do not pin a smaller font size on an input, textarea or select.",
+  "form.native-file":
+    "Type the field `file` or `image` so the form draws the file picker; in custom markup hide the input visually and label it from a drop zone.",
   "route.not-found":
     "Link only to operations the resource has: give the target a `get` route or leave its rows unopenable, and never hand-route to `/<resource>/<id>`. A nested child belongs inside its parent: set `parent: { resource, field }` in its resource override instead of a `foreignKey` of `id`.",
   "http.client-error":
@@ -545,6 +553,7 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   baselineTolerance: 1,
   insetTolerance: 1,
   control: { min: 28, max: 32 },
+  touchControl: { min: 28, max: 44 },
   icon: { min: 14, max: 16 },
   cardPadding: { min: 12, max: 16 },
   titleMax: 20,

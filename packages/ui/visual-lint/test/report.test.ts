@@ -144,7 +144,7 @@ describe("renderSummary", () => {
 
     expect(lines).toContain("scale.control (1): Control height outside the scale");
     expect(lines).toContain(
-      "  Fix: Keep controls 28–32px high, or up to 48px for a two-line block such as a name over an email; remove custom heights and padding on buttons and inputs.",
+      "  Fix: Keep controls 28–32px high (28–44px under a coarse pointer, where the shared controls grow to 40px), or up to 48px for a two-line block such as a name over an email; remove custom heights and padding on buttons and inputs.",
     );
     expect(lines).toContain(
       '  /orders, 1440x900 · light · sidebar expanded: Control is 48px high, the scale is 28–32px (div[data-slot="sidebar-footer"] > button)',

@@ -6,6 +6,7 @@ export interface FixtureView {
   readonly scheme?: Scheme;
   readonly pageKind?: PageKind;
   readonly sidebar?: SidebarState;
+  readonly touch?: boolean;
 }
 
 export interface Fixture {
@@ -1015,6 +1016,14 @@ export const FIXTURES: readonly Fixture[] = [
     defects: [],
     bad: documentOf('<button style="height:40px">Save</button>'),
     good: documentOf('<button style="height:30px">Save</button>'),
+  },
+  {
+    rule: "scale.control",
+    when: "a button outgrows the 40px touch height on a touch screen",
+    defects: [],
+    view: { width: 390, height: 844, touch: true },
+    bad: documentOf('<button style="height:52px">Save</button>'),
+    good: documentOf('<button style="height:40px">Save</button>'),
   },
   {
     rule: "scale.control",
@@ -2574,6 +2583,27 @@ export const FIXTURES: readonly Fixture[] = [
     good: documentOf(
       `<button>Save</button><div role="menu"><div role="menuitem" tabindex="0">Archive</div></div><button disabled>Gone</button><input aria-label="Search">`,
       "button,[role=menuitem]{cursor:pointer}button:disabled{cursor:not-allowed}",
+    ),
+  },
+  {
+    rule: "form.touch-text",
+    when: "a typed field is under 16px on a touch screen",
+    defects: [],
+    view: { width: 390, height: 844, touch: true },
+    bad: documentOf(
+      '<form><label>Name<input style="font-size:13px"></label><label>Notes<textarea style="font-size:14px"></textarea></label></form>',
+    ),
+    good: documentOf(
+      '<form><label>Name<input style="font-size:16px"></label><label>Notes<textarea style="font-size:16px"></textarea></label><label><input type="checkbox" style="font-size:13px">Featured</label></form>',
+    ),
+  },
+  {
+    rule: "form.native-file",
+    when: "a form shows the browser file control",
+    defects: [],
+    bad: documentOf('<form><label>Image<input type="file"></label></form>'),
+    good: documentOf(
+      `<form><span id="image">Image</span><div data-slot="file-picker" style="display:flex;height:32px;align-items:center;border:1px dashed #bbb;border-radius:6px;padding:0 8px"><input id="file" type="file" aria-labelledby="image" style="${SCREEN_READER_ONLY}">Drop an image here or <label for="file" style="cursor:pointer">choose one</label></div></form>`,
     ),
   },
 ];
