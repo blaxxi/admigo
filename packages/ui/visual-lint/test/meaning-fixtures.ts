@@ -298,6 +298,49 @@ export const MEANING_FIXTURES: readonly Fixture[] = [
     ),
   },
   {
+    rule: "data.gallery-without-pictures",
+    when: "a gallery view shows its cards without a single picture",
+    defects: [],
+    bad: page(
+      ["Lot 1", "Lot 2", "Lot 3"]
+        .map(
+          (title) =>
+            `<article data-slot="gallery-card" style="display:block;width:200px;padding:8px"><span>No image</span><h3>${title}</h3></article>`,
+        )
+        .join(""),
+    ),
+    good: page(
+      ["Lot 1", "Lot 2", "Lot 3"]
+        .map(
+          (title, index) =>
+            `<article data-slot="gallery-card" style="display:block;width:200px;padding:8px">${index === 0 ? `<img src="${PICTURES[0] ?? ""}" alt="" width="64" height="64">` : "<span>No image</span>"}<h3>${title}</h3></article>`,
+        )
+        .join(""),
+    ),
+  },
+  {
+    rule: "data.picture-as-link",
+    when: "a detail shows the address of a picture as a link instead of the picture",
+    defects: [],
+    bad: page(
+      '<dl><dt>Original</dt><dd><a href="https://cdn.example.test/lots/47890915/front.jpg">cdn.example.test/…/front.jpg</a></dd></dl>',
+    ),
+    good: page(
+      `<dl><dt>Original</dt><dd><a href="https://cdn.example.test/lots/47890915/front.jpg"><img src="${PICTURES[0] ?? ""}" alt="" width="32" height="32"></a></dd><dt>Site</dt><dd><a href="https://cdn.example.test/lots/47890915">cdn.example.test/lots/47890915</a></dd></dl>`,
+    ),
+  },
+  {
+    rule: "data.broken-picture",
+    when: "a picture on the page does not load",
+    defects: [],
+    bad: page(
+      '<section><h2>Photo</h2><img src="data:image/gif;base64,AAAA" alt="" width="64" height="64"></section>',
+    ),
+    good: page(
+      `<section><h2>Photo</h2><img src="${PICTURES[0] ?? ""}" alt="" width="64" height="64"></section>`,
+    ),
+  },
+  {
     rule: "data.duplicate-column",
     when: "the title and a relation chip show the same trip",
     defects: [],

@@ -9,6 +9,9 @@ const LETTER = /\p{L}/u;
 const FILTER_PARAM = /^f\.([^.]+)\./u;
 const PICTURE_TITLE = /\b(?:images?|photos?|pictures?|gallery|screenshots?|thumbnails?)\b/iu;
 const SECTION_TITLE = ":scope > h2, :scope > h3, :scope > header h2, :scope > header h3";
+const PICTURE_FILE = /\.(?:png|jpe?g|gif|webp|avif|svg|bmp)$/iu;
+const WEB_ADDRESS = /^https?:\/\/\S+$/iu;
+const MIN_GALLERY_CARDS = 2;
 
 interface Grid {
   readonly table: Element;
@@ -223,6 +226,47 @@ function mediaWithoutPicture(lint: Lint): void {
   }
 }
 
+function galleryWithoutPictures(lint: Lint): void {
+  const ignore = lint.context.selectors.ignore;
+  const cards = shownAll(lint.root, '[data-slot="gallery-card"]', ignore);
+  if (cards.length < MIN_GALLERY_CARDS) return;
+  if (cards.some((card) => card.querySelector("img") !== null)) return;
+  lint.report(
+    "data.gallery-without-pictures",
+    cards[0] ?? lint.root,
+    `A gallery shows ${String(cards.length)} cards and none has a picture`,
+  );
+}
+
+function isPictureAddress(text: string): boolean {
+  if (!WEB_ADDRESS.test(text) || !URL.canParse(text)) return false;
+  return PICTURE_FILE.test(new URL(text).pathname);
+}
+
+function pictureAsLink(lint: Lint): void {
+  const ignore = lint.context.selectors.ignore;
+  for (const link of shownAll(lint.root, "a[href]", ignore)) {
+    const href = link.getAttribute("href") ?? "";
+    if (!isPictureAddress(href) || link.querySelector("img") !== null) continue;
+    lint.report("data.picture-as-link", link, `Links to the picture ${href.slice(0, 60)}`);
+  }
+  for (const cell of shownAll(lint.root, "td, dd, li", ignore)) {
+    const text = visibleText(cell);
+    if (cell.querySelector("a, img") !== null || !isPictureAddress(text)) continue;
+    lint.report("data.picture-as-link", cell, `Writes out the picture ${text.slice(0, 60)}`);
+  }
+}
+
+function brokenPicture(lint: Lint): void {
+  const ignore = lint.context.selectors.ignore;
+  for (const image of shownAll(lint.root, "img[src]", ignore)) {
+    if (!(image instanceof HTMLImageElement) || !image.complete || image.naturalWidth > 0) continue;
+    lint.report("data.broken-picture", image, `${image.src.slice(0, 60)} does not load`);
+  }
+  for (const fallback of shownAll(lint.root, '[data-slot="image-fallback"]', ignore))
+    lint.report("data.broken-picture", fallback, "A picture did not load");
+}
+
 export const DATA_RULES: Readonly<Record<string, Rule>> = {
   "identity.person-dot": personDot,
   "identity.dot-only": dotOnly,
@@ -231,4 +275,7 @@ export const DATA_RULES: Readonly<Record<string, Rule>> = {
   "data.constant-column": constantColumn,
   "data.duplicate-column": duplicateColumn,
   "data.media-without-picture": mediaWithoutPicture,
+  "data.gallery-without-pictures": galleryWithoutPictures,
+  "data.picture-as-link": pictureAsLink,
+  "data.broken-picture": brokenPicture,
 };

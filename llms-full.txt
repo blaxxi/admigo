@@ -1534,6 +1534,20 @@ reads as an image, and `itemOperations` on it keep the gallery with its upload,
 order and delete. Bad: `as: "numbered"` with an item title such as "{width} ×
 {height}", which drops the pictures (`check ui` reports
 `data.media-without-picture`).
+An object named for an image (`image: { url, thumbUrl, width, height }`) reads
+its `url`, `src` or `path` as the picture, and addresses named for banners,
+posters, screenshots, artwork, backdrops and favicons read as images too. Any
+link or text value that ends in .jpg, .png, .webp, .gif, .avif or .svg shows the
+picture; a stored key with no address (`covers/124610.jpg`) stays text. A
+record's big picture is `imageField`, then its other filled image fields (the
+plainest name first), then the first photo of its own photo list; a list of
+related records with pictures (`expansions`, `versions`) never replaces it, and
+when one picture fails the next filled one shows. Image fields other than the
+record's picture stay in its details. A gallery view is offered only when list
+rows carry a picture: a field with `absentFrom: ["list"]` does not count
+(`check ui` reports `data.gallery-without-pictures`, `data.picture-as-link` for
+a picture shown as its address and `data.broken-picture` for one that does not
+load).
 
 **Name the title field when the guess is wrong.**
 Records are titled by a `name`, `title` or `label` field when there is one. When

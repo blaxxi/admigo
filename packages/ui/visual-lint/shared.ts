@@ -303,6 +303,9 @@ export const RULES = {
   "data.unfiltered-related": "A related list shows the same rows on more than one record",
   "data.duplicate-column": "Two columns repeat the same text",
   "data.media-without-picture": "A list of images shows its items without the pictures",
+  "data.gallery-without-pictures": "A gallery view shows cards without a single picture",
+  "data.picture-as-link": "A picture shows as its address instead of the picture",
+  "data.broken-picture": "A picture does not load",
   "kpi.trivial-tile": "A metrics tile says nothing about the data",
   "format.money-digits": "Money shows more decimals than it needs or rounds small amounts to zero",
   "nav.budget": "The menu has more entries than people can scan",
@@ -489,6 +492,12 @@ export const FIXES: Readonly<Record<RuleId, string>> = {
     "Show each fact once: hide one of the two columns (`hiddenFields`) or point `titleField` at the record's own name instead of a relation's label.",
   "data.media-without-picture":
     'Show images as pictures: a list of `{ url, width, height }` items renders as a gallery on its own, so do not replace it with text items; cards need the picture named, as in `display.fields.<resource>.<field>: { as: "cards", item: { title: "{position}", image: "{url}" } }`.',
+  "data.gallery-without-pictures":
+    'Offer the gallery only when list rows carry a picture: Admigo leaves fields marked `absentFrom: ["list"]` out of the cards, so return the picture (or a thumbnail) from the list endpoint, point `imageField` at a field the list returns, or open the list as a table with `display.views.<resource>`.',
+  "data.picture-as-link":
+    'Show pictures as pictures: type the field as an image in the resource override (`fields.<field>: { type: "image" }`), or for an object or list of pictures name the address part `url`, `src` or `path` under a field named for images; Admigo already shows any link that ends in .jpg, .png, .webp, .gif, .avif or .svg as a picture.',
+  "data.broken-picture":
+    "Make the picture address load from the admin: return absolute URLs (or paths on the admin's own host), let the image host serve the admin's origin without a sign-in, and give records several image fields only when each one loads; Admigo tries the next filled image when one fails.",
   "kpi.trivial-tile":
     'Show tiles that mean something: no "This page" scope when every row is loaded, no averages of three rows or fewer; pick measures in `display.metrics.<resource>` or turn the band off with `display.metrics.<resource>: false`.',
   "format.money-digits":
@@ -525,6 +534,8 @@ export const BLOCKING_RULES: ReadonlySet<string> = new Set([
   "data.unfiltered-related",
   "data.duplicate-column",
   "data.media-without-picture",
+  "data.gallery-without-pictures",
+  "data.picture-as-link",
   "kpi.trivial-tile",
   "format.money-digits",
   "nav.budget",
