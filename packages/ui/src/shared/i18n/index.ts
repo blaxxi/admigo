@@ -1,4 +1,4 @@
-export { formatIssue, translate, useTranslate } from "./i18n";
+export { fileSize, formatIssue, translate, useTranslate } from "./i18n";
 export type { MessageSelector, MessageValues } from "./i18n";
 export { humanize, inlineLabel, schemaLabel, useLabel } from "./label";
 export type { LabelSurface, Labels } from "./label";

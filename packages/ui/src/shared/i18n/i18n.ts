@@ -181,7 +181,7 @@ function isValidationCode(code: string): code is ValidationCode {
 const KIBIBYTE = 1024;
 const MEBIBYTE = KIBIBYTE * KIBIBYTE;
 
-function fileSize(bytes: number, locale: string): string {
+export function fileSize(bytes: number, locale: string): string {
   const mega = bytes >= MEBIBYTE;
   return numberFormat(locale, {
     style: "unit",

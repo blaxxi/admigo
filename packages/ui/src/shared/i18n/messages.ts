@@ -435,6 +435,11 @@ export type AdmigoMessages = {
     readonly generate: string;
     readonly upload: string;
     readonly uploading: string;
+    readonly dropFile: string;
+    readonly dropImage: string;
+    readonly chooseFile: string;
+    readonly replaceFile: string;
+    readonly removeFile: string;
     readonly suggested: string;
     readonly useSuggestion: string;
     readonly defaultValue: string;
