@@ -300,7 +300,9 @@ plainest name first), then the first photo of its own photo list; a list of
 related records with pictures (`expansions`, `versions`) never replaces it, and
 when one picture fails the next filled one shows. Image fields other than the
 record's picture stay in its details, and an empty picture column shows the
-record's next filled picture. A gallery view is offered only when list
+record's next filled picture. A record wears a round mark only when it reads as a
+person: an `avatar` image, its own email, or a `name` with a `photo` or
+`picture` image; a lot or product with a `photo` keeps a square mark. A gallery view is offered only when list
 rows carry a picture: a field with `absentFrom: ["list"]` does not count
 (`check ui` reports `data.gallery-without-pictures`, `data.picture-as-link` for
 a picture shown as its address and `data.broken-picture` for one that does not
