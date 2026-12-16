@@ -4,12 +4,14 @@ import {
   addAmounts,
   amountText,
   changeRatio,
+  currencyDigits,
   exactAmount,
   exactDigits,
   listDigits,
   majorAmount,
   majorUnits,
   moneyFormatter,
+  moneyParts,
   summaryDigits,
   typedAmount,
 } from "../../../src/shared/lib/format/money";
@@ -164,5 +166,19 @@ describe("typed amounts", () => {
     ["1.2.3", { text: "1.2.3" }],
   ])("should_hand_back_the_text_when_it_does_not_convert_%#", (text, expected) => {
     expect(typedAmount(text, LANGUAGE, places)).toEqual(expected);
+  });
+});
+
+describe("money with a malformed currency code", () => {
+  const CODE = "BWSKUEMSZHZ";
+
+  it("should_write_the_number_and_the_code_when_the_code_is_not_a_currency", () => {
+    expect(moneyFormatter("en", CODE)(1234.5)).toBe("1,234.50 BWSKUEMSZHZ");
+    expect(moneyParts("en", CODE, 1234.5)).toEqual({
+      whole: "1,234",
+      fraction: ".50",
+      suffix: " BWSKUEMSZHZ",
+    });
+    expect(currencyDigits(CODE)).toBe(2);
   });
 });

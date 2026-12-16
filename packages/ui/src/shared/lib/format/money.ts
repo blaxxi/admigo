@@ -38,9 +38,14 @@ export function currencyCode(value: unknown): string | undefined {
   return CURRENCY.test(code) && currencies().has(code) ? code : undefined;
 }
 
+const WELL_FORMED_CURRENCY = /^[A-Za-z]{3}$/;
+const PLAIN_DIGITS = 2;
+
 export function currencyDigits(currency: string): number {
+  if (!WELL_FORMED_CURRENCY.test(currency)) return PLAIN_DIGITS;
   return (
-    numberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2
+    numberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ??
+    PLAIN_DIGITS
   );
 }
 
@@ -209,17 +214,47 @@ export interface MoneyOptions {
   readonly sign?: MoneySign;
 }
 
+function codedFormat(
+  language: string,
+  code: string,
+  options: Intl.NumberFormatOptions,
+): NumberFormat {
+  const plain = numberFormat(language, options);
+  const formatToParts = (value: Parameters<NumberFormat["format"]>[0]) => [
+    ...plain.formatToParts(value),
+    { type: "literal" as const, value: " " },
+    { type: "currency" as const, value: code },
+  ];
+  return {
+    format: (value) => `${plain.format(value)} ${code}`,
+    formatToParts,
+    formatRange: (start, end) => `${plain.formatRange(start, end)} ${code}`,
+    resolvedOptions: () => plain.resolvedOptions(),
+  };
+}
+
 function currencyFormat(
   language: string,
   currency: string,
   { display, grouping, digits, sign }: MoneyOptions = {},
 ): NumberFormat {
+  const shared = {
+    useGrouping: grouping === false ? false : undefined,
+    ...(sign === "always" ? { signDisplay: "exceptZero" as const } : {}),
+  };
+  if (!WELL_FORMED_CURRENCY.test(currency)) {
+    const places = digits ?? PLAIN_DIGITS;
+    return codedFormat(language, currency, {
+      ...shared,
+      minimumFractionDigits: places,
+      maximumFractionDigits: places,
+    });
+  }
   return numberFormat(language, {
     style: "currency",
     currency,
     currencyDisplay: display,
-    useGrouping: grouping === false ? false : undefined,
-    ...(sign === "always" ? { signDisplay: "exceptZero" as const } : {}),
+    ...shared,
     ...(digits === undefined
       ? {}
       : { minimumFractionDigits: digits, maximumFractionDigits: digits }),
