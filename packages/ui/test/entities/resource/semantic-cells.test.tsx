@@ -193,6 +193,19 @@ describe("semantic cells", () => {
     await expect.element(screen.getByRole("dialog")).toBeVisible();
   });
 
+  it("should_fill_an_empty_picture_column_with_the_record's_first_photo", async () => {
+    const admin = testAdmin();
+    const photo = { id: 1, url: COVER, width: 40, height: 60, position: 0 };
+
+    await renderWithProviders(
+      cellFor(admin, "image", product(1, { image: null, image_url: null, images: [photo] })),
+      { admin },
+    );
+
+    const image = document.querySelector('[data-slot="image-cell"] img');
+    expect(image?.getAttribute("src")).toBe(COVER);
+  });
+
   it("should_show_a_stored_path_as_text_when_an_image_field_holds_no_address", async () => {
     const admin = testAdmin();
     const stored = "products/seed/halo-lamp.svg";

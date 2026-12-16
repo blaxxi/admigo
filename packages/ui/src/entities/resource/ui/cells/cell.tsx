@@ -48,7 +48,13 @@ import { useTimedTemplates } from "../../model/use-template";
 import type { Tone } from "../../model/field-rules";
 import { periodUnit } from "../../model/period";
 import { isBlank, numberRuns } from "../../model/ranges";
-import { isOwnEmail, plainText, relationKey, relationResource } from "../../model/presentation";
+import {
+  isOwnEmail,
+  plainText,
+  relationKey,
+  relationResource,
+  standInCover,
+} from "../../model/presentation";
 import { isEvent } from "../../model/record-name";
 import { joinedText } from "../../model/structure";
 import { isOnePerParent } from "../../model/singleton";
@@ -680,6 +686,9 @@ function CellValue({
         lines={lines}
       />
     );
+  const standIn =
+    kind === "image" && isBlank(field, value) ? standInCover(def, field, record) : undefined;
+  if (standIn !== undefined) return <ImageCell value={standIn} label={label.field(def, field)} />;
   const emptyText =
     field.emptyText === undefined ? undefined : fill(field.emptyText, record, { def });
   if (isBlank(field, value) || (Array.isArray(value) && value.length === 0))
