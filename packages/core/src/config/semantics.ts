@@ -183,12 +183,12 @@ function isImageAddress(part: FieldDef): boolean {
   return IMAGE_TYPES.has(part.type) && rest.length === 0 && ADDRESS_WORDS.has(word ?? "");
 }
 
-function pictureItems(list: FieldDef, items: FieldDef): FieldDef {
-  const pictured = imageWord(nameWords(list.name).at(-1) ?? "") !== undefined;
-  if (!pictured || items.type !== "object" || items.fields === undefined) return items;
+function pictureParts(owner: FieldDef, holder: FieldDef): FieldDef {
+  const pictured = imageWord(nameWords(owner.name).at(-1) ?? "") !== undefined;
+  if (!pictured || holder.type !== "object" || holder.fields === undefined) return holder;
   return {
-    ...items,
-    fields: items.fields.map((part) => (isImageAddress(part) ? { ...part, type: "image" } : part)),
+    ...holder,
+    fields: holder.fields.map((part) => (isImageAddress(part) ? { ...part, type: "image" } : part)),
   };
 }
 
@@ -198,13 +198,14 @@ export function refineField(field: FieldDef): FieldDef {
   const amount = unit === undefined ? amountMoney(field, parts) : {};
   const type = unit?.type ?? amount.type ?? refinedType(field);
   const label = refinedLabel(field, unit);
+  const own = pictureParts(field, field);
   return {
     ...field,
     ...unit,
     ...amount,
     ...(type !== field.type && { type }),
     ...(label !== field.label && { label }),
-    ...(field.fields !== undefined && { fields: field.fields.map(refineField) }),
-    ...(field.items !== undefined && { items: refineField(pictureItems(field, field.items)) }),
+    ...(own.fields !== undefined && { fields: own.fields.map(refineField) }),
+    ...(field.items !== undefined && { items: refineField(pictureParts(field, field.items)) }),
   };
 }
