@@ -1,5 +1,6 @@
 import type { Admin } from "@admigo/core";
-import { createContext, use, useMemo } from "react";
+import { createContext, use, useCallback, useMemo } from "react";
+import { pictureUrl, webUrl } from "@/shared/lib";
 import type { ReactElement, ReactNode } from "react";
 
 export interface Session {
@@ -40,4 +41,14 @@ export function useAdmin(): Admin {
 
 export function useSession(): Session {
   return useAdminContext().session;
+}
+
+export function useApiOrigin(): string | undefined {
+  const base = use(AdminContext)?.admin.config.dataSource.baseUrl;
+  return base === undefined ? undefined : webUrl(base, globalThis.location.href)?.origin;
+}
+
+export function usePictureUrl(): (src: string) => string {
+  const origin = useApiOrigin();
+  return useCallback((src: string) => pictureUrl(src, origin), [origin]);
 }

@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import { useState } from "react";
 import type { ComponentProps, ReactElement } from "react";
+import { usePictureUrl } from "@/shared/api";
 
 export function FallbackImage({
   src,
@@ -16,8 +17,9 @@ export function FallbackImage({
   readonly alternates?: readonly string[];
   readonly fallbackClassName?: string;
 }): ReactElement {
+  const resolve = usePictureUrl();
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
-  const shown = [src, ...alternates].find((candidate) => !failed.has(candidate));
+  const shown = [src, ...alternates].map(resolve).find((candidate) => !failed.has(candidate));
   if (shown === undefined)
     return (
       <span

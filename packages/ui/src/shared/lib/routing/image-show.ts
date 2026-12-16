@@ -17,3 +17,9 @@ export function imageShow(src: string, policy: ImagePolicy): ImageShow {
   if (url.origin === globalThis.location.origin) return "inline";
   return typeof policy === "object" && policy.allow.includes(url.hostname) ? "inline" : "link";
 }
+
+const ROOT_PATH = /^\/(?!\/)/;
+
+export function pictureUrl(src: string, origin: string | undefined): string {
+  return origin !== undefined && ROOT_PATH.test(src) ? `${origin}${src}` : src;
+}

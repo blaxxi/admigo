@@ -5,6 +5,7 @@ import { createContext, use, useLayoutEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { entityHue } from "@/shared/lib/entity-hue";
 import { usePortrait } from "@/shared/lib/portrait";
+import { usePictureUrl } from "@/shared/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/shadcn/avatar";
 
 export type AvatarShape = "person" | "thing";
@@ -220,7 +221,8 @@ export function EntityAvatar({
       ? hueKey
       : undefined,
   );
-  const image = src ?? drawn;
+  const resolve = usePictureUrl();
+  const image = src === undefined ? drawn : resolve(src);
   const initial = initials(name, SHOWN_INITIALS);
   const [face, setFace] = useState<HTMLElement | null>(null);
   const fits = useInitialFits(face, initial, size, shape);

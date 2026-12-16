@@ -21,7 +21,7 @@ import {
   numberCellText,
 } from "../../model/cell-text";
 import { useSourceOptions } from "../../model/use-source-options";
-import { useAdmin } from "@/shared/api";
+import { useAdmin, useApiOrigin } from "@/shared/api";
 import { imageShow, listText, replacedText, useMinute, webHref } from "@/shared/lib";
 import { Badge, Button } from "@/shared/ui/shadcn";
 import { kindText, statusStyle, useFieldKind, useKindFormat, useSettings } from "@/shared/config";
@@ -876,6 +876,7 @@ function ContentValue({
 }: KindValueProps & { readonly kind: ContentKind }): ReactElement {
   const label = useLabel();
   const site = useSiteDomain();
+  const apiOrigin = useApiOrigin();
   switch (kind) {
     case "email":
       return <EmailCell value={String(value)} person={!isOwnEmail(def, field)} />;
@@ -929,7 +930,8 @@ function ContentValue({
     case "image":
       return <ImageCell value={value} label={label.field(def, field)} />;
     case "url":
-      if (ownPicture(value)) return <ImageCell value={value} label={label.field(def, field)} />;
+      if (trustedPicture(value, apiOrigin))
+        return <ImageCell value={value} label={label.field(def, field)} />;
       return (
         <Sited site={site(def, field, value)}>
           <TextValue field={field} value={value} />
@@ -968,9 +970,10 @@ function Code({
   return <CodeCell value={codeText(field, value)} title={title} />;
 }
 
-function ownPicture(value: unknown): boolean {
+function trustedPicture(value: unknown, apiOrigin: string | undefined): boolean {
   const picture = pictureAddress(value);
-  return picture !== undefined && imageShow(picture, "same-origin") === "inline";
+  const allow = apiOrigin === undefined ? [] : [new URL(apiOrigin).hostname];
+  return picture !== undefined && imageShow(picture, { allow }) === "inline";
 }
 
 function TextValue({
