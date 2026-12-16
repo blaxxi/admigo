@@ -61,7 +61,7 @@ export function nextSteps(
 
 export interface TimelineStep {
   readonly value: string;
-  readonly state: "done" | "current" | "next";
+  readonly state: "done" | "current" | "next" | "ended";
   readonly at?: string;
   readonly from?: string;
 }
@@ -100,6 +100,26 @@ function firstMoves(
   return moves;
 }
 
+function dated(
+  value: string,
+  state: TimelineStep["state"],
+  record: Readonly<Record<string, unknown>>,
+  input: LifecycleTimelineSetting,
+  moves: ReadonlyMap<string, string>,
+): TimelineStep {
+  const moved = moves.get(value);
+  if (moved !== undefined) return { value, state, at: moved };
+  const fallback = input.fallbacks?.[value];
+  const at = fallback === undefined ? undefined : stamp(record[fallback]);
+  return at === undefined || fallback === undefined
+    ? { value, state }
+    : { value, state, at, from: fallback };
+}
+
+function firstLeadingTo(field: FieldDef, order: readonly string[], status: string): number {
+  return order.findIndex((value) => field.lifecycle?.transitions[value]?.includes(status) ?? false);
+}
+
 export function lifecycleTimeline(
   field: FieldDef,
   record: Readonly<Record<string, unknown>>,
@@ -107,18 +127,22 @@ export function lifecycleTimeline(
 ): TimelinePlan {
   const order = input.steps ?? lifecycleOrder(field);
   const current = record[field.name];
-  const reached = typeof current === "string" ? order.indexOf(current) : -1;
+  const status = typeof current === "string" && current !== "" ? current : undefined;
+  const reached = status === undefined ? -1 : order.indexOf(status);
   const moves = firstMoves(record, input);
-  const steps = order.map((value, index): TimelineStep => {
-    const state =
-      reached === -1 || index > reached ? "next" : index === reached ? "current" : "done";
-    const moved = moves.get(value);
-    if (moved !== undefined) return { value, state, at: moved };
-    const fallback = input.fallbacks?.[value];
-    const at = fallback === undefined ? undefined : stamp(record[fallback]);
-    return at === undefined || fallback === undefined
-      ? { value, state }
-      : { value, state, at, from: fallback };
-  });
-  return { steps, offPath: reached === -1 };
+  const step = (value: string, state: TimelineStep["state"]) =>
+    dated(value, state, record, input, moves);
+  if (status === undefined || reached !== -1) {
+    const steps = order.map((value, index) =>
+      step(value, index > reached ? "next" : index === reached ? "current" : "done"),
+    );
+    return { steps, offPath: false };
+  }
+  const walked = order.map((value) => step(value, "done"));
+  const left = Math.max(
+    walked.findLastIndex((entry) => entry.at !== undefined),
+    firstLeadingTo(field, order, status),
+  );
+  const path = left === -1 ? order.map((value) => step(value, "next")) : walked.slice(0, left + 1);
+  return { steps: [...path, step(status, "ended")], offPath: true };
 }
