@@ -13,6 +13,7 @@ import { createJiti } from "jiti";
 import ts from "typescript";
 import { defaults } from "../src/interview/state.js";
 import { renderApp } from "../src/generation/render.js";
+import { appFiles } from "../src/generation/runtime.js";
 import { extendOrval } from "../src/generation/orval.js";
 import { laravel } from "../src/sources/recipes/laravel.js";
 import cli from "../package.json" with { type: "json" };
@@ -41,6 +42,14 @@ it("should_render_a_strict_standalone_app_when_metadata_and_overrides_are_separa
   });
   const snapshot = JSON.stringify(files, null, 2).replaceAll(`"${cli.version}\\"`, `"<version>\\"`);
   await expect(`${snapshot}\n`).toMatchFileSnapshot("./fixtures/app.json");
+});
+it("should_register_the_mock_worker_under_the_app_base_when_served_from_a_sub_path", async () => {
+  const state = defaults("admin", "http://localhost:8000");
+  const files = await appFiles({ ...state, source: { ...state.source, kind: "openapi" } });
+
+  expect(files["src/app/mocks.ts"]).toContain(
+    "serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` }",
+  );
 });
 it("should_preserve_other_generators_when_extending_an_orval_config", async () => {
   const dir = await mkdtemp(join(tmpdir(), "admigo-orval-"));

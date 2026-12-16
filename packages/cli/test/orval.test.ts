@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { z } from "zod";
@@ -304,4 +305,30 @@ it("should_format_migrated_files_with_the_project_prettier_config", async () => 
       unformatted.push(file);
   }
   expect(unformatted).toEqual([]);
+});
+
+it("should_register_an_existing_mock_worker_under_the_app_base_when_upgrading", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "admigo-mocks-"));
+  dirs.push(dir);
+  const mocks = join(dir, "src/app/mocks.ts");
+  await mkdir(dirname(mocks), { recursive: true });
+  await writeFile(
+    mocks,
+    [
+      'import { setupWorker } from "msw/browser";',
+      "export async function startMocks() {",
+      "  const worker = setupWorker();",
+      '  await worker.start({ onUnhandledFrame: "bypass", quiet: true });',
+      "}",
+      "",
+    ].join("\n"),
+  );
+
+  const applied = await migrateApp(dir);
+
+  expect(await readFile(mocks, "utf8")).toContain(
+    "serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` }",
+  );
+  expect(applied).toHaveLength(1);
+  expect(await migrateApp(dir)).toHaveLength(0);
 });

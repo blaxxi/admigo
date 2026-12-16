@@ -9,5 +9,9 @@ export async function startMocks() {
     .map(([, factory]) => (factory as () => HttpHandler)());
   if (!handlers.length) throw new Error("Orval generated no MSW handlers");
   const worker = setupWorker(...handlers);
-  await worker.start({ onUnhandledFrame: "bypass", quiet: true });
+  await worker.start({
+    serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` },
+    onUnhandledFrame: "bypass",
+    quiet: true,
+  });
 }
