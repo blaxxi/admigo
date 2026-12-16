@@ -520,6 +520,35 @@ describe("table geometry", () => {
     expect(first?.textContent).toBe("#22");
   });
 
+  it("should_jump_to_the_last_and_the_first_page_from_the_footer", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    const admin = createTestAdmin([lumen.list(PRODUCTS, products(RECORD_COUNT))]);
+    const { screen } = await renderShell(`/${PRODUCTS}?pp=${PER_PAGE}`, { admin });
+    await expect.element(screen.getByText("Product 1", { exact: true })).toBeVisible();
+    const footer = () => document.querySelector('[data-slot="table-footer"]')?.innerHTML ?? "";
+    const first = screen.getByRole("button", { name: "Go to the first page" });
+    const last = screen.getByRole("button", { name: "Go to the last page" });
+    await expect.element(first).toBeDisabled();
+
+    await last.click();
+
+    await expect.poll(footer).toContain(`${RECORD_COUNT}\u2013${RECORD_COUNT} of ${RECORD_COUNT}`);
+    await expect.element(last).toBeDisabled();
+
+    await first.click();
+
+    await expect.poll(footer).toContain(`1\u2013${PER_PAGE} of ${RECORD_COUNT}`);
+  });
+
+  it("should_leave_out_the_page_jumps_when_two_pages_hold_every_row", async () => {
+    const admin = createTestAdmin([lumen.list(PRODUCTS, products(RECORD_COUNT))]);
+    const { screen } = await renderShell(`/${PRODUCTS}`, { admin });
+    await expect.element(screen.getByText(`${RECORD_COUNT} products`)).toBeVisible();
+
+    expect(screen.getByRole("button", { name: "Go to the first page" }).elements()).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Go to the last page" }).elements()).toHaveLength(0);
+  });
+
   it("should_show_the_count_and_prev_next_only_in_the_footer", async () => {
     const admin = createTestAdmin([lumen.list(PRODUCTS, products(RECORD_COUNT))]);
     const { screen } = await renderShell(`/${PRODUCTS}`, { admin });

@@ -1,3 +1,5 @@
+import { ArrowLeftDoubleIcon, ArrowRightDoubleIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { FieldDef, Query } from "@admigo/core";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
@@ -50,6 +52,7 @@ import { RefetchNotice } from "./refetch-notice";
 import { StackedRows } from "./stacked-rows";
 
 const FOCUS_ROOM_PX = 8;
+const MIN_PAGES_TO_JUMP = 3;
 
 const PHONE_QUERY = "(width < 640px)";
 const DESKTOP_QUERY = "(width >= 1280px)";
@@ -124,6 +127,34 @@ function LoadMore({
   );
 }
 
+function PageJump({
+  to,
+  disabled,
+  onJump,
+}: {
+  readonly to: "first" | "last";
+  readonly disabled: boolean;
+  readonly onJump: () => void;
+}): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      className="max-sm:hidden"
+      aria-label={to === "first" ? t(($) => $.list.firstPage) : t(($) => $.list.lastPage)}
+      disabled={disabled}
+      onClick={onJump}
+    >
+      <HugeiconsIcon
+        icon={to === "first" ? ArrowLeftDoubleIcon : ArrowRightDoubleIcon}
+        strokeWidth={1.5}
+        className="rtl:rotate-180"
+      />
+    </Button>
+  );
+}
+
 function Footer({
   model,
   rows,
@@ -173,6 +204,8 @@ function Footer({
     rows.partial === true && page !== undefined && total !== undefined
       ? Math.min(from + page.perPage - 1, total)
       : from + shown - 1;
+  const pages = page === undefined || total === undefined ? 1 : Math.ceil(total / page.perPage);
+  const jumps = pages >= MIN_PAGES_TO_JUMP && links === undefined;
   const period = periodField(resource.def);
   const unit = period === undefined ? undefined : periodUnit(period);
   const count =
@@ -224,23 +257,39 @@ function Footer({
               })}
             </span>
             {rows.more === undefined ? (
-              <PageTurner
-                back={page.page > 1}
-                next={to < total}
-                onTurn={(step) =>
-                  state.setQuery({ ...query, page: { ...page, page: page.page + step } })
-                }
-                {...(links === undefined
-                  ? {}
-                  : {
-                      previousLabel: t(($) => $.list.previous),
-                      nextLabel: t(($) => $.list.next),
-                      hrefs: {
-                        previous: links({ ...query, page: { ...page, page: page.page - 1 } }),
-                        next: links({ ...query, page: { ...page, page: page.page + 1 } }),
-                      },
-                    })}
-              />
+              <>
+                {jumps ? (
+                  <PageJump
+                    to="first"
+                    disabled={page.page <= 1}
+                    onJump={() => state.setQuery({ ...query, page: { ...page, page: 1 } })}
+                  />
+                ) : null}
+                <PageTurner
+                  back={page.page > 1}
+                  next={to < total}
+                  onTurn={(step) =>
+                    state.setQuery({ ...query, page: { ...page, page: page.page + step } })
+                  }
+                  {...(links === undefined
+                    ? {}
+                    : {
+                        previousLabel: t(($) => $.list.previous),
+                        nextLabel: t(($) => $.list.next),
+                        hrefs: {
+                          previous: links({ ...query, page: { ...page, page: page.page - 1 } }),
+                          next: links({ ...query, page: { ...page, page: page.page + 1 } }),
+                        },
+                      })}
+                />
+                {jumps ? (
+                  <PageJump
+                    to="last"
+                    disabled={page.page >= pages}
+                    onJump={() => state.setQuery({ ...query, page: { ...page, page: pages } })}
+                  />
+                ) : null}
+              </>
             ) : null}
           </>
         )}
