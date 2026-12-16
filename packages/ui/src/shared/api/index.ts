@@ -1,4 +1,4 @@
-export { AdminProvider, useAdmin, useSession } from "./admin-context";
+export { AdminProvider, useAdmin, useApiOrigin, usePictureUrl, useSession } from "./admin-context";
 export { useCacheValue } from "./cache-value";
 export type { CacheEventFilter } from "./cache-value";
 export { changedQueries, keys, resourceQueries } from "./keys";

@@ -1,4 +1,5 @@
 import type { Admin } from "@admigo/core";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Cell, EmbeddedCard } from "../../../src/entities/resource";
@@ -32,6 +33,8 @@ const SPEC = lumenSpecWith({
 });
 const COVER =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='60'><rect width='40' height='60' fill='teal'/></svg>";
+const PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 const YEAR = 1995;
 const CATALOG_ID = 291457;
 const SALES = 12345;
@@ -204,6 +207,37 @@ describe("semantic cells", () => {
 
     const image = document.querySelector('[data-slot="image-cell"] img');
     expect(image?.getAttribute("src")).toBe(COVER);
+  });
+
+  it("should_load_a_root_relative_picture_from_the_api_host", async () => {
+    const pixel = Uint8Array.from(atob(PNG), (char) => char.charCodeAt(0));
+    const admin = createTestAdmin(
+      [
+        http.get(
+          "http://lumen.test/storage/:file",
+          () => new HttpResponse(pixel, { headers: { "content-type": "image/png" } }),
+        ),
+      ],
+      {},
+      {},
+      SPEC,
+    );
+
+    const screen = await renderWithProviders(
+      <>
+        {cellFor(admin, "image_url", product(1, { image_url: "/storage/lamp.png" }))}
+        {cellFor(admin, "homepage", product(1, { homepage: "http://lumen.test/storage/lamp.jpg" }))}
+      </>,
+      { admin },
+    );
+    await expect.poll(() => document.querySelectorAll("img").length).toBe(2);
+
+    const sources = [...document.querySelectorAll("img")].map((image) => image.getAttribute("src"));
+    expect(sources).toEqual([
+      "http://lumen.test/storage/lamp.png",
+      "http://lumen.test/storage/lamp.jpg",
+    ]);
+    expect(screen.container.textContent).not.toContain("/storage/");
   });
 
   it("should_show_a_stored_path_as_text_when_an_image_field_holds_no_address", async () => {
