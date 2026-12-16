@@ -236,10 +236,10 @@ importers:
   examples/fleetwatch/admin:
     dependencies:
       '@admigo/core':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../../../packages/core
       '@admigo/ui':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../../../packages/ui
       graphql:
         specifier: ^16.15.0
@@ -276,10 +276,10 @@ importers:
   examples/lumen-store/admin:
     dependencies:
       '@admigo/core':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../../../packages/core
       '@admigo/ui':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../../../packages/ui
       '@thesvg/react':
         specifier: ^4.0.4
@@ -310,7 +310,7 @@ importers:
   examples/lumen-store/contract:
     dependencies:
       '@admigo/core':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../../../packages/core
     devDependencies:
       '@types/node':
@@ -326,10 +326,10 @@ importers:
   examples/teamflow/admin:
     dependencies:
       '@admigo/core':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../../../packages/core
       '@admigo/ui':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../../../packages/ui
       '@thesvg/react':
         specifier: ^4.0.4
@@ -451,7 +451,7 @@ importers:
         version: 4.6.7
     devDependencies:
       '@admigo/ui':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../ui
       '@axe-core/playwright':
         specifier: ^4.14.0
@@ -512,7 +512,7 @@ importers:
         version: 5.1.2(@types/node@24.19.2)(@types/picomatch@4.0.3)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.4(@types/node@24.19.2)(graphql@16.15.0)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.6(@types/node@24.19.2)(@types/picomatch@4.0.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.3.6(@types/node@24.19.2)(@types/picomatch@4.0.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
     optionalDependencies:
       '@admigo/core':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../core
 
   packages/core:
@@ -652,7 +652,7 @@ importers:
         version: 4.6.7
     devDependencies:
       '@admigo/cli':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../cli
 
   packages/mcp:
@@ -755,7 +755,7 @@ importers:
         version: 4.6.7
     devDependencies:
       '@admigo/cli':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../cli
       '@modelcontextprotocol/client':
         specifier: ^2.4.0
@@ -770,7 +770,7 @@ importers:
   packages/ui:
     dependencies:
       '@admigo/core':
-        specifier: 1.0.0-beta.1
+        specifier: 1.0.0-beta.2
         version: link:../core
       '@babel/runtime':
         specifier: ^8.1.0
