@@ -310,10 +310,23 @@ function listedPhotos(fields: readonly FieldDef[], record: Row): readonly Record
   });
 }
 
+function leadWord(name: string): string {
+  return nameWords(name)[0] ?? "";
+}
+
+function linkedElsewhere(fields: readonly FieldDef[], summary: FieldDef): boolean {
+  const lead = leadWord(summary.name);
+  return fields.some(
+    (field) =>
+      field.type === "relation" &&
+      (leadWord(field.name) === lead || leadWord(relationResource(field) ?? "").startsWith(lead)),
+  );
+}
+
 function nestedPicture(fields: readonly FieldDef[], record: Row): RecordPicture | undefined {
   for (const field of fields) {
     const nested = record[field.name];
-    if (field.fields === undefined || !isRecord(nested)) continue;
+    if (field.fields === undefined || !isRecord(nested) || linkedElsewhere(fields, field)) continue;
     const [picture] = filledPictures(imageFields(field.fields), nested);
     if (picture !== undefined) return { field, source: picture.source };
   }
@@ -327,6 +340,21 @@ function facePicture(def: ResourceDef, record: Row): RecordPicture | undefined {
     listedPhotos(def.fields, record)[0] ??
     nestedPicture(def.fields, record)
   );
+}
+
+export function coverField(
+  def: ResourceDef,
+  fields: readonly FieldDef[] = def.fields,
+): FieldDef | undefined {
+  const configured = def.imageField?.split(".")[0];
+  return (
+    fields.find((field) => field.name === configured && field.type === "image") ??
+    coverFields(fields)[0]
+  );
+}
+
+export function standInCover(def: ResourceDef, field: FieldDef, record: Row): string | undefined {
+  return coverField(def)?.name === field.name ? recordCovers(def, record)[0] : undefined;
 }
 
 export function recordCovers(def: ResourceDef, record: Row): readonly string[] {

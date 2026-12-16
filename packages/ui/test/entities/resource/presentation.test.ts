@@ -156,6 +156,27 @@ describe("recordFace pictures", () => {
     ).toBe(COVER);
   });
 
+  it("should_not_wear_the_picture_of_a_related_record_its_row_already_links", () => {
+    const game = {
+      ...fieldOf("game_slug", "relation"),
+      relation: { resource: "games", kind: "belongsTo" as const },
+    };
+    const gameSummary = {
+      ...fieldOf("game_summary", "object"),
+      fields: [fieldOf("name", "string"), fieldOf("image_url", "image")],
+    };
+    const def = resourceWith([fieldOf("kind", "string"), game, gameSummary]);
+
+    const face = recordFace(def, {
+      id: "1",
+      kind: "summary",
+      game_slug: "tannhauser",
+      game_summary: { name: "Tannhäuser", image_url: COVER },
+    });
+
+    expect(face.image).toBeUndefined();
+  });
+
   it("should_picture_a_record_by_the_configured_image_path", () => {
     const def = { ...resourceWith([fieldOf("media", "json")]), imageField: "media.poster" };
 

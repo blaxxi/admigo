@@ -2,7 +2,7 @@ import { isRecord, labelFromName } from "@admigo/core/primitives";
 import type { FieldDef, ResourceDef } from "@admigo/core";
 import { lowerCase, snakeCase, upperFirst } from "es-toolkit/string";
 import {
-  coverFields,
+  coverField,
   dataShape,
   isContactList,
   isPhotoList,
@@ -221,14 +221,6 @@ export function recordLayout(
     image,
     unions,
   };
-}
-
-function coverField(def: ResourceDef, fields: readonly FieldDef[]): FieldDef | undefined {
-  const configured = def.imageField?.split(".")[0];
-  return (
-    fields.find((field) => field.name === configured && field.type === "image") ??
-    coverFields(fields)[0]
-  );
 }
 
 const CONTACT: ReadonlySet<string> = new Set(["email", "phone", "url"]);
