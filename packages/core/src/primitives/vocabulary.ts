@@ -14,6 +14,12 @@ const IMAGE_WORDS: ReadonlyMap<string, string> = new Map([
   ["headshot", "avatar"],
   ["logo", "logo"],
   ["icon", "icon"],
+  ["favicon", "icon"],
+  ["banner", "cover"],
+  ["poster", "cover"],
+  ["backdrop", "cover"],
+  ["artwork", "image"],
+  ["screenshot", "image"],
 ]);
 const CODE_WORDS: ReadonlySet<string> = new Set([
   "id",

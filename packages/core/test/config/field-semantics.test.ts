@@ -54,6 +54,55 @@ describe("generated field semantics", () => {
     expect(urlOf("attachments")).toBe("string");
   });
 
+  it("should_type_addresses_named_for_banners_posters_and_screenshots_as_images", () => {
+    const types = resolvedTypes([
+      makeField({ name: "banner_url" }),
+      makeField({ name: "poster_url" }),
+      makeField({ name: "screenshot_url" }),
+      makeField({ name: "artworkUrl" }),
+      makeField({ name: "backdrop_path", format: "uri" }),
+      makeField({ name: "favicon_url" }),
+      makeField({ name: "banner" }),
+    ]);
+
+    expect(types).toEqual({
+      banner_url: "image",
+      poster_url: "image",
+      screenshot_url: "image",
+      artworkUrl: "image",
+      backdrop_path: "image",
+      favicon_url: "image",
+      banner: "string",
+    });
+  });
+
+  it("should_type_the_address_inside_an_object_named_for_an_image_as_an_image", () => {
+    const parts = () => [
+      makeField({ name: "url" }),
+      makeField({ name: "width", type: "integer" }),
+      makeField({ name: "height", type: "integer" }),
+    ];
+    const generated = makeGenerated({
+      resources: [
+        makeResource({
+          fields: [
+            makeField({ name: "image", type: "object", fields: parts() }),
+            makeField({ name: "source", type: "object", fields: parts() }),
+          ],
+        }),
+      ],
+    });
+
+    const [resource] = resolveConfig(generated).resources;
+    const urlOf = (name: string) =>
+      resource?.fields
+        .find((field) => field.name === name)
+        ?.fields?.find((part) => part.name === "url")?.type;
+
+    expect(urlOf("image")).toBe("image");
+    expect(urlOf("source")).toBe("string");
+  });
+
   it("should_keep_text_when_image_words_do_not_name_an_address", () => {
     const types = resolvedTypes([
       makeField({ name: "icon" }),
