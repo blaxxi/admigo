@@ -5,6 +5,7 @@ declare module "vitest/browser" {
     emulateColorScheme(scheme: "light" | "dark"): Promise<void>;
     emulateReducedMotion(reducedMotion: "reduce" | "no-preference"): Promise<void>;
     emulatePrint(on: boolean): Promise<void>;
+    emulateTouch(enabled: boolean): Promise<void>;
     stubBasemap(mode: "blank" | "offline" | "network"): Promise<void>;
   }
 }

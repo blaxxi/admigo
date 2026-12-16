@@ -260,7 +260,7 @@ function LocaleActions({
           size="sm"
           pressed={paired}
           onPressedChange={onPair}
-          className="h-7 min-w-7 gap-1 px-2 text-xs text-text-secondary transition-colors duration-instant hover:text-text-strong aria-pressed:text-text-strong"
+          className="gap-1 px-2 text-xs text-text-secondary transition-colors duration-instant hover:text-text-strong aria-pressed:text-text-strong"
         >
           <HugeiconsIcon icon={LayoutTwoColumnIcon} strokeWidth={1.5} className="size-3.5" />
           {t(($) => $.content.sideBySide)}

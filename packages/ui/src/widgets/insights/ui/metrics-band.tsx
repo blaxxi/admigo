@@ -317,7 +317,7 @@ function BreakdownBody({
             type="button"
             onClick={() => choose(value)}
             className={cn(
-              "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-xs text-text-secondary outline-none transition-colors duration-fast hover:bg-fill-subtle hover:text-text-strong focus-visible:focus-ring",
+              "flex h-(--control-h) shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-xs text-text-secondary outline-none transition-colors duration-fast hover:bg-fill-subtle hover:text-text-strong focus-visible:focus-ring",
               COMPACT_LEGEND[index],
             )}
           >
