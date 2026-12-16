@@ -246,6 +246,7 @@ export default {
     pageAt: "Page {page, number}",
     pageSlash: "{page, number} / {pages, number}",
     rowsPerPage: "Rows per page",
+    lastPage: "Go to the last page",
     previousPage: "Previous page",
     nextPage: "Next page",
     previous: "Previous",

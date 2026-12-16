@@ -200,6 +200,7 @@ export type AdmigoMessages = {
     readonly pageAt: string;
     readonly pageSlash: string;
     readonly rowsPerPage: string;
+    readonly lastPage: string;
     readonly previousPage: string;
     readonly nextPage: string;
     readonly previous: string;
