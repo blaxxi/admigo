@@ -62,6 +62,14 @@ const SCHEME_LABELS: Readonly<Record<SchemeKind, string>> = {
   dark: "Dark only",
   system: "Follow the system, no switch",
 };
+const SCHEME_CONTENT: Readonly<Record<SchemeKind, string>> = {
+  switch: "light dark",
+  system: "light dark",
+  light: "light",
+  dark: "dark",
+};
+const COLOR_SCHEME_META = /<meta\s+name="color-scheme"[^>]*>/i;
+const VIEWPORT_META = /^([ \t]*)(<meta\s+name="viewport"[^>]*>)/m;
 const ACCENTS: readonly (readonly [string, string])[] = [
   ["Ink", "oklch(0.25 0.012 70)"],
   ["Cobalt", "oklch(0.54 0.23 262)"],
@@ -328,6 +336,15 @@ export function withSignIn(main: string, signIn: SignInLayout | undefined): stri
       `import { Layout } from "./layout";\nimport { SignIn } from "${module}";`,
     )
     .replace("layout={Layout}", "layout={Layout}\n      signIn={SignIn}");
+}
+
+export function withColorScheme(html: string, scheme: SchemeKind): string {
+  const meta = `<meta name="color-scheme" content="${SCHEME_CONTENT[scheme]}" />`;
+  if (COLOR_SCHEME_META.test(html)) return html.replace(COLOR_SCHEME_META, meta);
+  return html.replace(
+    VIEWPORT_META,
+    (_line, indent: string, viewport: string) => `${indent}${viewport}\n${indent}${meta}`,
+  );
 }
 
 export async function layoutText(

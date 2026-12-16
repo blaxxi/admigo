@@ -195,6 +195,9 @@ describe("color scheme at install", () => {
         (await layoutText("rail", scheme)).replace(/\s+/g, ""),
       );
       expect(await read(directory, "src/admin.config.ts")).toContain(`look: "${scheme}"`);
+      expect(await read(directory, "index.html")).toContain(
+        `<meta name="color-scheme" content="${scheme === "system" ? "light dark" : scheme}" />`,
+      );
     },
   );
 
@@ -210,6 +213,16 @@ describe("color scheme at install", () => {
 
     expect(await read(directory, LAYOUT_FILE)).not.toContain("themeSwitch");
     expect(await read(directory, "src/admin.config.ts")).toContain('look: "switch"');
+  });
+
+  it("should_keep_the_page_color_scheme_in_step_when_theme_reruns", async () => {
+    const directory = await createApp({ input, source: "openapi" });
+
+    await theme({ cwd: directory, scheme: "dark" }, quiet);
+
+    const html = await read(directory, "index.html");
+    expect(html).toContain('<meta name="color-scheme" content="dark" />');
+    expect(html.match(/name="color-scheme"/g)).toHaveLength(1);
   });
 });
 

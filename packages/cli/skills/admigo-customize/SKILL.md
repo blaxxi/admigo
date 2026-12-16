@@ -187,5 +187,6 @@ field: "tripId" }`); a hand-written `key: "title"` makes the parent's record
   or shifting dates in custom code; public blocks on custom pages follow the
   same setting.
 - The light and dark switch is optional. Pin one scheme with `admigo theme
---scheme light|dark|system` (it sets `colorScheme` on `AdmigoApp` and drops the
-  header switch); never hide the switch with CSS or keep a switch the app ignores.
+--scheme light|dark|system` (it sets `colorScheme` on `AdmigoApp`, drops the
+  header switch and writes the matching `<meta name="color-scheme">` into
+  `index.html`); never hide the switch with CSS or keep a switch the app ignores.

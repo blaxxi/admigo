@@ -1,14 +1,15 @@
 import { expect, it } from "vitest";
 import { defaults, sourceKinds } from "../src/interview/state.js";
-import type { SourceKind } from "../src/interview/state.js";
+import type { Installation, SourceKind } from "../src/interview/state.js";
 import { renderApp } from "../src/generation/render.js";
 import { laravel } from "../src/sources/recipes/laravel.js";
 
 const UNREPLACED_TOKEN = /ADMIGO_[A-Z_]+/;
 
-async function renderedFor(kind: SourceKind) {
+async function renderedFor(kind: SourceKind, look?: Installation["defaults"]["look"]) {
   const state = defaults("admin", "http://localhost:8000");
   state.source.kind = kind;
+  if (look !== undefined) state.defaults.look = look;
   return renderApp({
     state,
     generated: {
@@ -192,3 +193,17 @@ it("should_send_no_referrer_from_the_admin_pages", async () => {
 
   expect(html).toContain('<meta name="referrer" content="no-referrer" />');
 });
+
+it.each([
+  ["switch", "light dark"],
+  ["system", "light dark"],
+  ["light", "light"],
+  ["dark", "dark"],
+] as const)(
+  "should_tell_the_browser_the_%s_scheme_before_the_bundle_loads",
+  async (scheme, content) => {
+    const files = await renderedFor("openapi", scheme);
+
+    expect(files["index.html"]).toContain(`<meta name="color-scheme" content="${content}" />`);
+  },
+);

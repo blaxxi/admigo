@@ -20,6 +20,7 @@ import {
   shellKind,
   shells,
   themeText,
+  withColorScheme,
 } from "../theme/look.js";
 import type { Look, MatchedSite, SchemeKind, ShellKind } from "../theme/look.js";
 import { matchSite } from "../theme/site.js";
@@ -29,6 +30,7 @@ import { optionalText } from "../internal/files.js";
 export const THEME_FILE = "src/app/theme.css";
 export const LAYOUT_FILE = "src/app/layout.tsx";
 export const MAIN_FILE = "src/app/main.tsx";
+const PAGE_FILE = "index.html";
 
 const BRAND_PROP =
   /brand=\{\{\s*name:\s*(["'])((?:(?!\1).)*)\1\s*(?:,\s*logoUrl:\s*(["'])(?:(?!\3).)*\3\s*)?,?\s*\}\}/;
@@ -244,6 +246,7 @@ export async function theme(
     await writeSavedDefault(directory, "look", look.scheme);
     log(`Set the color scheme to ${look.scheme} in src/admin.config.ts.`);
   }
+  await syncPageScheme(directory, look.scheme, log);
   const layoutAsked =
     layout === undefined ||
     currentShell !== undefined ||
@@ -266,6 +269,20 @@ export async function theme(
   }
   await applyFavicons(directory, options, io.prompt, log);
   return look;
+}
+
+async function syncPageScheme(
+  directory: string,
+  scheme: SchemeKind,
+  log: (message: string) => void,
+): Promise<void> {
+  const path = join(directory, PAGE_FILE);
+  const page = await optionalText(path);
+  if (page === undefined) return;
+  const next = withColorScheme(page, scheme);
+  if (next === page) return;
+  await writeFile(path, next);
+  log(`Set the page color scheme in ${PAGE_FILE}.`);
 }
 
 async function applyFavicons(
