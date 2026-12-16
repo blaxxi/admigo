@@ -29,6 +29,7 @@ const CATEGORIES = [
 ];
 const PRICE = 177.9;
 const FIELD_CLEARANCE_PX = 24;
+const PAGE_FORM_PX = 900;
 
 function labelOf(field: FieldDef): string {
   return field.label;
@@ -340,6 +341,35 @@ describe("record form", () => {
       (element) => element.textContent,
     );
     expect(headers).toEqual(["Name", "Email and phone"]);
+  });
+
+  it("should_line_up_the_text_fields_of_a_page_form_whatever_their_kind", async () => {
+    const admin = createTestAdmin();
+    const resource = admin.resource("customers");
+    const screen = await renderWithProviders(
+      <div style={{ inlineSize: PAGE_FORM_PX }}>
+        <RecordForm
+          form={resource.form("update")}
+          record={customer(1)}
+          only={["name", "email", "phone"]}
+          titleField="name"
+          fieldLabel={labelOf}
+          enumLabel={(_field, value) => String(value)}
+          submitLabel="Save changes"
+          onSubmit={vi.fn(async () => undefined)}
+        />
+      </div>,
+      { admin },
+    );
+    const name = screen.getByLabelText(/^name$/i);
+    await expect.element(name).toBeVisible();
+
+    const widths = [name, screen.getByLabelText(/^email$/i)].map((input) => {
+      const box = input.element().closest('[data-slot="field-shell"]') ?? input.element();
+      return Math.round(box.getBoundingClientRect().width);
+    });
+
+    expect(new Set(widths).size).toBe(1);
   });
 
   it("should_not_repeat_a_section_title_as_the_label_of_its_only_field", async () => {

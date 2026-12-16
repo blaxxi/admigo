@@ -28,7 +28,7 @@ export const WIDTHS: Readonly<Record<FieldSize, string | undefined>> = {
   entries: "@min-[35rem]/form:max-w-180",
   full: "@min-[35rem]/form:max-w-120",
   wide: "@min-[35rem]/form:max-w-120",
-  medium: "@min-[35rem]/form:max-w-105",
+  medium: "@min-[35rem]/form:max-w-120",
   short: "@min-[35rem]/form:max-w-60",
 };
 const ROW_WIDTHS: Readonly<Record<FieldSize, string>> = {
