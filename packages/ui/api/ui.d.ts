@@ -1360,6 +1360,9 @@ interface SeriesPoint {
   readonly current: number;
   readonly previous: number;
 }
+type ImagePolicy = "block" | "link" | "same-origin" | "inline" | {
+  readonly allow: readonly string[];
+};
 interface DashboardSettings {
   readonly primary?: string;
   readonly period?: PeriodPreset;
@@ -2511,9 +2514,7 @@ interface DisclosureProps {
   readonly className?: string;
 }
 export declare function Disclosure({ title, description, actions, children, open, defaultOpen, onOpenChange, remember, className }: DisclosureProps): ReactElement;
-type MarkdownImages = "block" | "link" | "same-origin" | "inline" | {
-  readonly allow: readonly string[];
-};
+type MarkdownImages = ImagePolicy;
 interface MarkdownProps {
   readonly children: string;
   readonly html?: boolean;
