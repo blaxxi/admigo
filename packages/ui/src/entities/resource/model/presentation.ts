@@ -27,7 +27,8 @@ const IDENTITY_NAMES = [
 const PHONE_NAMES = ["phone", "phones", "telephone", "telephones", "mobile", "mobiles", "tel"];
 const PHONE_LIST = /^(phone|telephone|mobile|tel)s?(_?numbers?)?$/i;
 const PERSON_NAME = "name";
-const AVATAR_NAME = /^(avatar|photo|picture)(_?url)?$/i;
+const AVATAR_NAME = /^avatar(_?url)?$/i;
+const PORTRAIT_NAME = /^(photo|picture)(_?url)?$/i;
 const AVATAR_FLAG = /^(has_?)?(avatar|photo|picture)$/i;
 const NAME_WORD = "name";
 const EMAIL_WORD = "email";
@@ -160,6 +161,8 @@ export function isPerson(def: ResourceDef): boolean {
   return (
     ownEmailField(def) !== undefined ||
     def.fields.some((field) => field.type === "image" && AVATAR_NAME.test(field.name)) ||
+    (named &&
+      def.fields.some((field) => field.type === "image" && PORTRAIT_NAME.test(field.name))) ||
     (named && def.fields.some((field) => isPhone(field) || isPhoneList(field))) ||
     (named && def.fields.some((field) => field.type === "boolean" && AVATAR_FLAG.test(field.name)))
   );
