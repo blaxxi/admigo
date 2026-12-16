@@ -35,19 +35,55 @@ interface SizeSpec {
 }
 
 const SIZES: Readonly<Record<AvatarSize, SizeSpec>> = {
-  16: { box: "size-4", text: "text-2xs/4", thing: "rounded-xs", icon: "size-3" },
-  20: { box: "size-5", text: "text-2xs/5", thing: "rounded-sm", icon: "size-3" },
-  24: { box: "size-6", text: "text-xs/6", thing: "rounded-sm", icon: "size-3.5" },
-  28: { box: "size-7", text: "text-xs/7", thing: "rounded-md", icon: "size-4" },
-  32: { box: "size-8", text: "text-sm/8", thing: "rounded-md", icon: "size-4" },
-  40: { box: "size-10", text: "text-sm/10", thing: "rounded-lg", icon: "size-4" },
-  48: { box: "size-12", text: "text-base/12", thing: "rounded-lg", icon: "size-5" },
+  16: {
+    box: "size-4",
+    text: "text-2xs/4",
+    thing: "rounded-[min(var(--radius-xs),4px)]",
+    icon: "size-3",
+  },
+  20: {
+    box: "size-5",
+    text: "text-2xs/5",
+    thing: "rounded-[min(var(--radius-sm),5px)]",
+    icon: "size-3",
+  },
+  24: {
+    box: "size-6",
+    text: "text-xs/6",
+    thing: "rounded-[min(var(--radius-sm),6px)]",
+    icon: "size-3.5",
+  },
+  28: {
+    box: "size-7",
+    text: "text-xs/7",
+    thing: "rounded-[min(var(--radius-md),7px)]",
+    icon: "size-4",
+  },
+  32: {
+    box: "size-8",
+    text: "text-sm/8",
+    thing: "rounded-[min(var(--radius-md),8px)]",
+    icon: "size-4",
+  },
+  40: {
+    box: "size-10",
+    text: "text-sm/10",
+    thing: "rounded-[min(var(--radius-lg),10px)]",
+    icon: "size-4",
+  },
+  48: {
+    box: "size-12",
+    text: "text-base/12",
+    thing: "rounded-[min(var(--radius-lg),12px)]",
+    icon: "size-5",
+  },
 };
 
 const PERSON = "rounded-[50%]";
 
 const WORD = /\p{L}[\p{L}\p{M}]*|\p{N}+/gu;
 const ABBREVIATION = /\.$/;
+const LETTER = /\p{L}/u;
 const GENERATION = /^[IVX]+$/;
 const MAX_INITIALS = 2;
 const SHOWN_INITIALS = 1;
@@ -55,7 +91,8 @@ const SHOWN_INITIALS = 1;
 function nameWords(name: string): string[] {
   const tokens = name.split(/\s+/).filter((token) => token !== "");
   const kept = tokens.filter((token) => !ABBREVIATION.test(token) && !GENERATION.test(token));
-  return (kept.length === 0 ? tokens : kept).join(" ").match(WORD) ?? [];
+  const words = (kept.length === 0 ? tokens : kept).join(" ").match(WORD) ?? [];
+  return words.filter((word) => LETTER.test(word));
 }
 
 const MARKS = /\p{Mn}/gu;
@@ -221,7 +258,7 @@ export function EntityAvatar({
         ref={setFace}
         className={cn("overflow-hidden bg-hue-fill font-medium text-hue-ink", spec.text, radius)}
       >
-        {fallback === "icon" || !fits ? (
+        {fallback === "icon" || !fits || initial === "" ? (
           <HugeiconsIcon
             icon={shape === "person" ? UserIcon : Image01Icon}
             strokeWidth={1.5}
