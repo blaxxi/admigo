@@ -87,6 +87,34 @@ describe("entity avatar", () => {
     expect(initials("Mr. Smith")).toBe("S");
   });
 
+  it("should_take_initials_from_words_when_a_name_starts_with_a_number", () => {
+    expect(initials("2016 Toyota Corolla", 1)).toBe("T");
+    expect(initials("2016 Toyota Corolla")).toBe("TC");
+    expect(initials("1999")).toBe("");
+  });
+
+  it("should_show_an_icon_instead_of_a_digit_when_a_name_has_no_letters", async () => {
+    const screen = await render(<EntityAvatar name="1999" hueKey="k:1999" shape="thing" />);
+
+    const { fallback } = parts(screen.container);
+    expect(fallback?.textContent).toBe("");
+    expect(fallback?.querySelector("svg")).not.toBeNull();
+  });
+
+  it("should_keep_a_small_picture_square_when_the_theme_radius_is_large", async () => {
+    document.documentElement.style.setProperty("--admigo-radius", "12px");
+    try {
+      const screen = await render(
+        <EntityAvatar name="Tannhäuser" hueKey="k:t" shape="thing" size={20} />,
+      );
+      const { style } = parts(screen.container);
+
+      expect(Number.parseFloat(style.borderTopLeftRadius)).toBeLessThanOrEqual(5);
+    } finally {
+      document.documentElement.style.removeProperty("--admigo-radius");
+    }
+  });
+
   it.each(SIZES.flatMap((size) => SHAPES.map((shape) => [size, shape] as const)))(
     "should_fit_initials_inside_the_%s_%s_monogram",
     async (size, shape) => {
