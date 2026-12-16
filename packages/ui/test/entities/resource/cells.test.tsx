@@ -93,6 +93,31 @@ describe("cells", () => {
     expect(document.body.textContent).not.toContain("[object Object]");
   });
 
+  it("should_mark_every_empty_cell_the_same_way_whatever_the_field_kind", async () => {
+    const admin = createTestAdmin([], {
+      resources: { orders: { fields: { payment: CARD_UNION } } },
+    });
+    const FIELDS = ["placed_on", "total", "payment", "status"];
+    const record = { ...order(1), placed_on: null, total: null, payment: null };
+    const screen = await renderWithProviders(
+      <ul>
+        {FIELDS.map((name) => (
+          <li key={name} data-testid={name}>
+            {cell(admin, name, name === "status" ? { ...record, status: null } : record)}
+          </li>
+        ))}
+      </ul>,
+      { admin },
+    );
+
+    await expect.element(screen.getByTestId("placed_on")).toBeInTheDocument();
+    const marks = [...document.querySelectorAll("li")].map((item) => {
+      const empty = item.querySelector('[data-slot="cell-empty"]');
+      return [empty?.textContent, item.textContent.trim()];
+    });
+    expect(marks).toEqual(Array.from({ length: FIELDS.length }, () => ["Empty", "Empty"]));
+  });
+
   it("should_name_a_locale_and_a_time_zone_kept_in_text_columns", async () => {
     const admin = teamflowAdmin({});
     const def = admin.resource("profiles").def;
@@ -233,17 +258,6 @@ describe("cells", () => {
 
     await expect.poll(() => document.body.textContent).toContain("#D8C8A8");
     expect(document.body.textContent).not.toContain("Amber");
-  });
-
-  it("should_show_a_muted_dash_with_a_spoken_label_when_a_payment_is_missing", async () => {
-    const admin = createTestAdmin();
-
-    const screen = await renderWithProviders(cell(admin, "payment", order(1, { payment: null })), {
-      admin,
-    });
-
-    await expect.element(screen.getByText("Empty")).toBeInTheDocument();
-    expect(document.querySelector('[aria-hidden="true"]')?.textContent).toBe("—");
   });
 
   it("should_leave_other_cells_blank_with_a_spoken_label_when_value_is_missing", async () => {
