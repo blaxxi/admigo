@@ -123,3 +123,39 @@ describe("Chart line shapes", () => {
     },
   );
 });
+
+const SALES = [
+  { date: "2026-10-19", sales: 4200 },
+  { date: "2026-10-20", sales: 27_400 },
+  { date: "2026-10-21", sales: 9100 },
+  { date: "2026-10-22", sales: 12_800 },
+];
+const SMALL_TILE_PX = 96;
+const MIN_LABELS = 3;
+
+describe("Chart y-axis on a small tile", () => {
+  it.each(["line", "area", "bar"] as const)(
+    "should_label_at_least_three_gridlines_on_a_small_%s_chart",
+    async (kind) => {
+      await page.viewport(900, 600);
+      await renderWithProviders(
+        <div style={{ inlineSize: 320, blockSize: SMALL_TILE_PX, display: "flex" }}>
+          <Chart
+            kind={kind}
+            label="Sales"
+            data={SALES}
+            x="date"
+            series={["sales"]}
+            className="h-auto flex-1"
+          />
+        </div>,
+      );
+      const labels = () =>
+        [...document.querySelectorAll('[data-slot="chart-y-axis"] span')].filter(
+          (span) => (span.textContent ?? "") !== "",
+        ).length;
+
+      await expect.poll(labels).toBeGreaterThanOrEqual(MIN_LABELS);
+    },
+  );
+});
