@@ -1,10 +1,12 @@
 import { compositeKeyParts, isId, isRecord, nameWords } from "@admigo/core/primitives";
 import { get } from "es-toolkit/compat";
+import { uniq } from "es-toolkit/array";
 import type { FieldDef, Id, ResourceDef } from "@admigo/core";
 import { colorField, swatchColor } from "./color";
 import { filledText, isLocaleName, replacedText } from "@/shared/lib";
-import { imageSource, primaryImage, recordPicture } from "./field-roles";
-import type { ImageFit, RecordPicture } from "./field-roles";
+import { coverFields, imageFields, imageSource, primaryImage } from "./field-roles";
+import type { ImageFit } from "./field-roles";
+import { galleryImages, isPhotoList } from "./gallery";
 import { sourceLocale, translated } from "./translation";
 
 const TITLE_NAMES = ["name", "title", "label"];
@@ -282,6 +284,11 @@ export function fieldText(field: FieldDef, value: unknown, locale?: string): str
   return translated(value, locale ?? source, source)?.text;
 }
 
+interface RecordPicture {
+  readonly field: FieldDef;
+  readonly source: string;
+}
+
 function configuredPicture(def: ResourceDef, record: Row): RecordPicture | undefined {
   if (def.imageField === undefined) return undefined;
   const field = byName(def, def.imageField.split(".")[0]);
@@ -289,12 +296,54 @@ function configuredPicture(def: ResourceDef, record: Row): RecordPicture | undef
   return field === undefined || source === undefined ? undefined : { field, source };
 }
 
+function filledPictures(images: readonly FieldDef[], record: Row): readonly RecordPicture[] {
+  return images.flatMap((field) => {
+    const source = imageSource(record[field.name]);
+    return source === undefined ? [] : [{ field, source }];
+  });
+}
+
+function listedPhotos(fields: readonly FieldDef[], record: Row): readonly RecordPicture[] {
+  return fields.filter(isPhotoList).flatMap((field) => {
+    const [first] = galleryImages(field, record[field.name]);
+    return first === undefined ? [] : [{ field, source: first.url }];
+  });
+}
+
+function nestedPicture(fields: readonly FieldDef[], record: Row): RecordPicture | undefined {
+  for (const field of fields) {
+    const nested = record[field.name];
+    if (field.fields === undefined || !isRecord(nested)) continue;
+    const [picture] = filledPictures(imageFields(field.fields), nested);
+    if (picture !== undefined) return { field, source: picture.source };
+  }
+  return undefined;
+}
+
+function facePicture(def: ResourceDef, record: Row): RecordPicture | undefined {
+  return (
+    configuredPicture(def, record) ??
+    filledPictures(imageFields(def.fields), record)[0] ??
+    listedPhotos(def.fields, record)[0] ??
+    nestedPicture(def.fields, record)
+  );
+}
+
+export function recordCovers(def: ResourceDef, record: Row): readonly string[] {
+  const pictures = [
+    configuredPicture(def, record),
+    ...filledPictures(coverFields(def.fields), record),
+    ...listedPhotos(def.fields, record),
+  ];
+  return uniq(pictures.flatMap((picture) => (picture === undefined ? [] : [picture.source])));
+}
+
 export function recordFace(def: ResourceDef, record: Row, locale?: string): RecordFace {
   const id = recordId(def, record);
   const title = titleField(def);
   const identity = identityField(def);
   const email = ownEmailField(def);
-  const picture = configuredPicture(def, record) ?? recordPicture(def.fields, record);
+  const picture = facePicture(def, record);
   const image = primaryImage(def) ?? picture?.field;
   const person = isPerson(def);
   const color = recordColor(def, record);

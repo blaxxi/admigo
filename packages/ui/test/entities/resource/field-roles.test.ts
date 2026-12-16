@@ -7,7 +7,7 @@ import {
   numberRole,
   primaryImage,
 } from "../../../src/entities/resource/model/field-roles";
-import { recordFace } from "../../../src/entities/resource/model/presentation";
+import { recordCovers, recordFace } from "../../../src/entities/resource/model/presentation";
 import { webHref } from "../../../src/shared/lib";
 
 const COVER = "https://images.example.test/cover.jpg";
@@ -96,6 +96,80 @@ describe("primaryImage", () => {
 
     expect(face.image).toBeUndefined();
     expect(face.pictured).toBe(true);
+  });
+});
+
+describe("record pictures", () => {
+  const STORED = "https://storage.example.test/stored.jpg";
+  const SOURCE = "https://source.example.test/original.jpg";
+
+  function listOf(name: string, items: FieldDef): FieldDef {
+    return fieldOf(name, "list", { items });
+  }
+
+  function relatedCovers(): FieldDef {
+    return listOf(
+      "expansions",
+      fieldOf("expansion", "object", {
+        fields: [fieldOf("name", "string"), fieldOf("thumbnail_url", "image")],
+      }),
+    );
+  }
+
+  it("should_wear_the_first_photo_when_the_record_only_lists_photos", () => {
+    const def = resourceWith([listOf("images", fieldOf("image", "image"))]);
+
+    expect(recordFace(def, { id: 1, images: [COVER, THUMB] }).image).toBe(COVER);
+  });
+
+  it("should_not_wear_a_picture_of_a_related_record_listed_on_it", () => {
+    const def = resourceWith([relatedCovers()]);
+
+    expect(
+      recordFace(def, { id: 1, expansions: [{ name: "Edison", thumbnail_url: COVER }] }).image,
+    ).toBeUndefined();
+  });
+
+  it("should_prefer_the_plainest_name_when_image_fields_rank_alike", () => {
+    const def = resourceWith([fieldOf("image_source_url", "image"), fieldOf("image_url", "image")]);
+
+    expect(primaryImage(def)?.name).toBe("image_url");
+  });
+
+  it("should_offer_the_other_filled_images_when_the_configured_picture_is_empty", () => {
+    const def = {
+      ...resourceWith([
+        fieldOf("image_source_url", "image"),
+        fieldOf("image_url", "image"),
+        fieldOf("image_thumb_url", "image"),
+      ]),
+      imageField: "image_thumb_url",
+    };
+    const record = { id: 1, image_source_url: SOURCE, image_url: STORED, image_thumb_url: null };
+
+    expect(recordCovers(def, record)).toEqual([STORED, SOURCE]);
+  });
+
+  it("should_put_the_configured_picture_first_and_the_photo_list_last", () => {
+    const def = {
+      ...resourceWith([
+        fieldOf("image_url", "image"),
+        fieldOf("thumbnail_url", "image"),
+        listOf("photos", fieldOf("photo", "image")),
+      ]),
+      imageField: "thumbnail_url",
+    };
+    const record = { id: 1, image_url: STORED, thumbnail_url: THUMB, photos: [COVER, STORED] };
+
+    expect(recordCovers(def, record)).toEqual([THUMB, STORED, COVER]);
+  });
+
+  it("should_leave_related_records_out_of_the_record_covers", () => {
+    const def = resourceWith([relatedCovers()]);
+
+    expect(
+      recordCovers(def, { id: 1, expansions: [{ name: "Edison", thumbnail_url: COVER }] }),
+    ).toEqual([]);
   });
 });
 

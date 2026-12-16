@@ -35,6 +35,7 @@ export {
   fieldText,
   isPerson,
   isPhone,
+  recordCovers,
   recordFace,
   recordId,
   rowKey,
@@ -106,7 +107,7 @@ export {
   listItems,
   listShape,
 } from "./model/structure";
-export { galleryImages, galleryOperations, isGallery } from "./model/gallery";
+export { galleryImages, galleryOperations, isGallery, isPhotoList } from "./model/gallery";
 export type { GalleryImage, GalleryOperations } from "./model/gallery";
 export { GalleryThumb } from "./ui/cells/gallery-cell";
 export { linkedRefs, linkedResourceName, linkedTarget, linkOperations } from "./model/links";

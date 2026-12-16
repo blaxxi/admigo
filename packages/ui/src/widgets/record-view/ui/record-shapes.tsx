@@ -5,9 +5,12 @@ import type { IconSvgElement } from "@hugeicons/react";
 import type { ReactElement, ReactNode } from "react";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
+import { uniq } from "es-toolkit/array";
 import {
   AtBreak,
   galleryImages,
+  isPhotoList,
+  recordCovers,
   RecordMark,
   useRecordFace,
   useListedRelations,
@@ -407,21 +410,27 @@ export function TicketLayout({
 }
 
 function Hero({
+  def,
   layout,
   record,
 }: {
+  readonly def: ResourceDef;
   readonly layout: RecordLayout;
   readonly record: Row;
 }): ReactElement | null {
-  const gallery = layout.sections.find((section) => section.kind === "gallery")?.field;
-  const listed =
-    gallery === undefined ? undefined : galleryImages(gallery, record[gallery.name])[0];
-  const single = layout.image === undefined ? undefined : filledText(record[layout.image.name]);
-  const url = listed?.url ?? single;
-  if (url === undefined) return null;
+  const photos = layout.sections.find(
+    (section) => section.kind === "gallery" && isPhotoList(section.field),
+  )?.field;
+  const listed = photos === undefined ? [] : galleryImages(photos, record[photos.name]).slice(0, 1);
+  const [first, ...rest] = uniq([
+    ...listed.map((image) => image.url),
+    ...recordCovers(def, record),
+  ]);
+  if (first === undefined) return null;
   return (
     <FallbackImage
-      src={url}
+      src={first}
+      alternates={rest}
       alt=""
       data-slot="record-hero"
       fallbackClassName="aspect-4/3 w-64"
@@ -457,7 +466,7 @@ export function DocumentLayout({
           <RecordActions resource={resource} id={id} title={title} record={record} />
         </div>
         <div className="flex min-w-0 flex-col gap-3 min-[900px]:col-start-1 min-[900px]:row-span-2 min-[900px]:row-start-1">
-          <Hero layout={layout} record={record} />
+          <Hero def={def} layout={layout} record={record} />
           <Sections def={def} layout={layout} record={record} limit={LIMIT} kinds={MEDIA} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 min-[900px]:col-start-2">

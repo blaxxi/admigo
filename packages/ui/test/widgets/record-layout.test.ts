@@ -538,6 +538,47 @@ describe("record rail", () => {
     expect(names(rail.facts)).toEqual(["status", "price", "revenue"]);
   });
 
+  it("should_keep_the_record_picture_when_a_list_of_related_records_has_pictures", () => {
+    const expansion = fleetField("expansion", "object", {
+      fields: [fleetField("name", "string"), fleetField("thumbnail_url", "image")],
+    });
+    const def = {
+      ...createTestAdmin().resource("products").def,
+      name: "games",
+      fields: [
+        fleetField("id", "integer"),
+        fleetField("name", "string"),
+        fleetField("image_url", "image"),
+        fleetField("expansions", "list", { items: expansion }),
+      ],
+    };
+
+    const layout = recordLayout(def, {});
+
+    expect(layout.image?.name).toBe("image_url");
+    expect(railPlan(def, layout, {}).image?.name).toBe("image_url");
+  });
+
+  it("should_show_the_other_image_fields_in_details_beside_the_configured_picture", () => {
+    const def = {
+      ...createTestAdmin().resource("products").def,
+      name: "vehicles",
+      imageField: "image_thumb_url",
+      fields: [
+        fleetField("id", "integer"),
+        fleetField("name", "string"),
+        fleetField("image_url", "image"),
+        fleetField("image_path", "image"),
+        fleetField("image_thumb_url", "image"),
+      ],
+    };
+
+    const layout = recordLayout(def, {});
+
+    expect(layout.image?.name).toBe("image_thumb_url");
+    expect(names(layout.details)).toEqual(["image_url", "image_path"]);
+  });
+
   it("should_add_a_payment_event_at_creation_to_the_timeline", () => {
     const def = orders();
     const record = order(22, {

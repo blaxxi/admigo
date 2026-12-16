@@ -6,16 +6,19 @@ import type { ComponentProps, ReactElement } from "react";
 
 export function FallbackImage({
   src,
+  alternates = [],
   className,
   fallbackClassName,
   onError,
   ...rest
 }: ComponentProps<"img"> & {
   readonly src: string;
+  readonly alternates?: readonly string[];
   readonly fallbackClassName?: string;
 }): ReactElement {
-  const [failed, setFailed] = useState<string | undefined>(undefined);
-  if (failed === src)
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
+  const shown = [src, ...alternates].find((candidate) => !failed.has(candidate));
+  if (shown === undefined)
     return (
       <span
         data-slot="image-fallback"
@@ -36,10 +39,10 @@ export function FallbackImage({
   return (
     <img
       {...rest}
-      src={src}
+      src={shown}
       className={className}
       onError={(event) => {
-        setFailed(src);
+        setFailed((before) => new Set(before).add(shown));
         onError?.(event);
       }}
     />

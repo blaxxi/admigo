@@ -1,5 +1,6 @@
 import { isRecord } from "@admigo/core/primitives";
 import type { FieldDef, Id, OperationDef, ResourceDef } from "@admigo/core";
+import { snakeCase } from "es-toolkit/string";
 import { imageSource } from "./field-roles";
 import { fieldOperations } from "./field-operations";
 import { idOf } from "@/shared/lib";
@@ -42,6 +43,10 @@ function holdsImages(field: FieldDef): boolean {
   const item = field.items;
   if (item === undefined) return false;
   return item.type === "image" || (ADDRESS_ITEMS.has(item.type) && PHOTO_WORDS.test(field.name));
+}
+
+export function isPhotoList(field: FieldDef): boolean {
+  return isGallery(field) && PHOTO_WORDS.test(snakeCase(field.name));
 }
 
 export function isGallery(field: FieldDef): boolean {

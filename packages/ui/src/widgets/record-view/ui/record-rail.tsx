@@ -16,6 +16,7 @@ import {
   listedFields,
   RecordMark,
   RelationCell,
+  recordCovers,
   recordFace,
   unionParts,
   unionVariant,
@@ -327,20 +328,21 @@ export function RecordRail({
   const { t } = useTranslation();
   const label = useLabel();
   const { def } = resource;
-  const image = plan.image === undefined ? undefined : record[plan.image.name];
+  const [image, ...alternates] = plan.image === undefined ? [] : recordCovers(def, record);
   const contact = plan.contact.filter((field) => !isEmptyValue(record[field.name]));
   const filledMeta = plan.meta.filter((field) => !isEmptyValue(record[field.name]));
   const meta = filledMeta.every((field) => field.name === def.idField) ? [] : filledMeta;
   return (
     <div data-slot="record-rail" className="flex flex-col gap-5">
-      {typeof image === "string" && image !== "" ? (
+      {image === undefined ? null : (
         <FallbackImage
           src={image}
+          alternates={alternates}
           alt=""
           data-slot="record-image"
           className="aspect-5/4 w-full rounded-md bg-fill-subtle object-contain shadow-edge dark:brightness-90"
         />
-      ) : null}
+      )}
       {plan.relations.map((field) => (
         <RelationCard
           key={field.name}

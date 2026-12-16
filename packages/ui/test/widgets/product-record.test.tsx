@@ -207,6 +207,28 @@ describe("product record", () => {
     expect(element.getBoundingClientRect().height).toBeGreaterThan(ONE_LINE_PX);
   });
 
+  it("should_show_the_next_picture_when_the_first_one_does_not_load", async () => {
+    const broken = {
+      ...LAMP,
+      images: [{ id: 11, url: "data:image/gif;base64,AAAA", width: 8, height: 8, position: 0 }],
+    };
+    const admin = createTestAdmin(
+      [
+        lumen.record("products", () => broken),
+        lumen.list("products", [broken]),
+        lumen.record("categories", () => CATEGORIES[1] ?? {}),
+        lumen.list("categories", CATEGORIES),
+        lumen.list("tags", []),
+      ],
+      OVERRIDES,
+    );
+    await renderShell(`/products/${String(LAMP_ID)}`, { admin });
+
+    await expect
+      .poll(() => document.querySelector('[data-slot="record-hero"]')?.getAttribute("src"))
+      .toBe(`${PIXEL}#primary`);
+  });
+
   it("should_fit_the_hero_frame_to_the_image_so_no_bars_show_beside_it", async () => {
     await renderShell(`/products/${String(LAMP_ID)}`, { admin: lampAdmin() });
     await expect
