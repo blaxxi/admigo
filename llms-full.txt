@@ -1538,17 +1538,21 @@ An object named for an image (`image: { url, thumbUrl, width, height }`) reads
 its `url`, `src` or `path` as the picture, and addresses named for banners,
 posters, screenshots, artwork, backdrops and favicons read as images too. A
 `url` field whose address ends in .jpg, .png, .webp, .gif, .avif or .svg shows
-the picture only when it is on the admin's own host; from any other host, and in
-free text, it stays a link, so a record cannot load an outside image you did not
-choose. To show pictures from an image host, type the field as an image in the
+the picture only when it is on the admin's own host or its API host; from any
+other host, and in free text, it stays a link, so a record cannot load an
+outside image you did not choose. A root-relative picture (`/storage/a.jpg`)
+loads from the API host. To show pictures from an image host, type the field as an image in the
 resource override (`fields: { original_url: { type: "image" } }`); for Markdown
 bodies pass `images={{ allow: ["cdn.example.com"] }}` to `Markdown`. A stored
-key with no address (`covers/124610.jpg`) stays text. A
+key with no address (`covers/124610.jpg`) stays text. A list of attachments
+that carry only an `id` shows no picture: the item template sees only the item,
+so return a `url` per item from the API. A
 record's big picture is `imageField`, then its other filled image fields (the
 plainest name first), then the first photo of its own photo list; a list of
 related records with pictures (`expansions`, `versions`) never replaces it, and
 when one picture fails the next filled one shows. Image fields other than the
-record's picture stay in its details. A gallery view is offered only when list
+record's picture stay in its details, and an empty picture column shows the
+record's next filled picture. A gallery view is offered only when list
 rows carry a picture: a field with `absentFrom: ["list"]` does not count
 (`check ui` reports `data.gallery-without-pictures`, `data.picture-as-link` for
 a picture shown as its address and `data.broken-picture` for one that does not
