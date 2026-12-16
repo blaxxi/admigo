@@ -192,6 +192,36 @@ describe("semantic cells", () => {
     await expect.element(screen.getByRole("dialog")).toBeVisible();
   });
 
+  it("should_show_a_stored_path_as_text_when_an_image_field_holds_no_address", async () => {
+    const admin = testAdmin();
+    const stored = "products/seed/halo-lamp.svg";
+
+    const screen = await renderWithProviders(
+      cellFor(admin, "image_url", product(1, { image_url: stored })),
+      { admin },
+    );
+
+    await expect.element(screen.getByText(stored)).toBeVisible();
+    expect(document.querySelector("img")).toBeNull();
+  });
+
+  it("should_show_the_picture_when_a_link_points_at_an_image_file", async () => {
+    const admin = testAdmin();
+    const picture = "https://cdn.northwind.example/products/291457/nightstand.JPG?w=640";
+
+    await renderWithProviders(
+      <>
+        {cellFor(admin, "website", product(1, { website: picture }))}
+        {cellFor(admin, "notes", product(1, { notes: picture }))}
+        {cellFor(admin, "website", product(1, { website: SITE }))}
+      </>,
+      { admin },
+    );
+
+    const pictures = document.querySelectorAll('[data-slot="image-cell"] img');
+    expect([...pictures].map((image) => image.getAttribute("src"))).toEqual([picture, picture]);
+  });
+
   it("should_show_an_embedded_record_as_a_card_with_its_picture_title_and_link", async () => {
     const admin = testAdmin();
     const field = admin.resource("orders").def.fields.find((f) => f.name === "product_summary");

@@ -9,7 +9,7 @@ import { imageSource } from "../../model/field-roles";
 import type { ImageFit } from "../../model/field-roles";
 import { galleryImages } from "../../model/gallery";
 import type { GalleryImage } from "../../model/gallery";
-import { EmptyCell } from "./values";
+import { EmptyCell, TextCell } from "./values";
 
 export function GalleryThumb({
   image,
@@ -105,7 +105,12 @@ export function ImageCell({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const src = imageSource(value);
-  if (src === undefined) return <EmptyCell />;
+  if (src === undefined)
+    return typeof value === "string" && value.trim() !== "" ? (
+      <TextCell title={value}>{value}</TextCell>
+    ) : (
+      <EmptyCell />
+    );
   return (
     <span data-slot="image-cell" className="flex min-w-0 items-center">
       <GalleryThumb

@@ -30,7 +30,7 @@ import { useSectionPreview } from "@/shared/ui/record-preview";
 import { cellKind, shownKind } from "../../model/cell-kind";
 import type { CellKind } from "../../model/cell-kind";
 import { embeddedDef } from "../../model/embedded";
-import { isoMoment } from "../../model/field-roles";
+import { isoMoment, pictureAddress } from "../../model/field-roles";
 import { fieldLink, useLinkTarget } from "../../model/link-target";
 import type { LinkTarget } from "../../model/link-target";
 import { LinkAnchor } from "../link-anchor";
@@ -920,14 +920,23 @@ function ContentValue({
     case "image":
       return <ImageCell value={value} label={label.field(def, field)} />;
     case "url":
+      if (pictureAddress(value) !== undefined)
+        return <ImageCell value={value} label={label.field(def, field)} />;
       return (
         <Sited site={site(def, field, value)}>
           <TextValue field={field} value={value} />
         </Sited>
       );
+    case "text":
+      if (pictureAddress(value) !== undefined)
+        return <ImageCell value={value} label={label.field(def, field)} />;
+      return (
+        <Sited site={site(def, field, value)}>
+          <TextValue field={field} value={value} lines={lines} />
+        </Sited>
+      );
     case "color":
     case "custom":
-    case "text":
       return (
         <Sited site={site(def, field, value)}>
           <TextValue field={field} value={value} lines={lines} />
