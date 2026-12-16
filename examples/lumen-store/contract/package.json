@@ -7,14 +7,14 @@
     "typecheck": "wireit"
   },
   "dependencies": {
-    "@admigo/core": "1.0.0-beta.1"
+    "@admigo/core": "1.0.0-beta.2"
   },
   "devDependencies": {
     "@types/node": "^24",
     "typescript": "^6",
     "vitest": "^5.1.2"
   },
-  "version": "0.0.1-beta.0",
+  "version": "0.0.1-beta.1",
   "wireit": {
     "typecheck": {
       "command": "tsc --noEmit -p tsconfig.json",
