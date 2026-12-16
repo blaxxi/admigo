@@ -9,6 +9,7 @@ import { BarXAxis, Grid, YAxis } from "@/shared/ui/bklit";
 const TICK_SPACING_PX = 40;
 const MIN_TICKS = 2;
 const MAX_TICKS = 6;
+const MIN_LABELS = 3;
 const LABEL_GAP_PX = 16;
 
 export type LabelWidth = (text: string) => number;
@@ -32,14 +33,22 @@ export function widestTick(
   return Math.max(0, ...values.map((value) => width(format(value))));
 }
 
-function tickCount(innerHeight: number): number {
-  return Math.min(MAX_TICKS, Math.max(MIN_TICKS, Math.round(innerHeight / TICK_SPACING_PX)));
+function useTickCount(integer: boolean | number): number {
+  const { innerHeight } = useChartStable();
+  const scale = useSettledYScale();
+  const spaced = Math.min(
+    MAX_TICKS,
+    Math.max(MIN_TICKS, Math.round(innerHeight / TICK_SPACING_PX)),
+  );
+  const counts = Array.from({ length: MAX_TICKS - spaced + 1 }, (_, index) => spaced + index);
+  return (
+    counts.find((count) => integerTicks(scale.ticks(count), integer).length >= MIN_LABELS) ?? spaced
+  );
 }
 
 export function ChartGrid({ integer }: { readonly integer: boolean | number }): ReactElement {
-  const { innerHeight } = useChartStable();
   const scale = useSettledYScale();
-  const count = tickCount(innerHeight);
+  const count = useTickCount(integer);
   return (
     <Grid
       horizontal
@@ -56,8 +65,7 @@ export function ChartYAxis({
   readonly format: (value: number) => string;
   readonly integer: boolean | number;
 }): ReactElement {
-  const { innerHeight } = useChartStable();
-  const ticks = tickCount(innerHeight);
+  const ticks = useTickCount(integer);
   return <YAxis orientation="right" numTicks={ticks} formatValue={format} integer={integer} />;
 }
 
