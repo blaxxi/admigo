@@ -36,7 +36,8 @@ import type { TableModel } from "../model/use-table-model";
 import { DisplayMenu } from "./display-menu";
 import { ViewSwitcher } from "./view-switcher";
 import type { LayoutChoice } from "./view-switcher";
-import { ListSearch, searchable, SortMenu } from "./list-toolbar";
+import { ListSearch, SortMenu } from "./list-toolbar";
+import { searchable } from "../model/searchable";
 import { RefreshButton } from "@/features/auto-refresh";
 
 function useFilterValues(filters: TableModel["state"]["query"]["filters"]): FormValues | undefined {

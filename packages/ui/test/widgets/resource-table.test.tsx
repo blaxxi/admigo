@@ -256,6 +256,21 @@ describe("resource table", () => {
     await expect.poll(() => router.state.location.searchStr).toBe("");
   });
 
+  it("should_ignore_a_search_in_the_link_when_the_list_offers_no_search", async () => {
+    const requested: string[] = [];
+    const orders = http.get(`${LUMEN_BASE_URL}/orders`, ({ request }) => {
+      requested.push(request.url);
+      return HttpResponse.json({ data: [order(1), order(2)], meta: { total: 2 } });
+    });
+    const admin = createTestAdmin([orders]);
+    const { screen } = await renderShell("/orders?q=lamp", { admin });
+
+    await expect.element(screen.getByText(/Unknown or invalid: search/)).toBeVisible();
+    expect(screen.getByRole("searchbox").elements()).toHaveLength(0);
+    expect(requested.length).toBeGreaterThan(0);
+    expect(requested.filter((url) => url.includes("lamp"))).toEqual([]);
+  });
+
   it("should_size_the_dropped_params_dismiss_button_to_the_control_height", async () => {
     const admin = createTestAdmin([lumen.list(PRODUCTS, products(RECORD_COUNT))]);
     const { screen } = await renderShell(`/${PRODUCTS}?bogus=1`, { admin });
