@@ -1,5 +1,20 @@
 # teamflow-admin
 
+## 0.0.1-beta.2
+
+### Patch Changes
+
+- Updated dependencies [03125ad]
+- Updated dependencies [b65a419]
+- Updated dependencies [dd8c0e9]
+- Updated dependencies [dd8c0e9]
+- Updated dependencies [224a4c7]
+- Updated dependencies [34535b8]
+- Updated dependencies [03125ad]
+- Updated dependencies [4e30ffb]
+  - @admigo/ui@1.0.0-beta.3
+  - @admigo/core@1.0.0-beta.3
+
 ## 0.0.1-beta.1
 
 ### Patch Changes

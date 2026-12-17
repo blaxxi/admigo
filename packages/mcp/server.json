@@ -9,13 +9,13 @@
     "source": "github",
     "subfolder": "packages/mcp"
   },
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@admigo/mcp",
-      "version": "1.0.0-beta.2",
+      "version": "1.0.0-beta.3",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
