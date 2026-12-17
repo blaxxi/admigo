@@ -5,7 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
 import { get } from "es-toolkit/compat";
 import { format, parseISO, subDays } from "date-fns";
-import { useCallback, useMemo } from "react";
+import { useCallback, useId, useMemo } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { usePolarity } from "../model/polarity";
@@ -196,6 +196,8 @@ interface TileProps {
   readonly tile: BandTile;
   readonly state: TileState;
   readonly apply: (filters: readonly Filter[]) => void;
+  readonly label: string;
+  readonly hintId: string;
 }
 
 function CountBody({
@@ -452,7 +454,8 @@ function FilterHint({
   return <TileMeta>{fill(hint, counts)}</TileMeta>;
 }
 
-function TileBody({ resource, tile, state, apply }: TileProps): ReactNode {
+function TileBody({ resource, tile, state, apply, label, hintId }: TileProps): ReactNode {
+  const format = useFormat();
   if (state.status === "loading") return <TilePending />;
   if (state.status === "failed") return <TileFailed retry={state.retry} />;
   if (state.status === "hidden") return null;
@@ -470,6 +473,8 @@ function TileBody({ resource, tile, state, apply }: TileProps): ReactNode {
       <span className="flex flex-col gap-2">
         <button
           type="button"
+          aria-label={`${label} ${format.number(data.count)}`}
+          aria-describedby={hintId}
           onClick={() => apply(tile.filters)}
           className="-mx-1.5 -my-[7px] flex h-7 w-fit cursor-pointer items-center rounded-md px-1.5 outline-none transition-colors duration-fast hover:bg-fill-subtle focus-visible:focus-ring"
         >
@@ -485,11 +490,13 @@ function TileBody({ resource, tile, state, apply }: TileProps): ReactNode {
             />
           )}
         </button>
-        {tile.hint === undefined ? (
-          <FilterMeta resource={resource} tile={tile} />
-        ) : (
-          <FilterHint hint={tile.hint} data={data} named={tile.counts !== undefined} />
-        )}
+        <span id={hintId} className="contents">
+          {tile.hint === undefined ? (
+            <FilterMeta resource={resource} tile={tile} />
+          ) : (
+            <FilterHint hint={tile.hint} data={data} named={tile.counts !== undefined} />
+          )}
+        </span>
       </span>
     );
   }
@@ -514,6 +521,7 @@ function BandTileView({
   const state = useBandTile(tile, { resource, query, windows });
   const zeroShown = useZeroShown(resource, query, tile.kind === "filter" ? tile.zero : undefined);
   const text = useTileLabel(resource, tile);
+  const hintId = useId();
   if (state.status === "hidden") return null;
   if (state.status === "ready" && state.data.kind === "breakdown" && state.data.total === 0)
     return null;
@@ -541,6 +549,8 @@ function BandTileView({
       tile={zeroShown ? tile : withoutZero(tile)}
       state={state}
       apply={apply}
+      label={text}
+      hintId={hintId}
     />
   );
   return (
