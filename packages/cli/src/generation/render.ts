@@ -274,7 +274,7 @@ function appPackage(
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.3.0",
-        vite: "^8.3.6",
+        vite: "^8.3.7",
         typescript: "^6.0.3",
         eslint: "^10.14.0",
         "@eslint/js": "^10.0.1",
