@@ -4,7 +4,7 @@
 
 @layer admigo-theme {
   :root {
-    --admigo-accent: oklch(0.55 0.24 286);
+    --admigo-accent: oklch(0.53 0.09 195);
     --admigo-on-accent: oklch(1 0 0);
     --admigo-neutral-hue: 265;
     --admigo-neutral-chroma: 0;
@@ -17,6 +17,7 @@
     --admigo-chart-hue-4: 255;
     --admigo-chart-hue-5: 150;
     --admigo-icon-stroke: 1.5;
+    --admigo-nav-accent: 0;
     --admigo-radius: 5px;
     --admigo-font-sans:
       "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
