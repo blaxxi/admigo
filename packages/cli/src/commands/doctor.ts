@@ -7,10 +7,14 @@ import { validateConfig } from "@admigo/core";
 import {
   adapterFor,
   appDirectory,
-  loadApp,
+  loadConfig,
+  parseInstallation,
   runtimeMetadata,
   savedReadPermission,
 } from "../config/load.js";
+import type { LoadedConfig } from "../config/load.js";
+import { InstallerError } from "../errors.js";
+import type { Installation } from "../interview/state.js";
 import { detectProject, exists, readJson } from "../project/detect.js";
 import { customizationReport } from "../checks/customization.js";
 import { apiUrl, assertRead } from "../sources/network.js";
@@ -341,9 +345,9 @@ export async function doctor(
   } = {},
 ): Promise<DoctorResult> {
   const directory = await appDirectory(options.cwd ?? process.cwd(), options.dir);
-  const app = await loadApp(directory);
+  const config = await loadConfig(directory);
   const project = await detectProject(directory);
-  const credentials = app.restOptions.credentials ?? "include";
+  const credentials = config.restOptions.credentials ?? "include";
   const problems: string[] = [];
   const report = [
     `Node ${process.version}; package manager ${project.manager}`,
@@ -356,6 +360,14 @@ export async function doctor(
   report.push(
     ...(await versionReport(directory, project.manager, options.checkUpdates, io.latest)),
   );
+  const installation = savedAnswers(config.installation, problem);
+  if (installation === undefined) {
+    report.push(...(await themeReport(directory)), ...(await customizationReport(directory)));
+    await configReport(config, report, problem);
+    report.push(ANSWERS_SKIPPED);
+    return finished(report, problems, io.log);
+  }
+  const app = { ...config, installation };
   const main = await optionalText(join(directory, MAIN_FILE));
   report.push(describeFormat(app.installation.defaults.format, main));
   report.push(deletePolicy(app.installation));
@@ -366,16 +378,7 @@ export async function doctor(
   report.push(...(await themeReport(directory)));
   report.push(describeFavicons(await entrySource(directory), app.installation.defaults.favicons));
   report.push(...(await customizationReport(directory)));
-  const adapter = await adapterFor(app);
-  for (const issue of validateConfig(app.resolved, {
-    adapter,
-    overrides: app.overrides,
-    generated: runtimeMetadata(app.generated),
-  })) {
-    const line = `${issue.code}: ${issue.path}: ${issue.message}`;
-    if (issue.code === "adapter.configuration" || issue.severity === "warning") report.push(line);
-    else problem(line);
-  }
+  await configReport(app, report, problem);
   const api = apiUrl(proxy?.target ?? app.resolved.dataSource.baseUrl, admin);
   const origin = new URL(admin);
   const crossOrigin = !proxy && api.origin !== origin.origin;
@@ -453,11 +456,51 @@ export async function doctor(
       "Live schema comparison skipped; pass --allow-read for explicit consent.",
     );
   }
+  return finished(report, problems, io.log);
+}
+
+const ANSWERS_SKIPPED =
+  "Format, delete policy, dev proxy, environment, site icon, sign-in and backend checks skipped until the saved installation answers load.";
+
+function savedAnswers(
+  installation: unknown,
+  problem: (line: string) => void,
+): Installation | undefined {
+  try {
+    return parseInstallation(installation);
+  } catch (error) {
+    if (!(error instanceof InstallerError)) throw error;
+    problem(error.safeMessage);
+    return undefined;
+  }
+}
+
+async function configReport(
+  config: LoadedConfig,
+  report: string[],
+  problem: (line: string) => void,
+): Promise<void> {
+  for (const issue of validateConfig(config.resolved, {
+    adapter: await adapterFor(config),
+    overrides: config.overrides,
+    generated: runtimeMetadata(config.generated),
+  })) {
+    const line = `${issue.code}: ${issue.path}: ${issue.message}`;
+    if (issue.code === "adapter.configuration" || issue.severity === "warning") report.push(line);
+    else problem(line);
+  }
+}
+
+function finished(
+  report: string[],
+  problems: string[],
+  log: ((message: string) => void) | undefined,
+): DoctorResult {
   report.push(
     problems.length
       ? `${problems.length} problem${problems.length === 1 ? "" : "s"} found.`
       : "No problems found.",
   );
-  for (const message of report) (io.log ?? console.log)(message);
+  for (const message of report) (log ?? console.log)(message);
   return { lines: report, problems };
 }

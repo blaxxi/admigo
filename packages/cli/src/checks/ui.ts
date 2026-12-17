@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { availableParallelism, tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Browser, BrowserType } from "playwright";
 import allowlist from "../../../ui/visual-lint/allowlist.json" with { type: "json" };
@@ -20,7 +20,7 @@ import { resourceStructure } from "@admigo/core";
 import { commandFor } from "../project/manager.js";
 import type { Manager } from "../project/manager.js";
 import { detectProject } from "../project/detect.js";
-import { appDirectory, loadApp } from "../config/load.js";
+import { appDirectory, loadApp, loadConfig } from "../config/load.js";
 import { InstallerError } from "../errors.js";
 import { exists } from "../project/detect.js";
 
@@ -213,12 +213,14 @@ async function checkerScript(): Promise<string> {
 
 async function resourceShapes(
   directory: string,
+  cwd: string,
   log: (message: string) => void,
 ): Promise<readonly ResourceShape[]> {
-  if (!(await exists(join(directory, "src/admin.config.ts")))) return [];
-  const app = await loadApp(directory).catch((error: unknown) => {
+  const config = join(directory, "src/admin.config.ts");
+  if (!(await exists(config))) return [];
+  const app = await loadConfig(directory).catch((error: unknown) => {
     log(
-      `Menu structure checks did not run: the admin config in ${directory} did not load (${error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error)}).`,
+      `Menu structure checks did not run: ${relative(cwd, config)} did not load (${error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error)}).`,
     );
     return undefined;
   });
@@ -245,7 +247,13 @@ async function adminUrl(options: CheckUiOptions): Promise<{ url: URL; directory:
   if (options.url !== undefined)
     return { url: new URL(options.url), directory: options.dir ?? cwd };
   const directory = await appDirectory(cwd, options.dir);
-  const app = await loadApp(directory);
+  const app = await loadApp(directory).catch((error: unknown) => {
+    if (!(error instanceof InstallerError) || error.code !== "invalid_answers") throw error;
+    throw new InstallerError(
+      error.code,
+      `${error.safeMessage} Or pass the running admin's address: admigo check ui <url>.`,
+    );
+  });
   return { url: new URL(app.installation.defaults.url), directory };
 }
 
@@ -309,7 +317,11 @@ export async function checkUi(options: CheckUiOptions, io: CheckUiIo = {}): Prom
       crops: options.out === undefined ? 0 : 12,
       axe: axe ? "primary" : "off",
       ...(storageState === undefined ? {} : { storageState }),
-      resources: await resourceShapes(directory, io.log ?? console.log),
+      resources: await resourceShapes(
+        directory,
+        options.cwd ?? process.cwd(),
+        io.log ?? console.log,
+      ),
     });
     if (options.out !== undefined) await writeReport(options.out, report, images);
     const { errors, warnings, failedRoutes } = severityOf(report);

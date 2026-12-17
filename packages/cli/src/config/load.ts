@@ -13,7 +13,7 @@ import type { RestAdapterOptions } from "@admigo/core/openapi";
 import type { GraphqlAdapterOptions } from "@admigo/core/graphql";
 import type { SourceAdapterOptions } from "../sources/adapters.js";
 import type { PostgrestAdapterOptions } from "@admigo/core/postgrest";
-import { installationSchema } from "../interview/state.js";
+import { answerIssues, installationSchema } from "../interview/state.js";
 import type { Installation } from "../interview/state.js";
 import type { Metadata, ReadPermission } from "../sources/load.js";
 import { sourceAdapter } from "../sources/adapters.js";
@@ -23,11 +23,19 @@ import { replaceGenerated } from "../generation/write.js";
 import { format, resolveConfig as resolvePrettier } from "prettier";
 import type { SchemaChange } from "../generation/summary.js";
 
+const CONFIG_FILE = "src/admin.config.ts";
+const POLICY_FILE = "src/admin.policy.ts";
+const GENERATED_FILE = "src/admin.generated.ts";
+
 export function runtimeMetadata(metadata: Metadata): GeneratedConfig {
   return {
     ...metadata,
     resources: metadata.resources.map(({ source, ...resource }) => {
-      if (!source) throw new Error(`Missing provenance for ${resource.name}`);
+      if (!source)
+        throw new InstallerError(
+          "invalid_metadata",
+          `${GENERATED_FILE}: resource "${resource.name}" has no source provenance. Regenerate the file with \`admigo init --refresh\` instead of editing it by hand.`,
+        );
       return resource;
     }),
   };
@@ -36,26 +44,30 @@ export function runtimeMetadata(metadata: Metadata): GeneratedConfig {
 export async function appDirectory(cwd: string, dir?: string): Promise<string> {
   if (dir) return resolve(cwd, dir);
   for (let path = resolve(cwd); ; path = dirname(path)) {
-    if (await exists(join(path, "src/admin.config.ts"))) return path;
+    if (await exists(join(path, CONFIG_FILE))) return path;
     if ((await exists(join(path, ".git"))) || dirname(path) === path) break;
   }
   const project = await detectProject(cwd);
   const proposed = join(project.root, project.directory);
-  if (await exists(join(proposed, "src/admin.config.ts"))) return proposed;
+  if (await exists(join(proposed, CONFIG_FILE))) return proposed;
   throw new InstallerError(
     "config_not_found",
     "No admin.config.ts found. Run inside the generated app or pass --dir.",
   );
 }
 
-export interface LoadedApp {
+export interface LoadedConfig {
   readonly directory: string;
-  readonly installation: Installation;
+  readonly installation: unknown;
   readonly generated: Metadata;
   readonly overrides: ConfigOverrides;
   readonly userOverrides: ConfigOverrides;
   readonly restOptions: RestAdapterOptions | SourceAdapterOptions;
   resolved: ResolvedConfig;
+}
+
+export interface LoadedApp extends LoadedConfig {
+  readonly installation: Installation;
 }
 
 function configModule(directory: string) {
@@ -66,39 +78,56 @@ function configModule(directory: string) {
       installation: unknown;
       overrides?: ConfigOverrides;
       restOptions?: RestAdapterOptions | SourceAdapterOptions;
-    }>(join(directory, "src/admin.config.ts")),
+    }>(join(directory, CONFIG_FILE)),
   };
 }
 
-function parsedInstallation(installation: unknown): Installation {
+export function parseInstallation(installation: unknown): Installation {
+  if (installation === undefined)
+    throw new InstallerError(
+      "invalid_answers",
+      `Saved installation answers are missing: ${CONFIG_FILE} has no \`export const installation\`. Run \`admigo init --dir <empty folder>\` against the same backend and copy the \`installation\` export it writes into ${CONFIG_FILE}.`,
+    );
   const parsed = installationSchema.safeParse(installation);
   if (!parsed.success)
     throw new InstallerError(
       "invalid_answers",
-      "Saved installation answers are invalid. Review admin.config.ts.",
+      `Saved installation answers are invalid: ${answerIssues(parsed.error)}. Fix these fields in ${CONFIG_FILE} using the expected values shown, then rerun.`,
     );
   return parsed.data;
 }
 
 export async function loadInstallation(directory: string): Promise<Installation> {
-  return parsedInstallation((await configModule(directory).config).installation);
+  return parseInstallation((await configModule(directory).config).installation);
 }
 
-export async function loadApp(directory: string): Promise<LoadedApp> {
+function isMetadata(value: unknown): value is Metadata {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "dataSource" in value &&
+    "resources" in value &&
+    Array.isArray(value.resources)
+  );
+}
+
+export async function loadConfig(directory: string): Promise<LoadedConfig> {
   const module = configModule(directory);
   const { jiti } = module;
   const config = await module.config;
-  const { generated } = await jiti.import<{ generated: Metadata }>(
-    join(directory, "src/admin.generated.ts"),
-  );
-  const installation = parsedInstallation(config.installation);
-  const { policy } = await jiti.import<{ policy: ConfigOverrides }>(
-    join(directory, "src/admin.policy.ts"),
-  );
+  const { generated } = await jiti.import<{ generated: unknown }>(join(directory, GENERATED_FILE));
+  if (!isMetadata(generated))
+    throw new InstallerError(
+      "invalid_metadata",
+      `${GENERATED_FILE} does not export Admigo metadata (\`export const generated = { version, dataSource, resources, operations }\`). Regenerate it with \`admigo init --refresh\`.`,
+    );
+  const { policy } = (await exists(join(directory, POLICY_FILE)))
+    ? await jiti.import<{ policy: ConfigOverrides }>(join(directory, POLICY_FILE))
+    : { policy: {} };
   const overrides = defu(config.overrides ?? {}, policy);
   return {
     directory,
-    installation,
+    installation: config.installation,
     generated,
     overrides,
     userOverrides: config.overrides ?? {},
@@ -107,25 +136,31 @@ export async function loadApp(directory: string): Promise<LoadedApp> {
   };
 }
 
+export async function loadApp(directory: string): Promise<LoadedApp> {
+  const config = await loadConfig(directory);
+  return { ...config, installation: parseInstallation(config.installation) };
+}
+
 export async function adapterFor(
-  app: LoadedApp,
+  app: LoadedConfig,
   permission: ReadPermission = {},
 ): Promise<DataAdapter> {
-  const kind = app.installation.source.kind;
+  const saved = installationSchema.safeParse(app.installation);
+  const kind = saved.success ? saved.data.source.kind : app.resolved.dataSource.kind;
   const options = { ...app.restOptions, fetch: readOnlyFetch(permission) };
   if (kind === "postgrest")
-    return sourceAdapter(kind).create(app.resolved, options as PostgrestAdapterOptions);
+    return sourceAdapter("postgrest").create(app.resolved, options as PostgrestAdapterOptions);
   if (kind === "graphql")
-    return sourceAdapter(kind).create(app.resolved, options as GraphqlAdapterOptions);
+    return sourceAdapter("graphql").create(app.resolved, options as GraphqlAdapterOptions);
   return createRestAdapter(app.resolved, options as RestAdapterOptions);
 }
 
 export async function markStarShown(directory: string, writer?: FileWriter) {
-  const module = await loadFile(join(directory, "src/admin.config.ts"));
+  const module = await loadFile(join(directory, CONFIG_FILE));
   module.exports.installation.starHintShown = true;
   await replaceGenerated(
     directory,
-    "src/admin.config.ts",
+    CONFIG_FILE,
     await formattedConfig(directory, generateCode(module.$ast).code),
     writer,
   );
@@ -137,18 +172,18 @@ export async function readSavedDefault(
   directory: string,
   key: SavedDefault,
 ): Promise<string | undefined> {
-  const path = join(directory, "src/admin.config.ts");
+  const path = join(directory, CONFIG_FILE);
   if (!(await exists(path))) return undefined;
   const value: unknown = (await loadFile(path)).exports.installation?.defaults?.[key];
   return typeof value === "string" ? value : undefined;
 }
 
 export async function writeSavedDefault(directory: string, key: SavedDefault, value: string) {
-  const module = await loadFile(join(directory, "src/admin.config.ts"));
+  const module = await loadFile(join(directory, CONFIG_FILE));
   module.exports.installation.defaults[key] = value;
   await replaceGenerated(
     directory,
-    "src/admin.config.ts",
+    CONFIG_FILE,
     await formattedConfig(directory, generateCode(module.$ast).code),
   );
 }
@@ -234,7 +269,7 @@ export function editOverrides(overrides: unknown, edits: OverrideEdits): boolean
 }
 
 async function formattedConfig(directory: string, code: string): Promise<string> {
-  const path = join(directory, "src/admin.config.ts");
+  const path = join(directory, CONFIG_FILE);
   const options = (await resolvePrettier(path)) ?? {};
   return format(code, { ...options, filepath: path });
 }
@@ -246,7 +281,7 @@ export async function writeInstallation(
   writer?: FileWriter,
   edits: OverrideEdits = {},
 ): Promise<string> {
-  const module = await loadFile(join(directory, "src/admin.config.ts"));
+  const module = await loadFile(join(directory, CONFIG_FILE));
   let changed = false;
   if (edits.change || edits.exclude?.length) {
     try {
@@ -289,14 +324,14 @@ export async function writeInstallation(
   if (!changed) {
     if (writer)
       await writer(
-        join(directory, "src/admin.config.ts"),
-        await readFile(join(directory, "src/admin.config.ts"), "utf8"),
+        join(directory, CONFIG_FILE),
+        await readFile(join(directory, CONFIG_FILE), "utf8"),
       );
     return "";
   }
   return replaceGenerated(
     directory,
-    "src/admin.config.ts",
+    CONFIG_FILE,
     await formattedConfig(directory, generateCode(module.$ast).code),
     writer,
   );
@@ -306,16 +341,12 @@ export async function savedReadPermission(
   directory: string,
   permission: ReadPermission,
 ): Promise<ReadPermission> {
-  const module = await loadFile(join(directory, "src/admin.config.ts"));
-  const result = installationSchema.safeParse(
-    JSON.parse(JSON.stringify(module.exports.installation)),
+  const module = await loadFile(join(directory, CONFIG_FILE));
+  const saved = parseInstallation(
+    module.exports.installation === undefined
+      ? undefined
+      : JSON.parse(JSON.stringify(module.exports.installation)),
   );
-  if (!result.success)
-    throw new InstallerError(
-      "invalid_answers",
-      "Saved installation answers are invalid. Review admin.config.ts.",
-    );
-  const saved = result.data;
   return {
     ...permission,
     environment: permission.environment === "production" ? "production" : saved.environment,
