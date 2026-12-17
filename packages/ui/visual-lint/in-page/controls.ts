@@ -4,6 +4,7 @@ import {
   boxOf,
   hasBackground,
   hasBorder,
+  isNumeric,
   isShown,
   px,
   shownAll,
@@ -485,6 +486,47 @@ function nativeFile(lint: Lint): void {
     );
 }
 
+const NAMED_CONTROLS = "button, a[href], [role=button], [role=link]";
+const NUMBERED_PLACES = "nav, [role=grid], [role=navigation], [data-slot=pagination]";
+
+function spokenText(element: Element): string {
+  if (element.getAttribute("aria-hidden") === "true") return "";
+  if (element.childElementCount === 0) return element.textContent ?? "";
+  return [...element.childNodes]
+    .map((node) => (node instanceof Element ? spokenText(node) : (node.textContent ?? "")))
+    .join("");
+}
+
+function spokenName(element: Element): string {
+  const label = element.getAttribute("aria-label");
+  if (label !== null && label.trim() !== "") return label.trim();
+  const ids = element.getAttribute("aria-labelledby");
+  if (ids !== null) {
+    const text = ids
+      .split(/\s+/)
+      .map((id) => element.ownerDocument.getElementById(id)?.textContent ?? "")
+      .join(" ")
+      .trim();
+    if (text !== "") return text;
+  }
+  return spokenText(element).trim();
+}
+
+function bareNumber(lint: Lint): void {
+  const { ignore } = lint.context.selectors;
+  for (const control of shownAll(lint.root, NAMED_CONTROLS, ignore)) {
+    if (control.closest(NUMBERED_PLACES) !== null) continue;
+    const name = spokenName(control);
+    if (name !== "" && !name.startsWith("#") && isNumeric(name))
+      lint.report(
+        "name.bare-number",
+        control,
+        `A screen reader announces this control as "${name}" with nothing that says what the number counts or what the control does`,
+        { name },
+      );
+  }
+}
+
 export const CONTROL_RULES: Readonly<Record<string, Rule>> = {
   "form.control-surface": controlSurface,
   "form.row-align": rowAlign,
@@ -495,4 +537,5 @@ export const CONTROL_RULES: Readonly<Record<string, Rule>> = {
   "cursor.pointer": pointerCursor,
   "form.touch-text": touchText,
   "form.native-file": nativeFile,
+  "name.bare-number": bareNumber,
 };

@@ -2606,6 +2606,17 @@ export const FIXTURES: readonly Fixture[] = [
       `<form><span id="image">Image</span><div data-slot="file-picker" style="display:flex;height:32px;align-items:center;border:1px dashed #bbb;border-radius:6px;padding:0 8px"><input id="file" type="file" aria-labelledby="image" style="${SCREEN_READER_ONLY}">Drop an image here or <label for="file" style="cursor:pointer">choose one</label></div></form>`,
     ),
   },
+  {
+    rule: "name.bare-number",
+    when: "a button that filters the list is named only by its count",
+    defects: [],
+    bad: documentOf(
+      '<section><span>Pending</span><button><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">22</span><span aria-hidden="true">22</span></button><span>Show these orders</span></section>',
+    ),
+    good: documentOf(
+      '<section><span>Pending</span><button aria-label="Pending 22"><span aria-hidden="true">22</span></button><span>Show these orders</span><nav aria-label="Pages"><a href="?p=2">2</a></nav><a href="/orders/22">#22</a><button>Show 22 more</button></section>',
+    ),
+  },
 ];
 
 function scrollFixture(scrollerStyle: string, headStyle: string): string {

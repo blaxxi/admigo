@@ -291,6 +291,7 @@ export const RULES = {
   "form.touch-text":
     "A typed field on a touch screen has text under 16px, so phones zoom in on focus",
   "form.native-file": "A form shows the browser's own file control",
+  "name.bare-number": "A control's accessible name is only a number",
   "route.not-found": "A crawled link or click lands on a missing page or an error state",
   "http.client-error": "The screen's API requests answer with an HTTP error",
   "content.raw-label": "A header, label or tile shows a raw field name",
@@ -468,6 +469,8 @@ export const FIXES: Readonly<Record<RuleId, string>> = {
     "Use the shared inputs, which grow to 16px text under a coarse pointer; do not pin a smaller font size on an input, textarea or select.",
   "form.native-file":
     "Type the field `file` or `image` so the form draws the file picker; in custom markup hide the input visually and label it from a drop zone.",
+  "name.bare-number":
+    'Name the control by what the number counts and what it does, for example aria-label="Pending 22" with the hint as its description.',
   "route.not-found":
     "Link only to operations the resource has: give the target a `get` route or leave its rows unopenable, and never hand-route to `/<resource>/<id>`. A nested child belongs inside its parent: set `parent: { resource, field }` in its resource override instead of a `foreignKey` of `id`.",
   "http.client-error":
