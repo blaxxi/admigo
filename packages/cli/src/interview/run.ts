@@ -1,6 +1,6 @@
 import { InstallerError } from "../errors.js";
 import { apiUrl, isOriginPath } from "../sources/network.js";
-import { installationSchema } from "./state.js";
+import { answerIssues, installationSchema } from "./state.js";
 import type { Installation } from "./state.js";
 import * as clack from "@clack/prompts";
 
@@ -35,7 +35,7 @@ function parseAnswers(value: unknown): Installation {
   if (!result.success)
     throw new InstallerError(
       "invalid_answers",
-      "Invalid installation answers. Check the interview fields and allowed values.",
+      `Invalid installation answers: ${answerIssues(result.error)}. Use the allowed values shown.`,
     );
   return result.data;
 }

@@ -48,6 +48,12 @@ export const installationSchema = z.object({
   starHintShown: z.boolean(),
 });
 export type Installation = z.infer<typeof installationSchema>;
+
+export function answerIssues(error: z.ZodError): string {
+  return error.issues
+    .map((issue) => `${["installation", ...issue.path.map(String)].join(".")}: ${issue.message}`)
+    .join("; ");
+}
 export type SourceKind = (typeof sourceKinds)[number];
 export type FaviconChoice = (typeof faviconChoices)[number];
 

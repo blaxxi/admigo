@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { doctor } from "../src/commands/doctor.js";
@@ -338,5 +338,66 @@ it("should_read_site_icons_from_a_display_module_the_entry_imports", async () =>
 
   expect(report).toContain(
     "Site icons: on; each site's domain is sent to Google's favicon service (www.google.com)",
+  );
+});
+
+it("should_name_the_invalid_field_and_its_fix_when_saved_answers_are_invalid", async () => {
+  const { directory, installation } = await createApp();
+  const broken = { ...installation, defaults: { ...installation.defaults, look: "neon" } };
+  await writeFile(
+    join(directory, "src/admin.config.ts"),
+    `export const installation = ${JSON.stringify(broken)};\nexport const overrides = {};\nexport const restOptions = {};\n`,
+  );
+
+  const { problems } = await doctor({ cwd: directory }, quiet);
+
+  expect(problems.join("\n")).toContain("installation.defaults.look");
+  expect(problems.join("\n")).toContain('"switch"');
+  expect(problems.join("\n")).toContain("Fix these fields in src/admin.config.ts");
+});
+
+it("should_run_the_answer_free_checks_when_the_admin_has_no_saved_answers", async () => {
+  const { directory } = await createApp();
+  await writeFile(
+    join(directory, "src/admin.config.ts"),
+    "export const overrides = {};\nexport const restOptions = {};\n",
+  );
+  await rm(join(directory, "src/admin.policy.ts"));
+
+  const { lines, problems } = await doctor({ cwd: directory }, quiet);
+
+  expect(problems).toHaveLength(1);
+  expect(problems[0]).toContain("src/admin.config.ts has no `export const installation`");
+  expect(problems[0]).toContain("admigo init --dir");
+  expect(lines.join("\n")).toContain("Theme: no src/app/theme.css");
+});
+
+it("should_name_the_file_and_the_fix_when_generated_resources_lack_provenance", async () => {
+  const { directory } = await createApp();
+  const { source, ...unsourced } = resource("items", ["id"]);
+  await writeFile(
+    join(directory, "src/admin.generated.ts"),
+    `export const generated = ${JSON.stringify({
+      version: 1,
+      dataSource: { kind: source, baseUrl: "http://localhost:8000" },
+      resources: [unsourced],
+      operations: [],
+    })};\n`,
+  );
+
+  await expect(doctor({ cwd: directory }, quiet)).rejects.toThrow(
+    /src\/admin\.generated\.ts: resource "items" has no source provenance[\s\S]*admigo init --refresh/,
+  );
+});
+
+it("should_name_the_file_when_the_generated_export_is_not_admin_metadata", async () => {
+  const { directory } = await createApp();
+  await writeFile(
+    join(directory, "src/admin.generated.ts"),
+    "export const generated = { config: { resources: [] } };\n",
+  );
+
+  await expect(doctor({ cwd: directory }, quiet)).rejects.toThrow(
+    /src\/admin\.generated\.ts does not export Admigo metadata[\s\S]*admigo init --refresh/,
   );
 });

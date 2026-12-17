@@ -290,3 +290,56 @@ it(
   },
   CHECK_BUDGET_MS + SIGN_IN_WAITS_MS,
 );
+
+it("should_check_the_menu_when_the_admin_has_no_saved_answers", async () => {
+  const url = await admin(
+    '<div data-slot="sidebar" data-state="expanded"><nav><ul><li><a href="/trips">Trips</a></li><li><a href="/invites">Invites</a></li></ul></nav></div><h1>Trips</h1>',
+  );
+  const { directory } = await createApp({ resources: [resource("trips"), resource("invites")] });
+  await writeFile(
+    join(directory, "src/admin.config.ts"),
+    `export const overrides = { resources: { invites: { role: "child", parent: { resource: "trips" } } } };\nexport const restOptions = {};\n`,
+  );
+  await rm(join(directory, "src/admin.policy.ts"));
+
+  const result = await checkUi(
+    {
+      url,
+      dir: directory,
+      viewports: "1280x800",
+      schemes: "light",
+      sidebars: "expanded",
+      only: ["nav.child-in-menu"],
+    },
+    quiet,
+  );
+
+  expect(result.lines.join("\n")).toContain('"invites" belongs inside "trips"');
+});
+
+it("should_name_the_config_relative_to_the_project_when_it_does_not_load", async () => {
+  const url = await admin('<button style="height:44px">Save</button>');
+  const { directory } = await createApp();
+  await writeFile(join(directory, "src/admin.config.ts"), "export const overrides = {;\n");
+  const logged: string[] = [];
+
+  await checkUi(
+    { url, cwd: directory, ...VIEW, only: ["scale.control"] },
+    { log: (line) => logged.push(line) },
+  );
+
+  expect(logged.join("\n")).toContain("src/admin.config.ts did not load");
+  expect(logged.join("\n")).not.toContain(directory);
+});
+
+it("should_suggest_passing_the_url_when_saved_answers_are_missing", async () => {
+  const { directory } = await createApp();
+  await writeFile(
+    join(directory, "src/admin.config.ts"),
+    "export const overrides = {};\nexport const restOptions = {};\n",
+  );
+
+  await expect(checkUi({ cwd: directory, ...VIEW }, quiet)).rejects.toThrow(
+    /export const installation[\s\S]*admigo check ui <url>/,
+  );
+});

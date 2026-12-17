@@ -204,14 +204,17 @@ export declare const projectSchema: z.ZodObject<{
 export declare function detectProject(cwd: string, userAgent?: string | null): Promise<Project>;
 export declare function proposedSource(project: Project, log: (text: string) => void): Promise<Installation["source"]>;
 export declare function appDirectory(cwd: string, dir?: string): Promise<string>;
-interface LoadedApp {
+interface LoadedConfig {
     readonly directory: string;
-    readonly installation: Installation;
+    readonly installation: unknown;
     readonly generated: Metadata$1;
     readonly overrides: ConfigOverrides;
     readonly userOverrides: ConfigOverrides;
     readonly restOptions: RestAdapterOptions | SourceAdapterOptions;
     resolved: ResolvedConfig;
+}
+interface LoadedApp extends LoadedConfig {
+    readonly installation: Installation;
 }
 export declare function loadApp(directory: string): Promise<LoadedApp>;
 export declare function savedReadPermission(directory: string, permission: ReadPermission): Promise<ReadPermission>;
