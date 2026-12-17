@@ -549,9 +549,16 @@ layout these classes are always there, with steps 0–6 and 8 for spacing:
   `mb-*`, `my-*`, `mx-auto`, `ms-auto`, `w-full`, `w-fit`, `min-w-0`,
   `max-w-sm`, `-md`, `-lg`, `-xl`, `-2xl`, `-4xl`, `-6xl`, `h-48`, `h-64`,
   `h-72`, `h-96`, `h-full`;
-- `text-2xs` to `text-2xl`, `font-normal` to `font-bold`, `tabular-nums`,
+- `text-xs` to `text-2xl`, `font-normal` to `font-bold`, `tabular-nums`,
   `truncate`, `text-text-secondary`, `text-muted-foreground`, `text-warning`,
   `bg-card`, `bg-accent`, `bg-fill-subtle`, `border`, `rounded-lg`.
+
+Text is 12px (`text-xs`) or larger everywhere: counts, badges, chart axes,
+captions and section labels included. `text-2xs` (11px) belongs to keyboard
+hints inside a `kbd` such as `Kbd`, and to the initials Admigo draws in its
+16px and 20px avatars; any other text under 12px fails `scale.small-text` in
+`admigo check ui`. Good: a `text-xs` caption under a value. Bad: `text-2xs`
+or `text-[11px]` on a badge to squeeze it into a row.
 
 "Utility classes" in `node_modules/@admigo/ui/README.md` lists every one.
 Good: `<div className="grid gap-4 md:grid-cols-2">`. Bad: `mt-7`,

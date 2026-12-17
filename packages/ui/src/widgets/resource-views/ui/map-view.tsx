@@ -243,7 +243,7 @@ function Pins({
                 <span
                   aria-hidden
                   data-slot="map-pin-label"
-                  className="pointer-events-none absolute start-[calc(100%-0.125rem)] top-1/2 -translate-y-1/2 rounded-sm bg-background/90 px-1 text-2xs font-medium whitespace-nowrap text-text-strong shadow-edge"
+                  className="pointer-events-none absolute start-[calc(100%-0.125rem)] top-1/2 -translate-y-1/2 rounded-sm bg-background/90 px-1 text-xs font-medium whitespace-nowrap text-text-strong shadow-edge"
                 >
                   {names.get(pin.place.id)}
                 </span>

@@ -155,7 +155,7 @@ const COMPONENTS: Components = {
   sup: ({ children }) => (
     <sup
       data-slot="citation-marker"
-      className="mx-0.5 rounded-xs bg-fill px-1 font-mono text-[0.6875rem] text-text-secondary tabular-nums"
+      className="mx-0.5 rounded-xs bg-fill px-1 font-mono text-xs text-text-secondary tabular-nums"
     >
       {children}
     </sup>

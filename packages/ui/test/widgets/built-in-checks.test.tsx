@@ -155,6 +155,14 @@ describe("built-in components under the visual checks", () => {
     expect(found).toEqual([]);
   });
 
+  it("should_set_no_text_under_12px_when_a_list_shows_counts_and_tiles", async () => {
+    await renderShell("/orders", { handlers: orderHandlers() });
+
+    const found = await findings("list", "scale.small-text", "tbody tr");
+
+    expect(found).toEqual([]);
+  });
+
   it("should_keep_the_card_scale_when_a_feed_has_no_records", async () => {
     await renderShell("/comments", { admin: teamflowAdmin({}), views: {} });
 

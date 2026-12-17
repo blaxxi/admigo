@@ -162,7 +162,7 @@ export function AreaValueLabels({ series }: { series: AreaProps[] }) {
             mask={area.fadeValueLabels ? `url(#${id}-${label.seriesIndex}-mask)` : undefined}
           >
             <text
-              className="font-medium text-[10px]"
+              className="font-medium text-xs"
               fill={
                 area.valueLabelColor ??
                 area.stroke ??

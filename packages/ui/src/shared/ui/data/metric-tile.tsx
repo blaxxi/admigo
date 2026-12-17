@@ -20,7 +20,7 @@ export function TileLabel({
         <Tooltip>
           <TooltipTrigger
             render={<span data-scope="page" />}
-            className="shrink-0 rounded-sm bg-fill px-1 text-2xs/[16px] text-text-secondary"
+            className="shrink-0 rounded-sm bg-fill px-1 text-xs/[16px] text-text-secondary"
           >
             {t(($) => $.metrics.thisPage)}
           </TooltipTrigger>

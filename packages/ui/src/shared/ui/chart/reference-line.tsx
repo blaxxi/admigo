@@ -15,7 +15,7 @@ const TONES: Record<NonNullable<ChartReference["tone"]>, string> = {
 const NEUTRAL = "neutral";
 const DASH = "4 3";
 const LABEL_GAP = 4;
-const LABEL_SIZE = 11;
+const LABEL_SIZE = 12;
 
 export function ReferenceLines({
   lines,

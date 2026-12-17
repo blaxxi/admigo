@@ -163,7 +163,7 @@ export function SparklineCanvas({
         <span
           data-slot="sparkline-tooltip"
           aria-hidden
-          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-md bg-popover px-1.5 py-0.5 text-2xs whitespace-nowrap text-text-secondary shadow-pop"
+          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-md bg-popover px-1.5 py-0.5 text-xs whitespace-nowrap text-text-secondary shadow-pop"
           style={{ insetInlineStart: `${String(offset * 100)}%` }}
         >
           {name(shown)}{" "}

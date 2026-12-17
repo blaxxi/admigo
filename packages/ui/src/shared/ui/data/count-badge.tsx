@@ -35,7 +35,7 @@ export function CountBadge({
       data-attention={attention ? "true" : undefined}
       title={compact ? exact : undefined}
       className={cn(
-        "inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-sm px-1 text-2xs/[18px] font-semibold text-text-secondary tabular-nums transition-[background-color,color] duration-fast",
+        "inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-sm px-1 text-xs/[18px] font-semibold text-text-secondary tabular-nums transition-[background-color,color] duration-fast",
         attention
           ? "bg-warning/15 text-warning-foreground dark:bg-warning/20 dark:text-warning"
           : active

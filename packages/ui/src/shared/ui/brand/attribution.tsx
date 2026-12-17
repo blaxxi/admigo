@@ -28,7 +28,7 @@ export function Attribution({ onOpen }: AttributionProps): ReactElement {
     <>
       <AdmigoWordmark className="h-3 w-auto shrink-0" />
       {ADMIGO_VERSION === undefined ? null : (
-        <span className="rounded-sm bg-fill px-1 font-mono text-2xs font-medium text-text-secondary tabular-nums">
+        <span className="rounded-sm bg-fill px-1 font-mono text-xs font-medium text-text-secondary tabular-nums">
           {ADMIGO_VERSION}
         </span>
       )}

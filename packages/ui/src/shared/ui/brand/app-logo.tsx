@@ -8,7 +8,7 @@ export interface AppLogoProps {
 }
 
 const BOX = { sm: "size-5 rounded-sm", lg: "size-8 rounded-md", xl: "size-10 rounded-lg" } as const;
-const LETTER = { sm: "text-2xs", lg: "text-sm", xl: "text-base" } as const;
+const LETTER = { sm: "text-xs", lg: "text-sm", xl: "text-base" } as const;
 
 export function AppLogo({ size = "sm" }: AppLogoProps): ReactElement {
   const { brand } = useSettings();

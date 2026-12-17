@@ -247,7 +247,7 @@ function YAxisTickLabel({
   }, [container, axisId, plotY]);
   return (
     <span
-      className="whitespace-nowrap text-chart-label text-2xs tabular-nums"
+      className="whitespace-nowrap text-chart-label text-xs tabular-nums"
       ref={ref}
       style={{ color, transition: "opacity 0.4s ease-in-out" }}
     >
