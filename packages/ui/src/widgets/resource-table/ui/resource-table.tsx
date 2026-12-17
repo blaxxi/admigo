@@ -44,6 +44,7 @@ import { useColumnLayout } from "../model/use-column-layout";
 import { treeRows } from "../model/tree";
 import { useCellEditing } from "../model/use-cell-editing";
 import { visibleColumns } from "../model/use-table-model";
+import { searchParam } from "../model/searchable";
 import type { TableModel } from "../model/use-table-model";
 import { ACTIONS_PX, HOVER_QUERY, leadWidth } from "../model/grid";
 import { Grid } from "./grid";
@@ -317,6 +318,7 @@ function DroppedNotice({ model }: { readonly model: TableModel }): ReactElement 
   const { t } = useTranslation();
   const { state } = model;
   if (state.dropped.length === 0) return null;
+  const searchKey = searchParam(model.resource, state.query, undefined);
   return (
     <div
       role="status"
@@ -327,7 +329,9 @@ function DroppedNotice({ model }: { readonly model: TableModel }): ReactElement 
         {t(($) => $.list.dropped.description, {
           params: state.dropped
             .map((param) =>
-              droppedName(model, param, (field) => t(($) => $.list.droppedFilter, { field })),
+              param === searchKey
+                ? t(($) => $.list.droppedSearch)
+                : droppedName(model, param, (field) => t(($) => $.list.droppedFilter, { field })),
             )
             .join(", "),
         })}

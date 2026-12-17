@@ -1,10 +1,12 @@
 import type { AdminResource, Query } from "@admigo/core";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { omit } from "es-toolkit/object";
 import { useCallback, useMemo } from "react";
 import { defaultQuery, routeSearch } from "@/entities/resource";
 import { unboundedFields, UI_PARAMS, useSettings } from "@/shared/config";
 import { useFormat } from "@/shared/i18n";
 import { expandWithinSearch, foldWithinSearch, markWithin, withinOrigins } from "@/shared/lib";
+import { searchable, searchParam } from "./searchable";
 
 export interface ListState {
   readonly query: Query;
@@ -32,7 +34,10 @@ export function useListState(
     for (const key of UI_PARAMS) params.delete(key);
     const parsed = resource.parseQuery(params, options);
     markWithin(parsed.query.filters, search, resource.def, prefix);
-    return parsed;
+    if (parsed.query.search === undefined || searchable(resource)) return parsed;
+    const query = omit(parsed.query, ["search"]);
+    const key = searchParam(resource, query, options);
+    return { query, dropped: key === undefined ? parsed.dropped : [...parsed.dropped, key] };
   }, [resource, searchStr, options, timeZone, prefix]);
 
   const paramsFor = useCallback(

@@ -273,6 +273,7 @@ export default {
       action: "Dismiss",
     },
     droppedFilter: "{field} filter",
+    droppedSearch: "search",
     search: "Search {resource}",
     viewModified: "Modified",
     newRecord: "New {item}",

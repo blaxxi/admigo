@@ -220,6 +220,7 @@ export type AdmigoMessages = {
     readonly refreshFailedAt: string;
     readonly dropped: CopyWithAction;
     readonly droppedFilter: string;
+    readonly droppedSearch: string;
     readonly search: string;
     readonly viewModified: string;
     readonly moreFilters: string;

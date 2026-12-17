@@ -24,19 +24,13 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/shadcn";
 import type { ListState } from "../model/use-list-state";
+import { searchable } from "../model/searchable";
 
 const SURFACE: LabelSurface = "list";
 
 const SEARCH_WAIT_MS = 250;
 const SEARCH_KEY = "/";
 const ESCAPE = "Escape";
-
-export function searchable(resource: AdminResource): boolean {
-  return (
-    resource.capabilities().search &&
-    (resource.def.search === true || resource.def.globalSearch !== undefined)
-  );
-}
 
 export function ListSearch({
   resource,
