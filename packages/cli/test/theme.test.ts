@@ -18,10 +18,11 @@ const OWN_LAYOUT = "export function Layout() {\n  return null;\n}\n";
 const SITES = fileURLToPath(new URL("fixtures/sites/", import.meta.url));
 const PLAIN_SITE = join(SITES, "plain");
 const BARE_SITE = join(SITES, "bare");
+const TEAL = "oklch(0.53 0.09 195)";
 const DEMOS = [
-  ["../../../examples/lumen-store/admin", "linen", "sidebar"],
-  ["../../../examples/teamflow/admin", "graphite", "rail"],
-  ["../../../examples/fleetwatch/admin", "field", "top"],
+  ["../../../examples/lumen-store/admin", "linen", "sidebar", undefined],
+  ["../../../examples/teamflow/admin", "graphite", "rail", TEAL],
+  ["../../../examples/fleetwatch/admin", "field", "top", undefined],
 ] as const;
 
 function presetChoice(id: string) {
@@ -423,13 +424,13 @@ describe("doctor theme check", () => {
 describe("demos", () => {
   it.each(DEMOS)(
     "should_use_cli_output_when_reading_demo_theme_and_layout (%s)",
-    async (path, id, shell) => {
+    async (path, id, shell, accent) => {
       const directory = new URL(`${path}/`, import.meta.url).pathname;
 
       const css = await read(directory, THEME_FILE);
       const layout = await read(directory, LAYOUT_FILE);
 
-      expect(readChoice(css)).toEqual(presetChoice(id));
+      expect(readChoice(css)).toEqual({ ...presetChoice(id), ...(accent && { accent }) });
       expect(await shellOf(layout)).toBe(shell);
       expect(layout.replace(/\s+/g, "")).toBe((await layoutText(shell)).replace(/\s+/g, ""));
     },
