@@ -58,6 +58,7 @@ const LOOKS = {
 } as const;
 
 const SHEET_HEAD = "sticky top-0 z-10 bg-background";
+const OPENABLE = "outline-none focus-visible:focus-inset";
 const CELL_BORDER = "border-e last:border-e-0";
 
 export function ReadTable<Row>({
@@ -106,8 +107,19 @@ export function ReadTable<Row>({
               key={key}
               data-active={activeKey !== undefined && activeKey === key ? "" : undefined}
               data-row-status={rowStatus?.(row)}
+              tabIndex={onRowClick === undefined ? undefined : 0}
               onClick={onRowClick === undefined ? undefined : () => onRowClick(row)}
-              className={style.row}
+              onKeyDown={
+                onRowClick === undefined
+                  ? undefined
+                  : (event) => {
+                      if (event.target !== event.currentTarget) return;
+                      if (event.key !== "Enter" && event.key !== " ") return;
+                      event.preventDefault();
+                      onRowClick(row);
+                    }
+              }
+              className={cn(style.row, onRowClick !== undefined && OPENABLE)}
             >
               {columns.map((column) => (
                 <td
