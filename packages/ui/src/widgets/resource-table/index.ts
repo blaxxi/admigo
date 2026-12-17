@@ -3,6 +3,7 @@ export type { ListState } from "./model/use-list-state";
 export { useTableModel, visibleColumns } from "./model/use-table-model";
 export type { TableModel } from "./model/use-table-model";
 export { ResourceTable } from "./ui/resource-table";
+export { useListErrorText } from "./ui/list-error";
 export { BulkBar } from "./ui/display-menu";
 export type { LayoutChoice } from "./ui/view-switcher";
 export { useLayoutHotkeys } from "./ui/view-switcher";

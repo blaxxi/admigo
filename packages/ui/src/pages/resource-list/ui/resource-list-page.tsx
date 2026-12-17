@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import type { ComponentType, ReactElement } from "react";
-import { firstPage, listQuery, rememberList } from "@/entities/resource";
+import { defaultQuery, firstPage, listQuery, rememberList } from "@/entities/resource";
 import { useRememberRecord } from "@/features/search-global";
 import { useAdmin } from "@/shared/api";
 import { useSettings } from "@/shared/config";
@@ -194,6 +194,7 @@ function ListContent({ resource }: { readonly resource: AdminResource }): ReactE
               query={query}
               field={board}
               facts={facts}
+              onReset={() => state.setQuery(defaultQuery(def), { replace: true })}
               {...active}
               {...(opening.linked
                 ? { onOpen: opening.openAt }

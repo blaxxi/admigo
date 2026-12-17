@@ -209,6 +209,28 @@ describe("resource board", () => {
     expect(heightOf(retry.element())).toBeLessThan(LINE_PX);
   });
 
+  it("should_offer_reset_view_instead_of_retry_when_the_view_is_rejected", async () => {
+    const data = store();
+    const rejecting = http.get(`${LUMEN_BASE_URL}/${PRODUCTS}`, ({ request }) =>
+      new URL(request.url).searchParams.get("sort") === "name"
+        ? HttpResponse.json({ message: "Sort is not allowed." }, { status: 422 })
+        : undefined,
+    );
+    const { screen } = await renderShell(`/${PRODUCTS}?board=status&s=name`, {
+      admin: boardAdmin(data, [rejecting]),
+      statuses: STATUSES,
+    });
+
+    await expect
+      .poll(() => column("Draft").textContent)
+      .toContain("This view’s filters or sort can’t be applied here.");
+    expect(screen.getByRole("button", { name: "Try again" }).elements()).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole("button", { name: "Reset view" }).first());
+
+    await expect.poll(() => titles("Draft")).toEqual([expect.stringContaining("Wall sconce")]);
+  });
+
   it("should_keep_columns_readable_and_wrap_long_titles", async () => {
     const data = store();
     data.rows[0] = product(1, { name: LONG_NAME, status: "active" });
