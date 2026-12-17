@@ -2617,7 +2617,28 @@ export const FIXTURES: readonly Fixture[] = [
       '<section><span>Pending</span><button aria-label="Pending 22"><span aria-hidden="true">22</span></button><span>Show these orders</span><nav aria-label="Pages"><a href="?p=2">2</a></nav><a href="/orders/22">#22</a><button>Show 22 more</button></section>',
     ),
   },
+  {
+    rule: "table.header-icon",
+    when: "every column header puts a field icon before its label",
+    defects: [],
+    bad: headerTable([
+      `<th><button>${icon(SVG_PATH_A, 14)}Customer</button></th>`,
+      `<th><button>${icon(SVG_PATH_B, 14)}Status</button></th>`,
+    ]),
+    good: headerTable([
+      `<th aria-sort="ascending"><button>Customer${icon(SVG_PATH_A, 12)}</button></th>`,
+      `<th><button>Status<span style="opacity:0">${icon(SVG_PATH_A, 12)}</span></button><button aria-label="Filter status">${icon(SVG_PATH_C, 14)}</button></th>`,
+    ]),
+  },
 ];
+
+function headerTable(heads: readonly string[]): string {
+  const cells = heads.map(() => "<td>Value</td>").join("");
+  return documentOf(
+    `<main><table style="width:100%"><thead><tr>${heads.join("")}</tr></thead><tbody><tr>${cells}</tr><tr>${cells}</tr></tbody></table></main>`,
+    "th button{display:inline-flex;align-items:center;gap:6px;border:0;background:none}",
+  );
+}
 
 function scrollFixture(scrollerStyle: string, headStyle: string): string {
   return documentOf(scrollingList(scrollerStyle, headStyle));

@@ -366,8 +366,41 @@ function dividerTouch(lint: Lint): void {
   }
 }
 
+const HEADER_CONTROLS = "button, a[href], [role=button], [role=link]";
+const HEADER_INPUTS = "input, [role=checkbox], [role=switch]";
+const SORTED = new Set(["ascending", "descending"]);
+
+function controlIcon(icon: Element, head: Element): boolean {
+  if (icon.closest(HEADER_INPUTS) !== null) return true;
+  const control = icon.closest(HEADER_CONTROLS);
+  return control !== null && head.contains(control) && visibleText(control) === "";
+}
+
+function headerIcon(lint: Lint): void {
+  const { ignore } = lint.context.selectors;
+  for (const table of topTables(lint))
+    for (const head of headerCells(table)) {
+      const icons = [...head.querySelectorAll("svg, img")].filter(
+        (icon) => icon.parentElement?.closest("svg") == null && isShown(icon, ignore),
+      );
+      const decorative = icons.filter((icon) => !controlIcon(icon, head));
+      const allowed = SORTED.has(head.getAttribute("aria-sort") ?? "") ? 1 : 0;
+      const icon = decorative[0];
+      if (decorative.length > allowed && icon !== undefined) {
+        const label = visibleText(head);
+        lint.report(
+          "table.header-icon",
+          icon,
+          `The "${label}" header shows a decorative icon; show icons only for the active sort`,
+          { label },
+        );
+      }
+    }
+}
+
 export const TABLE_RULES: Readonly<Record<string, Rule>> = {
   "table.header-fit": headerFit,
+  "table.header-icon": headerIcon,
   "divider.text-touch": dividerTouch,
   "table.truncated-cell": truncatedCells,
   "table.column-slack": columnSlack,

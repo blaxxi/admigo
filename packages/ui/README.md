@@ -3127,7 +3127,7 @@ const rating = defineKind({
 | `parse`    | turns a stored value into yours; a value it rejects falls back to the plain value         |
 | `text`     | the value as words: ⌘K, filter chips, the error fallback and the `text` prop for aria     |
 | `match`    | detects the kind from field metadata (`type`, `format`, `name`, constraints)              |
-| `icon`     | a component for the field icon in column headers and the filter menu                      |
+| `icon`     | a component for the field icon in the filter menu                                         |
 | `cell`     | compact value in lists, cards and the phone list; `value` overrides it in record facts    |
 | `input`    | the form and inline editor control; works with react-hook-form through `value`/`onChange` |
 | `validate` | a message when the value is wrong, shown under the field                                  |

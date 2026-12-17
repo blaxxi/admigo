@@ -39,6 +39,14 @@ the whole imported `listing` into the override.
 direction (`sortDirection: "desc"`), so the menus never offer a sort the API
 ignores.
 
+**Column headers are labels, not icons.** A header shows its label alone; an
+arrow appears for the active sort, and on hover or keyboard focus where the
+column sorts. The header itself is the button that opens Sort and Hide, so
+both stay one Tab away. A field icon (a kind's `icon`) belongs in the filter
+menu, never before a header label. Good: "Customer" with a down arrow while
+sorted. Bad: a custom header cell with an icon before every label, which
+fails `table.header-icon` in `admigo check ui`.
+
 **Filter by what the API offers.** A filterable field with an `options` source
 filters by those choices: `options: { kind: "operation", operationId:
 "price-lists.index", path: "data", valueField: "id", labelField: "title",

@@ -70,10 +70,16 @@ describe("field kind formatting context", () => {
     ).not.toBe("");
   });
 
-  it("should_show_the_kind_icon_in_the_column_header", async () => {
-    await renderShell("/products", { admin: catalog(), kinds: [rating] });
+  it("should_show_the_kind_icon_in_the_filter_menu_and_not_the_column_header", async () => {
+    const { screen } = await renderShell("/products", { admin: catalog(), kinds: [rating] });
+    await expect.element(screen.getByRole("columnheader", { name: /^Rating/ })).toBeVisible();
 
-    await expect.poll(() => document.querySelector('th [data-slot="star-icon"]')).not.toBeNull();
+    await screen.getByRole("button", { name: "Filter" }).click();
+
+    await expect
+      .poll(() => document.querySelector('[role="option"] [data-slot="star-icon"]'))
+      .not.toBeNull();
+    expect(document.querySelector('th [data-slot="star-icon"]')).toBeNull();
   });
 
   it("should_replace_the_built_in_money_cell_when_a_kind_reuses_its_name", async () => {

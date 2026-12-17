@@ -46,16 +46,12 @@ describe("Lumen rating kind", () => {
     await expect.element(screen.getByRole("img", { name: "4 stars" })).toBeVisible();
   });
 
-  it("should_mark_the_rating_column_with_a_star_icon", async () => {
-    await renderShell("/products", { admin: catalog(4), kinds: [rating] });
+  it("should_label_the_rating_column_without_a_star_icon", async () => {
+    const { screen } = await renderShell("/products", { admin: catalog(4), kinds: [rating] });
+    const header = screen.getByRole("columnheader", { name: /^Rating/ });
+    await expect.element(header).toBeVisible();
 
-    await expect
-      .poll(() =>
-        [...document.querySelectorAll("th")]
-          .find((header) => header.textContent === "Rating")
-          ?.querySelector('svg path[d^="M8 1.6"]'),
-      )
-      .toBeTruthy();
+    expect(header.element().querySelector('svg path[d^="M8 1.6"]')).toBeNull();
   });
 
   it("should_pick_clear_and_step_stars_in_the_form", async () => {

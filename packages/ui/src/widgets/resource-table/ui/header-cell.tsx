@@ -10,7 +10,7 @@ import { cn } from "cn";
 import { useRef } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { FieldIcon, KIND_LIMITS } from "@/entities/resource";
+import { KIND_LIMITS } from "@/entities/resource";
 import { useSettings } from "@/shared/config";
 import { useFormat } from "@/shared/i18n";
 import {
@@ -102,7 +102,6 @@ export function HeaderCell({
   );
   const heading = (
     <>
-      {quiet ? null : <FieldIcon field={column.field} resource={resource} />}
       <span
         data-slot="header-label"
         className={cn("whitespace-nowrap", end && "text-end", quiet && "sr-only")}

@@ -147,6 +147,14 @@ describe("built-in components under the visual checks", () => {
     expect(found).toEqual([]);
   });
 
+  it("should_show_no_icon_in_an_unsorted_header_when_a_list_opens", async () => {
+    await renderShell("/orders", { handlers: orderHandlers() });
+
+    const found = await findings("list", "table.header-icon", "tbody tr");
+
+    expect(found).toEqual([]);
+  });
+
   it("should_keep_the_card_scale_when_a_feed_has_no_records", async () => {
     await renderShell("/comments", { admin: teamflowAdmin({}), views: {} });
 

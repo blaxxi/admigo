@@ -265,6 +265,7 @@ export const RULES = {
   "table.cell-edge": "Header and body cells of a column start at different edges",
   "table.double-truncation": "A cell cuts both its value and its secondary line",
   "table.header-fit": "A column header wraps to a second line or is cut with an ellipsis",
+  "table.header-icon": "A column header shows a decorative icon while it is not sorted",
   "divider.text-touch": "Text sits flush against a vertical divider",
   "table.row-actions": "Row actions shown on hover cover text in the row",
   "popup.width": "A popup is wider than its content needs",
@@ -429,6 +430,8 @@ export const FIXES: Readonly<Record<RuleId, string>> = {
     "Show one value per column: move identifiers and categories to their own columns and keep at most one short secondary field, which drops out while the value is cut.",
   "table.header-fit":
     "Keep headers on one line; give the column at least its header width and hide low-priority columns instead.",
+  "table.header-icon":
+    "Show a header as its label alone; an icon appears only for the active sort direction or as an icon-only control such as a filter button.",
   "divider.text-touch":
     "Pad both sides of every column divider and put the padding on a wrapper you own, not on user content.",
   "table.row-actions":
@@ -547,6 +550,7 @@ export const BLOCKING_RULES: ReadonlySet<string> = new Set([
   "nav.orphan-page",
   "record.section-order",
   "content.enum-alarm",
+  "table.header-icon",
   "content.dangling-separator",
 ]);
 
