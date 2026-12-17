@@ -363,6 +363,19 @@ describe("metrics band", () => {
     expect(button?.height).toBeGreaterThanOrEqual(CONTROL_MIN_PX);
   });
 
+  it("should_name_a_filter_tile_button_by_its_label_and_count_and_describe_it_by_its_hint", async () => {
+    const traffic: Traffic = { urls: [] };
+    const { screen } = await renderShell("/orders", {
+      admin: setup(traffic),
+      statuses: STATUSES,
+      metrics: { orders: [{ kind: "filter", label: "Pending", filters: [PENDING_FILTER] }] },
+    });
+
+    const button = screen.getByRole("button", { name: `Pending ${PENDING}` });
+    await expect.element(button).toBeVisible();
+    await expect.element(button).toHaveAccessibleDescription("Show these orders");
+  });
+
   it("should_leave_out_a_sparkline_that_has_a_single_day_of_activity", async () => {
     const traffic: Traffic = { urls: [] };
     await renderShell("/orders", { admin: setup(traffic), statuses: STATUSES });
