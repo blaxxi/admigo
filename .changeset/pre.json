@@ -17,15 +17,25 @@
     "check-ui-one-count",
     "doctor-site-icons-answer",
     "event-date-columns",
+    "file-picker-drop-zone",
     "image-items-show-pictures",
     "laravel-operator-filters",
     "laravel-session-root",
+    "list-dead-ends",
+    "list-polish",
     "mcp-registry-name",
     "nested-item-operations",
+    "off-path-lifecycle",
+    "page-color-scheme",
+    "pictures-everywhere",
     "plans-last-an-hour",
+    "quiet-table-headers",
     "reads-never-destructive",
     "strict-record-layouts",
     "title-echo-columns",
-    "upgrade-leaves-local-builds"
+    "touch-field-text",
+    "twelve-pixel-text",
+    "upgrade-leaves-local-builds",
+    "vite-dev-server-fix"
   ]
 }

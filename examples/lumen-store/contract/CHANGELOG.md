@@ -1,5 +1,12 @@
 # lumen-store-contract
 
+## 0.0.1-beta.2
+
+### Patch Changes
+
+- Updated dependencies [224a4c7]
+  - @admigo/core@1.0.0-beta.3
+
 ## 0.0.1-beta.1
 
 ### Patch Changes
