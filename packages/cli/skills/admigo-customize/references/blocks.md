@@ -64,7 +64,10 @@ polarity="down-good" />`. Bad: rebuilding a metric widget to change its number.
    takes `renderItem`, every view takes `query`, `onOpen` and `empty`, and
    `Chart` takes `tooltip`, `legend` and `axis`.
    Good: a `custom` tile that renders your own markup inside the band. Bad:
-   copying the whole band to add one tile.
+   copying the whole band to add one tile. A clickable number in custom
+   markup is named by what it counts (`aria-label="Pending 22"`, the hint as
+   its description); a button a screen reader announces as just "22" fails
+   `name.bare-number` in `admigo check ui`.
 4. **Field kinds.** A new kind of value (a rating, a priority, a SKU with a
    barcode) is registered once with `defineKind` and passed as
    `<AdmigoApp kinds={[...]} />`; it then renders in every table, card, fact,
