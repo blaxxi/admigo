@@ -17,7 +17,7 @@ export type LabelWidth = (text: string) => number;
 export function useLabelWidth(): LabelWidth {
   const fonts = useFontsLoaded();
   return useMemo(() => {
-    const font = `${themeFont("--admigo-text-2xs", "11px")} ${themeFont("--admigo-font-sans", "sans-serif")}`;
+    const font = `${themeFont("--admigo-text-xs", "12px")} ${themeFont("--admigo-font-sans", "sans-serif")}`;
     return (text: string) => Math.ceil(textWidth({ text, font, tabular: true }, fonts));
   }, [fonts]);
 }

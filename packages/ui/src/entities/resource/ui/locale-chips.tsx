@@ -68,7 +68,7 @@ export function LocaleChips({
           data-filled={state.filled}
           data-state-mark={stateOf(state)}
           data-invalid={invalid?.has(state.locale) === true || undefined}
-          className="h-7 gap-1 rounded-sm px-1.5 font-mono text-2xs text-text-secondary transition-colors duration-instant hover:bg-fill-subtle aria-pressed:bg-fill aria-pressed:text-text-strong data-invalid:text-destructive"
+          className="h-7 gap-1 rounded-sm px-1.5 font-mono text-xs text-text-secondary transition-colors duration-instant hover:bg-fill-subtle aria-pressed:bg-fill aria-pressed:text-text-strong data-invalid:text-destructive"
         >
           {state.locale.toUpperCase()}
           <span aria-hidden className={cn("size-1.5 rounded-[50%]", DOTS[stateOf(state)])} />

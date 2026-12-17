@@ -1,4 +1,5 @@
-const FONT_SIZES = new Set([11, 12, 13, 14, 16, 18, 20, 28]);
+const FONT_SIZES = new Set([12, 13, 14, 16, 18, 20, 28]);
+const KEYBOARD_HINT_SIZE = 11;
 const WEIGHTS = new Set(["400", "500", "600"]);
 const RADII = new Set(["0px", "2px", "3px", "4px", "6px", "8px", "12px", "50%"]);
 const SPACING = new Set([0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32]);
@@ -53,7 +54,9 @@ export function scaleFindings(root: Element): Finding[] {
     const style = getComputedStyle(element);
     if (ownText(element)) {
       const size = pixels(style.fontSize);
-      if (!FONT_SIZES.has(size)) {
+      const hint =
+        size === KEYBOARD_HINT_SIZE && element.closest("kbd, [data-slot=avatar]") !== null;
+      if (!FONT_SIZES.has(size) && !hint) {
         findings.push({ gate: "G3", element: describe(element), detail: `font ${size}px` });
       }
       if (!WEIGHTS.has(style.fontWeight)) {

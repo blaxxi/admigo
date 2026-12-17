@@ -497,6 +497,26 @@ function scaleTitle(lint: Lint): void {
   }
 }
 
+const EXEMPT_TEXT = "kbd, [data-slot=kbd], [data-slot=avatar]";
+const SMALLEST_TEXT = 12;
+
+function smallText(lint: Lint): void {
+  const seen = new Set<Element>();
+  for (const node of textNodes(lint.root, lint.context.selectors.ignore)) {
+    const parent = node.parentElement;
+    if (parent === null || seen.has(parent) || parent.closest(EXEMPT_TEXT) !== null) continue;
+    seen.add(parent);
+    const size = fontSize(parent);
+    if (size < SMALLEST_TEXT - 0.25)
+      lint.report(
+        "scale.small-text",
+        parent,
+        `Text is ${size}px; only keyboard hints and avatar initials may go below ${SMALLEST_TEXT}px`,
+        { fontSize: size, text: node.data.trim().slice(0, 40) },
+      );
+  }
+}
+
 function scaleNumber(lint: Lint): void {
   const { context } = lint;
   const { numberMax, heroMax } = context.thresholds;
@@ -991,6 +1011,7 @@ export const STYLE_RULES: Readonly<Record<string, Rule>> = {
   "scale.icon": scaleIcon,
   "scale.card-padding": scaleCardPadding,
   "scale.title": scaleTitle,
+  "scale.small-text": smallText,
   "scale.number": scaleNumber,
   "scale.tab": scaleTab,
   "table.vertical-dividers": verticalDividers,

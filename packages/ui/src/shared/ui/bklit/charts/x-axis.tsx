@@ -85,7 +85,7 @@ const XAxisLabel = memo(function XAxisLabel({
       }}
     >
       <span
-        className="whitespace-nowrap text-chart-label text-2xs tabular-nums"
+        className="whitespace-nowrap text-chart-label text-xs tabular-nums"
         style={{
           opacity,
           transition: "opacity 0.4s ease-in-out",

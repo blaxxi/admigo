@@ -82,7 +82,7 @@ function PendingTile({
         />
       )}
       <div className="relative mt-auto flex flex-col gap-1 bg-background/85 p-1.5">
-        <p id={label} className="truncate text-2xs text-text-strong" title={item.name}>
+        <p id={label} className="truncate text-xs text-text-strong" title={item.name}>
           {failed
             ? t(($) => $.gallery.failed, { name: item.name })
             : t(($) => $.gallery.uploading, { name: item.name })}

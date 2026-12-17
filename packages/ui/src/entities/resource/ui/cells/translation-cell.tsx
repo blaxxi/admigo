@@ -52,7 +52,7 @@ export function TranslationCell({
       {shown.fallback ? (
         <span
           aria-hidden
-          className="shrink-0 rounded-sm bg-fill-subtle px-1 font-mono text-2xs text-text-tertiary"
+          className="shrink-0 rounded-sm bg-fill-subtle px-1 font-mono text-xs text-text-tertiary"
         >
           {shown.locale.toUpperCase()}
         </span>
@@ -102,7 +102,7 @@ export function MatchedLocale({
       <span className="sr-only">
         {t(($) => $.content.matched, { language: name(match.locale) })}
       </span>
-      <span className="shrink-0 rounded-sm bg-fill-subtle px-1 font-mono text-2xs">
+      <span className="shrink-0 rounded-sm bg-fill-subtle px-1 font-mono text-xs">
         {match.locale.toUpperCase()}
       </span>
       <span className={compact ? "sr-only" : "truncate"}>{match.text}</span>

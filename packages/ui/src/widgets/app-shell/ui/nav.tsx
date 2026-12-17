@@ -29,7 +29,7 @@ import { HomeRow, HubRow } from "./nav-hub";
 
 function SectionLabel({ children }: { readonly children: ReactNode }): ReactElement {
   return (
-    <p className="flex h-6 items-end px-2 pb-1 text-2xs font-medium text-text-tertiary">
+    <p className="flex h-6 items-end px-2 pb-1 text-xs font-medium text-text-tertiary">
       {children}
     </p>
   );
@@ -84,7 +84,7 @@ function GroupLabel({
           : t(($) => $.shell.showGroup, { group: name })
       }
       onClick={onToggle}
-      className="group/label flex h-7 w-full cursor-pointer items-end gap-1 rounded-sm px-2 pb-1 text-start text-2xs font-medium text-text-tertiary outline-none transition-colors duration-instant hover:text-text-secondary focus-visible:focus-inset"
+      className="group/label flex h-7 w-full cursor-pointer items-end gap-1 rounded-sm px-2 pb-1 text-start text-xs font-medium text-text-tertiary outline-none transition-colors duration-instant hover:text-text-secondary focus-visible:focus-inset"
     >
       <span className="truncate">{name}</span>
       <HugeiconsIcon

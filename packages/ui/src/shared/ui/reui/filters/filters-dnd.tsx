@@ -297,7 +297,7 @@ function startDrag(
     badgeEl.setAttribute("data-slot", "filters-drag-copy");
     badgeEl.className =
       "bg-primary text-primary-foreground absolute -end-1.5 -top-1.5 flex " +
-      "size-4 items-center justify-center rounded-full text-[10px] leading-none";
+      "size-4 items-center justify-center rounded-full text-xs leading-none";
     badgeEl.textContent = "+";
     badgeEl.hidden = !copy;
     carryEl.appendChild(badgeEl);

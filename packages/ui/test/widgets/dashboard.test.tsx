@@ -365,7 +365,7 @@ describe("dashboard", () => {
           const label = tick.getBoundingClientRect();
           expect(label.right).toBeLessThanOrEqual(edge.right + EDGE_SLACK);
           expect(label.top).toBeGreaterThanOrEqual(box.top - EDGE_SLACK);
-          expect(getComputedStyle(tick).fontSize).toBe("11px");
+          expect(getComputedStyle(tick).fontSize).toBe("12px");
         }
       }
     },

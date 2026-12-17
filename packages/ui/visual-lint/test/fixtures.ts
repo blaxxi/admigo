@@ -2630,6 +2630,15 @@ export const FIXTURES: readonly Fixture[] = [
       `<th><button>Status<span style="opacity:0">${icon(SVG_PATH_A, 12)}</span></button><button aria-label="Filter status">${icon(SVG_PATH_C, 14)}</button></th>`,
     ]),
   },
+  {
+    rule: "scale.small-text",
+    when: "a caption is set at 11px outside a keyboard hint",
+    defects: [],
+    bad: documentOf('<main><p>Orders</p><span style="font-size:11px">3 more</span></main>'),
+    good: documentOf(
+      `<main><p>Orders</p><span style="font-size:12px">3 more</span><kbd style="font-size:11px">⌘ K</kbd><span data-slot="kbd" style="font-size:11px">Esc</span><span data-slot="avatar" aria-hidden="true" style="display:inline-flex;width:16px;height:16px;border-radius:50%;background:#eee;font-size:11px">W</span><span style="${SCREEN_READER_ONLY};font-size:10px">Hidden</span></main>`,
+    ),
+  },
 ];
 
 function headerTable(heads: readonly string[]): string {

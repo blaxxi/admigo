@@ -185,7 +185,7 @@ function Numbered({ entry }: { readonly entry: Entry }): ReactElement {
     <li data-slot="object-item" className="flex gap-3 py-2.5 first:pt-0 last:pb-0">
       <span
         data-slot="object-marker"
-        className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-fill font-mono text-2xs text-text-secondary tabular-nums"
+        className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-fill font-mono text-xs text-text-secondary tabular-nums"
       >
         {entry.face.marker}
       </span>

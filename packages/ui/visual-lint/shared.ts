@@ -227,6 +227,7 @@ export const RULES = {
   "scale.icon": "Icon size outside the scale",
   "scale.card-padding": "Card padding outside the scale",
   "scale.title": "Heading or text larger than the scale allows",
+  "scale.small-text": "Text outside a keyboard hint or avatar initial is smaller than 12px",
   "scale.number": "KPI value larger than the scale allows",
   "scale.tab": "Tab label larger than the scale allows",
   "scroll.page": "The page body scrolls",
@@ -369,6 +370,8 @@ export const FIXES: Readonly<Record<RuleId, string>> = {
   "scale.card-padding":
     "Keep card padding at 12–16px; use the spacing tokens instead of larger padding.",
   "scale.title": "Keep headings at 20px or less on list and record pages; use the type scale.",
+  "scale.small-text":
+    "Keep text at 12px (`text-xs`) or more; 11px (`text-2xs`) is only for keyboard hints in a `kbd` and the initials of a 16px or 20px avatar.",
   "scale.number": "Keep key numbers at 28px or less (36px for one dashboard hero value).",
   "scale.tab": "Keep tab labels at 14px or less; do not enlarge the view tabs.",
   "scroll.page":
@@ -551,6 +554,7 @@ export const BLOCKING_RULES: ReadonlySet<string> = new Set([
   "record.section-order",
   "content.enum-alarm",
   "table.header-icon",
+  "scale.small-text",
   "content.dangling-separator",
 ]);
 

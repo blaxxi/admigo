@@ -67,7 +67,7 @@ export function TimelineHeader({
                     key={unit.getTime()}
                     data-slot="timeline-unit"
                     className={cn(
-                      "flex shrink-0 pb-1.5 text-2xs text-text-tertiary tabular-nums",
+                      "flex shrink-0 pb-1.5 text-xs text-text-tertiary tabular-nums",
                       hours ? "justify-start ps-1" : "justify-center",
                     )}
                     style={{ width: unitWidth }}
