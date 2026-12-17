@@ -25,6 +25,7 @@ import { useSettings } from "@/shared/config";
 import { useFormat, useLabel } from "@/shared/i18n";
 import { useNotify, useMediaQuery } from "@/shared/lib";
 import { CountBadge } from "@/shared/ui/data";
+import { useListErrorText } from "@/widgets/resource-table";
 import {
   Kanban,
   KanbanBoard,
@@ -68,6 +69,7 @@ export interface ResourceBoardProps {
   readonly facts: readonly BoardFact[];
   readonly activeId?: string;
   readonly onOpen?: (id: string) => void;
+  readonly onReset: () => void;
 }
 
 interface CardProps {
@@ -259,6 +261,40 @@ function Card({ resource, row, facts, movable, active, onOpen }: CardProps): Rea
   );
 }
 
+function ColumnError({
+  resource,
+  error,
+  onRetry,
+  onReset,
+}: {
+  readonly resource: AdminResource;
+  readonly error: unknown;
+  readonly onRetry: () => void;
+  readonly onReset: () => void;
+}): ReactElement {
+  const { t } = useTranslation();
+  const label = useLabel();
+  const { def } = resource;
+  const text = useListErrorText(error, label.resourceInline(def), (name) => {
+    const field = def.fields.find((candidate) => candidate.name === name);
+    return field === undefined ? undefined : label.field(def, field);
+  });
+  return (
+    <div className="flex flex-col items-start gap-1 px-2.5 py-2 text-sm text-text-secondary">
+      <p>{text.title}</p>
+      {text.description === undefined ? null : <p>{text.description}</p>}
+      <Button
+        variant="link"
+        size="xs"
+        className="h-auto px-0"
+        onClick={text.retryable ? onRetry : onReset}
+      >
+        {text.retryable ? t(($) => $.states.server.action) : t(($) => $.list.resetView)}
+      </Button>
+    </div>
+  );
+}
+
 function ColumnBody({
   resource,
   board,
@@ -266,6 +302,7 @@ function ColumnBody({
   facts,
   activeId,
   onOpen,
+  onReset,
   labelledBy,
 }: {
   readonly resource: AdminResource;
@@ -274,6 +311,7 @@ function ColumnBody({
   readonly facts: readonly BoardFact[];
   readonly activeId: string | undefined;
   readonly onOpen: ((id: string) => void) | undefined;
+  readonly onReset: () => void;
   readonly labelledBy: string;
 }): ReactElement {
   const { t } = useTranslation();
@@ -313,12 +351,12 @@ function ColumnBody({
           ))}
         </div>
       ) : column.error !== null && column.error !== undefined ? (
-        <p className="flex flex-col items-start gap-1 px-2.5 py-2 text-sm text-text-secondary">
-          {t(($) => $.list.loadFailed, { resource: label.resourceInline(def) })}
-          <Button variant="link" size="xs" className="h-auto px-0" onClick={board.retry}>
-            {t(($) => $.states.server.action)}
-          </Button>
-        </p>
+        <ColumnError
+          resource={resource}
+          error={column.error}
+          onRetry={board.retry}
+          onReset={onReset}
+        />
       ) : rows.length === 0 && arranged.folded === 0 ? (
         <div className="px-1.5 pb-1.5">
           <p
@@ -419,6 +457,7 @@ function ColumnView(props: {
   readonly facts: readonly BoardFact[];
   readonly activeId: string | undefined;
   readonly onOpen: ((id: string) => void) | undefined;
+  readonly onReset: () => void;
   readonly blocked: boolean;
 }): ReactElement {
   const { resource, field, column } = props;
@@ -507,6 +546,7 @@ export function ResourceBoard({
   facts,
   activeId,
   onOpen,
+  onReset,
 }: ResourceBoardProps): ReactElement {
   const { t } = useTranslation();
   const label = useLabel();
@@ -609,6 +649,7 @@ export function ResourceBoard({
               facts={facts}
               activeId={activeId}
               onOpen={onOpen}
+              onReset={onReset}
               blocked={dragging !== undefined && !canMove(field, dragging, column.key)}
             />
           ))}

@@ -41,23 +41,26 @@ function rejectedLabels(error: AdminError, fieldLabel: ListErrorProps["fieldLabe
   return [...new Set(labels)];
 }
 
-export function ListError({
-  error,
-  resourceLabel,
-  fieldLabel,
-  onRetry,
-  onReset,
-}: ListErrorProps): ReactElement {
+export interface ListErrorText {
+  readonly title: string;
+  readonly description: string | undefined;
+  readonly retryable: boolean;
+}
+
+export function useListErrorText(
+  error: unknown,
+  resourceLabel: string,
+  fieldLabel: ListErrorProps["fieldLabel"],
+): ListErrorText {
   const { t } = useTranslation();
   const format = useFormat();
+  const loadFailed = t(($) => $.list.loadFailed, { resource: resourceLabel });
   if (!(error instanceof AdminError) || PAGE_STATES.has(error.kind)) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-6">
-        <ErrorState error={error} onRetry={onRetry} />
-      </div>
-    );
+    return { title: loadFailed, description: undefined, retryable: true };
   }
-  const order = error.code === BOUNDS_ORDER;
+  if (error.code === BOUNDS_ORDER) {
+    return { title: error.message, description: undefined, retryable: RETRYABLE.has(error.kind) };
+  }
   const labels = error.kind === "validation" ? rejectedLabels(error, fieldLabel) : [];
   const description =
     labels.length > 0
@@ -72,6 +75,25 @@ export function ListError({
           : error.kind === "conflict"
             ? t(($) => $.states.conflict.description)
             : t(($) => $.states.generic.description);
+  return { title: loadFailed, description, retryable: RETRYABLE.has(error.kind) };
+}
+
+export function ListError({
+  error,
+  resourceLabel,
+  fieldLabel,
+  onRetry,
+  onReset,
+}: ListErrorProps): ReactElement {
+  const { t } = useTranslation();
+  const text = useListErrorText(error, resourceLabel, fieldLabel);
+  if (!(error instanceof AdminError) || PAGE_STATES.has(error.kind)) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-6">
+        <ErrorState error={error} onRetry={onRetry} />
+      </div>
+    );
+  }
   return (
     <div data-slot="list-error" className="flex flex-1 items-center justify-center p-6">
       <Empty>
@@ -80,12 +102,14 @@ export function ListError({
             <HugeiconsIcon icon={Alert02Icon} strokeWidth={1.5} />
           </EmptyMedia>
           <EmptyTitle role="heading" aria-level={2}>
-            {order ? error.message : t(($) => $.list.loadFailed, { resource: resourceLabel })}
+            {text.title}
           </EmptyTitle>
-          {order ? null : <EmptyDescription>{description}</EmptyDescription>}
+          {text.description === undefined ? null : (
+            <EmptyDescription>{text.description}</EmptyDescription>
+          )}
         </EmptyHeader>
         <EmptyContent className="flex-row justify-center gap-2">
-          {RETRYABLE.has(error.kind) ? (
+          {text.retryable ? (
             <Button variant="outline" size="sm" onClick={onRetry}>
               {t(($) => $.states.server.action)}
             </Button>
