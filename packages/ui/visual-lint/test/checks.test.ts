@@ -187,6 +187,18 @@ describe("full page states", () => {
   });
 });
 
+describe("dashboard rows", () => {
+  it("should_not_report_data.media-without-picture_when_an_untitled_row_lists_a_comment_about_screenshots", async () => {
+    const row = documentOf(
+      '<main style="padding:16px"><section data-slot="dashboard-row" style="display:flex;gap:12px"><article style="padding:12px"><h3 style="margin:0">Recent comments</h3><ul><li>Added the screenshots from the review</li><li>Blocked on the API change</li></ul></article></section></main>',
+    );
+
+    const rules = await lintRules(browser, row, "data.media-without-picture");
+
+    expect(rules).not.toContain("data.media-without-picture");
+  });
+});
+
 describe("list error states", () => {
   function failedList(above: string): string {
     return documentOf(

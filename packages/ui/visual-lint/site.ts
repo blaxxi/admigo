@@ -1,3 +1,4 @@
+import { kebabCase } from "es-toolkit/string";
 import type { Violation } from "./shared.ts";
 
 export const CRAWL_RULES: readonly string[] = [
@@ -90,12 +91,26 @@ function resourceOf(path: string, baseUrl: string): string | undefined {
   return segment === undefined || segment === "" ? undefined : decodeURIComponent(segment);
 }
 
+function resourceNamer(site: SiteMap): (path: string) => string | undefined {
+  const bySegment = new Map(
+    site.resources.flatMap((resource) => [
+      [kebabCase(resource.name), resource.name],
+      [resource.name, resource.name],
+    ]),
+  );
+  return (path) => {
+    const segment = resourceOf(path, site.baseUrl);
+    return segment === undefined ? undefined : (bySegment.get(segment) ?? segment);
+  };
+}
+
 function finding(rule: string, route: string, message: string): SiteFinding {
   return { rule, route, message, selector: "", rect: NONE };
 }
 
 function menuFindings(site: SiteMap, byName: ReadonlyMap<string, ResourceShape>): SiteFinding[] {
-  const listed = new Set(site.menu.flatMap((path) => resourceOf(path, site.baseUrl) ?? []));
+  const nameOf = resourceNamer(site);
+  const listed = new Set(site.menu.flatMap((path) => nameOf(path) ?? []));
   return [...listed].flatMap((name) => {
     const resource = byName.get(name);
     if (resource === undefined) return [];
@@ -107,7 +122,7 @@ function menuFindings(site: SiteMap, byName: ReadonlyMap<string, ResourceShape>)
           `"${name}" belongs inside ${resource.parent === undefined ? "its parent" : `"${resource.parent}"`} but is a menu entry`,
         ),
       ];
-    const shape = site.routes.find((route) => resourceOf(route.path, site.baseUrl) === name);
+    const shape = site.routes.find((route) => nameOf(route.path) === name);
     if (GROUPED.has(resource.role) && shape?.wide?.table === true)
       return [
         finding(
@@ -121,9 +136,8 @@ function menuFindings(site: SiteMap, byName: ReadonlyMap<string, ResourceShape>)
 }
 
 function orphanFindings(site: SiteMap): SiteFinding[] {
-  const reached = new Set(
-    [...site.menu, ...site.links].flatMap((path) => resourceOf(path, site.baseUrl) ?? []),
-  );
+  const nameOf = resourceNamer(site);
+  const reached = new Set([...site.menu, ...site.links].flatMap((path) => nameOf(path) ?? []));
   return site.resources
     .filter(
       (resource) => resource.list && BROWSED.has(resource.role) && !reached.has(resource.name),

@@ -214,9 +214,11 @@ function duplicateColumn(lint: Lint): void {
 
 function mediaWithoutPicture(lint: Lint): void {
   for (const section of shownAll(lint.root, "section", lint.context.selectors.ignore)) {
-    const title = visibleText(section.querySelector(SECTION_TITLE) ?? section).trim();
+    const heading = section.querySelector(SECTION_TITLE);
     const items = section.querySelectorAll("li");
-    if (!PICTURE_TITLE.test(title) || items.length === 0) continue;
+    if (heading === null || items.length === 0) continue;
+    const title = visibleText(heading).trim();
+    if (!PICTURE_TITLE.test(title)) continue;
     if (section.querySelector("img") !== null) continue;
     lint.report(
       "data.media-without-picture",
