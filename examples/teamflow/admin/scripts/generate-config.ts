@@ -1,29 +1,30 @@
-import { readFileSync } from "node:fs";
-import { introspectPostgrest } from "@admigo/core/postgrest";
-import type { PostgrestIntrospectionOptions } from "@admigo/core/postgrest";
+import { fileURLToPath } from "node:url";
+import { defaults, init } from "@admigo/cli/operations";
 
-const FIXTURE = new URL(
-  "../../../../packages/core/test/fixtures/teamflow.postgrest.json",
-  import.meta.url,
-);
-const RESOURCES = new URL("../../postgrest.config.ts", import.meta.url);
-const REST_PATH = "/rest";
+const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
+const DIRECTORY = "examples/teamflow/admin";
+const API_PATH = "/rest";
+const ADMIN_URL = "http://localhost:5174";
 
-const { teamflowPostgrestResources } = (await import(RESOURCES.href)) as {
-  readonly teamflowPostgrestResources: PostgrestIntrospectionOptions["resources"];
-};
-const spec: unknown = JSON.parse(readFileSync(FIXTURE, "utf8"));
-const { config } = introspectPostgrest(spec, {
-  baseUrl: REST_PATH,
-  specUrl: `${REST_PATH}/`,
-  ...(teamflowPostgrestResources === undefined ? {} : { resources: teamflowPostgrestResources }),
-});
+const preset = defaults(DIRECTORY, API_PATH);
 
-process.stdout.write(
-  [
-    'import type { GeneratedConfig } from "@admigo/core";',
-    "",
-    `export const generated = ${JSON.stringify(config)} as const satisfies GeneratedConfig;`,
-    "",
-  ].join("\n"),
+await init(
+  {
+    cwd: ROOT,
+    dir: DIRECTORY,
+    refresh: true,
+    yes: true,
+    install: false,
+    source: "postgrest",
+    input: "packages/core/test/fixtures/teamflow.postgrest.json",
+    baseUrl: API_PATH,
+    recipe: "./examples/teamflow/admin/scripts/recipe.ts",
+    answers: {
+      audience: "Teamflow members managing projects, tasks and invitations",
+      auth: "bearer",
+      tenancy: "Each organization sees only its own rows, scoped by organization_id",
+      defaults: { ...preset.defaults, url: ADMIN_URL },
+    },
+  },
+  { log: (line) => process.stderr.write(`${line}\n`) },
 );

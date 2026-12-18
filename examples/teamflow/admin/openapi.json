@@ -1,0 +1,3558 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "",
+    "title": "standard public schema",
+    "version": "14.18"
+  },
+  "host": "localhost:8090",
+  "basePath": "/",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json",
+    "application/vnd.pgrst.object+json;nulls=stripped",
+    "application/vnd.pgrst.object+json",
+    "text/csv"
+  ],
+  "produces": [
+    "application/json",
+    "application/vnd.pgrst.object+json;nulls=stripped",
+    "application/vnd.pgrst.object+json",
+    "text/csv"
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "produces": [
+          "application/openapi+json",
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "OpenAPI description (this document)",
+        "tags": [
+          "Introspection"
+        ]
+      }
+    },
+    "/activity_log": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.actor_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.action"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.payload"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/activity_log"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "activity_log"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.activity_log"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "activity_log"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.actor_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.action"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.payload"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "activity_log"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.actor_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.action"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.payload"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.activity_log.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.activity_log"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "activity_log"
+        ]
+      }
+    },
+    "/comments": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.comments.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.task_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.author_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.body"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.updated_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/comments"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "comments"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.comments"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "comments"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.comments.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.task_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.author_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.body"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.updated_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "comments"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.comments.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.task_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.author_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.body"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.comments.updated_at"
+          },
+          {
+            "$ref": "#/parameters/body.comments"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "comments"
+        ]
+      }
+    },
+    "/invitations": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.invitations.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.email"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.token_hash"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.expires_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.invited_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.accepted_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.accepted_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/invitations"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "invitations"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.invitations"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "invitations"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.invitations.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.email"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.token_hash"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.expires_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.invited_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.accepted_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.accepted_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "invitations"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.invitations.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.email"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.token_hash"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.expires_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.invited_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.accepted_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.accepted_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.invitations.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.invitations"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/labels": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.labels.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.labels.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.labels.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.labels.color"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/labels"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "labels"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.labels"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "labels"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.labels.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.labels.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.labels.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.labels.color"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "labels"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.labels.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.labels.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.labels.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.labels.color"
+          },
+          {
+            "$ref": "#/parameters/body.labels"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "labels"
+        ]
+      }
+    },
+    "/memberships": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.memberships.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.memberships.user_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.memberships.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.memberships.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/memberships"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "memberships"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.memberships"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "memberships"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.memberships.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.memberships.user_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.memberships.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.memberships.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "memberships"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.memberships.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.memberships.user_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.memberships.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.memberships.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.memberships"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "memberships"
+        ]
+      }
+    },
+    "/monthly_usage": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.month"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.tasks_created"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.comments_created"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.transitions"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/monthly_usage"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "monthly_usage"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.monthly_usage"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "monthly_usage"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.month"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.tasks_created"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.comments_created"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.transitions"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "monthly_usage"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.month"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.tasks_created"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.comments_created"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.monthly_usage.transitions"
+          },
+          {
+            "$ref": "#/parameters/body.monthly_usage"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "monthly_usage"
+        ]
+      }
+    },
+    "/organizations": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.organizations.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.organizations.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.organizations.slug"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.organizations.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/organizations"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "organizations"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.organizations"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "organizations"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.organizations.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.organizations.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.organizations.slug"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.organizations.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "organizations"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.organizations.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.organizations.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.organizations.slug"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.organizations.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.organizations"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "organizations"
+        ]
+      }
+    },
+    "/profiles": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.profiles.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.avatar_url"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.locale"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.timezone"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.phones"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.socials"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/profiles"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "profiles"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.profiles"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "profiles"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.profiles.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.avatar_url"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.locale"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.timezone"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.phones"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.socials"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "profiles"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.profiles.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.avatar_url"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.locale"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.timezone"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.phones"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.socials"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.profiles"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/projects": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.projects.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.description"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.lead_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.starts_on"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.ends_on"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/projects"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "projects"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.projects"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "projects"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.projects.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.description"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.lead_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.starts_on"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.ends_on"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "projects"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.projects.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.description"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.lead_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.starts_on"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.ends_on"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.projects.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.projects"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/rpc/accept_invitation": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_token": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_token"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) accept_invitation"
+        ]
+      }
+    },
+    "/rpc/bulk_move_tasks": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_from_status": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_organization_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_task_ids": {
+                  "format": "uuid[]",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "p_to_status": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_task_ids",
+                "p_from_status",
+                "p_to_status"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) bulk_move_tasks"
+        ]
+      }
+    },
+    "/rpc/create_invitation": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_email": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expires_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_organization_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_role": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_organization_id",
+                "p_email",
+                "p_role"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) create_invitation"
+        ]
+      }
+    },
+    "/rpc/my_permissions": {
+      "get": {
+        "parameters": [
+          {
+            "format": "uuid",
+            "in": "query",
+            "name": "p_organization_id",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) my_permissions"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_organization_id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) my_permissions"
+        ]
+      }
+    },
+    "/rpc/organization_usage": {
+      "get": {
+        "parameters": [
+          {
+            "format": "date",
+            "in": "query",
+            "name": "p_month",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) organization_usage"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_month": {
+                  "format": "date",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) organization_usage"
+        ]
+      }
+    },
+    "/rpc/transition_task_status": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_expected_status": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_organization_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_status": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_task_id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_task_id",
+                "p_status"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) transition_task_status"
+        ]
+      }
+    },
+    "/rpc/usage_aggregates": {
+      "get": {
+        "parameters": [
+          {
+            "format": "uuid",
+            "in": "query",
+            "name": "p_organization_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "date",
+            "in": "query",
+            "name": "p_from",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "date",
+            "in": "query",
+            "name": "p_to",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) usage_aggregates"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_from": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "p_organization_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_to": {
+                  "format": "date",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_organization_id",
+                "p_from",
+                "p_to"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) usage_aggregates"
+        ]
+      }
+    },
+    "/subscriptions": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.plan"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.seats"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/subscriptions"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "subscriptions"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.subscriptions"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "subscriptions"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.plan"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.seats"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "subscriptions"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.plan"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.seats"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.subscriptions.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.subscriptions"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/task_labels": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.task_labels.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.task_labels.task_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.task_labels.label_id"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/task_labels"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "task_labels"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.task_labels"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "task_labels"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.task_labels.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.task_labels.task_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.task_labels.label_id"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "task_labels"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.task_labels.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.task_labels.task_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.task_labels.label_id"
+          },
+          {
+            "$ref": "#/parameters/body.task_labels"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "task_labels"
+        ]
+      }
+    },
+    "/tasks": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.tasks.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.project_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.title"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.description"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.priority"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.assignee_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.due_on"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.estimate"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.updated_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.completed_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/tasks"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "tasks"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.tasks"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "tasks"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.tasks.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.project_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.title"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.description"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.priority"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.assignee_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.due_on"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.estimate"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.updated_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.completed_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "tasks"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.tasks.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.organization_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.project_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.title"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.description"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.priority"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.assignee_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.due_on"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.estimate"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.updated_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.tasks.completed_at"
+          },
+          {
+            "$ref": "#/parameters/body.tasks"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "tasks"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "activity_log": {
+      "required": [
+        "id",
+        "organization_id",
+        "action",
+        "payload",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "int64",
+          "type": "integer"
+        },
+        "organization_id": {
+          "description": "Note:\nThis is a Foreign Key to `organizations.id`.<fk table='organizations' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "actor_id": {
+          "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "action": {
+          "format": "text",
+          "type": "string"
+        },
+        "payload": {
+          "format": "jsonb"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "comments": {
+      "required": [
+        "id",
+        "organization_id",
+        "task_id",
+        "author_id",
+        "body",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "id": {
+          "default": "gen_random_uuid()",
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "organization_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "task_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "author_id": {
+          "default": "private.user_id()",
+          "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "body": {
+          "format": "text",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "updated_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "invitations": {
+      "required": [
+        "id",
+        "organization_id",
+        "email",
+        "role",
+        "token_hash",
+        "status",
+        "expires_at",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "default": "gen_random_uuid()",
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "organization_id": {
+          "description": "Note:\nThis is a Foreign Key to `organizations.id`.<fk table='organizations' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "email": {
+          "format": "text",
+          "type": "string"
+        },
+        "role": {
+          "format": "text",
+          "type": "string"
+        },
+        "token_hash": {
+          "format": "text",
+          "type": "string"
+        },
+        "status": {
+          "default": "pending",
+          "format": "text",
+          "type": "string"
+        },
+        "expires_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "invited_by": {
+          "default": "private.user_id()",
+          "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "accepted_by": {
+          "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "accepted_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "labels": {
+      "required": [
+        "id",
+        "organization_id",
+        "name",
+        "color"
+      ],
+      "properties": {
+        "id": {
+          "default": "gen_random_uuid()",
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "organization_id": {
+          "description": "Note:\nThis is a Foreign Key to `organizations.id`.<fk table='organizations' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "format": "text",
+          "type": "string"
+        },
+        "color": {
+          "format": "text",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "memberships": {
+      "required": [
+        "organization_id",
+        "user_id",
+        "role",
+        "created_at"
+      ],
+      "properties": {
+        "organization_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `organizations.id`.<fk table='organizations' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "user_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "role": {
+          "format": "text",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "monthly_usage": {
+      "required": [
+        "organization_id",
+        "month",
+        "tasks_created",
+        "comments_created",
+        "transitions"
+      ],
+      "properties": {
+        "organization_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `organizations.id`.<fk table='organizations' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "month": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "date",
+          "type": "string"
+        },
+        "tasks_created": {
+          "default": 0,
+          "format": "int64",
+          "type": "integer"
+        },
+        "comments_created": {
+          "default": 0,
+          "format": "int64",
+          "type": "integer"
+        },
+        "transitions": {
+          "default": 0,
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "organizations": {
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "default": "gen_random_uuid()",
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "format": "text",
+          "type": "string"
+        },
+        "slug": {
+          "format": "text",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "profiles": {
+      "required": [
+        "id",
+        "name",
+        "locale",
+        "timezone",
+        "phones",
+        "socials",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "format": "text",
+          "type": "string"
+        },
+        "avatar_url": {
+          "format": "text",
+          "type": "string"
+        },
+        "locale": {
+          "default": "en-US",
+          "format": "text",
+          "type": "string"
+        },
+        "timezone": {
+          "default": "UTC",
+          "format": "text",
+          "type": "string"
+        },
+        "phones": {
+          "format": "text[]",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "socials": {
+          "format": "jsonb"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "projects": {
+      "required": [
+        "id",
+        "organization_id",
+        "name",
+        "description",
+        "status",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "default": "gen_random_uuid()",
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "organization_id": {
+          "description": "Note:\nThis is a Foreign Key to `organizations.id`.<fk table='organizations' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "format": "text",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "format": "text",
+          "type": "string"
+        },
+        "status": {
+          "default": "planned",
+          "format": "text",
+          "type": "string"
+        },
+        "lead_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "starts_on": {
+          "format": "date",
+          "type": "string"
+        },
+        "ends_on": {
+          "format": "date",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "subscriptions": {
+      "required": [
+        "organization_id",
+        "plan",
+        "seats",
+        "created_at"
+      ],
+      "properties": {
+        "organization_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `organizations.id`.<fk table='organizations' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "plan": {
+          "default": "free",
+          "format": "text",
+          "type": "string"
+        },
+        "seats": {
+          "default": 15,
+          "format": "int32",
+          "type": "integer"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "task_labels": {
+      "required": [
+        "organization_id",
+        "task_id",
+        "label_id"
+      ],
+      "properties": {
+        "organization_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "label_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "tasks": {
+      "required": [
+        "id",
+        "organization_id",
+        "project_id",
+        "title",
+        "description",
+        "status",
+        "priority",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "id": {
+          "default": "gen_random_uuid()",
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "organization_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "project_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "title": {
+          "format": "text",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "format": "text",
+          "type": "string"
+        },
+        "status": {
+          "default": "backlog",
+          "format": "text",
+          "type": "string"
+        },
+        "priority": {
+          "default": "medium",
+          "format": "text",
+          "type": "string"
+        },
+        "assignee_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "due_on": {
+          "format": "date",
+          "type": "string"
+        },
+        "estimate": {
+          "format": "numeric",
+          "type": "number"
+        },
+        "created_by": {
+          "default": "private.user_id()",
+          "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "updated_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "completed_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "parameters": {
+    "body.activity_log": {
+      "name": "activity_log",
+      "description": "activity_log",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/activity_log"
+      }
+    },
+    "body.comments": {
+      "name": "comments",
+      "description": "comments",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/comments"
+      }
+    },
+    "body.invitations": {
+      "name": "invitations",
+      "description": "invitations",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/invitations"
+      }
+    },
+    "body.labels": {
+      "name": "labels",
+      "description": "labels",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/labels"
+      }
+    },
+    "body.memberships": {
+      "name": "memberships",
+      "description": "memberships",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/memberships"
+      }
+    },
+    "body.monthly_usage": {
+      "name": "monthly_usage",
+      "description": "monthly_usage",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/monthly_usage"
+      }
+    },
+    "body.organizations": {
+      "name": "organizations",
+      "description": "organizations",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/organizations"
+      }
+    },
+    "body.profiles": {
+      "name": "profiles",
+      "description": "profiles",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/profiles"
+      }
+    },
+    "body.projects": {
+      "name": "projects",
+      "description": "projects",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/projects"
+      }
+    },
+    "body.subscriptions": {
+      "name": "subscriptions",
+      "description": "subscriptions",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/subscriptions"
+      }
+    },
+    "body.task_labels": {
+      "name": "task_labels",
+      "description": "task_labels",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/task_labels"
+      }
+    },
+    "body.tasks": {
+      "name": "tasks",
+      "description": "tasks",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/tasks"
+      }
+    },
+    "limit": {
+      "name": "limit",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "offset": {
+      "name": "offset",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "on_conflict": {
+      "name": "on_conflict",
+      "description": "On Conflict",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "order": {
+      "name": "order",
+      "description": "Ordering",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "preferCount": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "count=none"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "preferParams": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "in": "header",
+      "type": "string"
+    },
+    "preferPost": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "return=representation",
+        "return=minimal",
+        "return=none",
+        "resolution=ignore-duplicates",
+        "resolution=merge-duplicates"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "preferReturn": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "return=representation",
+        "return=minimal",
+        "return=none"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "range": {
+      "name": "Range",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "header",
+      "type": "string"
+    },
+    "rangeUnit": {
+      "name": "Range-Unit",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "default": "items",
+      "in": "header",
+      "type": "string"
+    },
+    "rowFilter.activity_log.action": {
+      "name": "action",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.activity_log.actor_id": {
+      "name": "actor_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.activity_log.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.activity_log.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.activity_log.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.activity_log.payload": {
+      "name": "payload",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.comments.author_id": {
+      "name": "author_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.comments.body": {
+      "name": "body",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.comments.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.comments.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.comments.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.comments.task_id": {
+      "name": "task_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.comments.updated_at": {
+      "name": "updated_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.accepted_at": {
+      "name": "accepted_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.accepted_by": {
+      "name": "accepted_by",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.email": {
+      "name": "email",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.expires_at": {
+      "name": "expires_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.invited_by": {
+      "name": "invited_by",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.role": {
+      "name": "role",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.status": {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.invitations.token_hash": {
+      "name": "token_hash",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.labels.color": {
+      "name": "color",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.labels.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.labels.name": {
+      "name": "name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.labels.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.memberships.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.memberships.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.memberships.role": {
+      "name": "role",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.memberships.user_id": {
+      "name": "user_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.monthly_usage.comments_created": {
+      "name": "comments_created",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.monthly_usage.month": {
+      "name": "month",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.monthly_usage.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.monthly_usage.tasks_created": {
+      "name": "tasks_created",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.monthly_usage.transitions": {
+      "name": "transitions",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.organizations.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.organizations.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.organizations.name": {
+      "name": "name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.organizations.slug": {
+      "name": "slug",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.avatar_url": {
+      "name": "avatar_url",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.locale": {
+      "name": "locale",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.name": {
+      "name": "name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.phones": {
+      "name": "phones",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.socials": {
+      "name": "socials",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.timezone": {
+      "name": "timezone",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.projects.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.projects.description": {
+      "name": "description",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.projects.ends_on": {
+      "name": "ends_on",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.projects.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.projects.lead_id": {
+      "name": "lead_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.projects.name": {
+      "name": "name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.projects.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.projects.starts_on": {
+      "name": "starts_on",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.projects.status": {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.subscriptions.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.subscriptions.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.subscriptions.plan": {
+      "name": "plan",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.subscriptions.seats": {
+      "name": "seats",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.task_labels.label_id": {
+      "name": "label_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.task_labels.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.task_labels.task_id": {
+      "name": "task_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.assignee_id": {
+      "name": "assignee_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.completed_at": {
+      "name": "completed_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.created_by": {
+      "name": "created_by",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.description": {
+      "name": "description",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.due_on": {
+      "name": "due_on",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.estimate": {
+      "name": "estimate",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.organization_id": {
+      "name": "organization_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.priority": {
+      "name": "priority",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.project_id": {
+      "name": "project_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.status": {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.title": {
+      "name": "title",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.tasks.updated_at": {
+      "name": "updated_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "select": {
+      "name": "select",
+      "description": "Filtering Columns",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    }
+  },
+  "securityDefinitions": {
+    "JWT": {
+      "description": "Add the token prepending \"Bearer \" (without quotes) to it",
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "security": [
+    {
+      "JWT": []
+    }
+  ],
+  "externalDocs": {
+    "description": "PostgREST Documentation",
+    "url": "https://postgrest.org/en/v14/references/api.html"
+  }
+}

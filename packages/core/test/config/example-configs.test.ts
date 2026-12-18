@@ -20,33 +20,25 @@ function isOverrides(value: unknown): value is ConfigOverrides {
   return isRecord(value);
 }
 
-function generatedConfig(generated: unknown): unknown {
-  return isRecord(generated) && isRecord(generated["config"]) ? generated["config"] : generated;
-}
-
-function withField(generated: unknown, resource: string, field: unknown): unknown {
+function withoutProvenance(generated: unknown): unknown {
   if (!isRecord(generated) || !Array.isArray(generated["resources"])) return generated;
   return {
     ...generated,
     resources: generated["resources"].map((entry: unknown) =>
-      isRecord(entry) && entry["name"] === resource && Array.isArray(entry["fields"])
-        ? { ...entry, fields: [...entry["fields"], field] }
+      isRecord(entry)
+        ? Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "source"))
         : entry,
     ),
   };
 }
 
 async function exampleConfig(admin: string) {
-  const generated = await exampleModule(admin, "admin.generated.ts");
-  const overrides = await exampleModule(admin, "admin.config.ts");
-  const base = generatedConfig(generated["generated"]);
-  const composed =
-    overrides["labelsField"] === undefined
-      ? base
-      : withField(base, "tasks", overrides["labelsField"]);
-  const own = overrides["overrides"];
-  if (!isGenerated(composed) || !isOverrides(own)) throw new Error(`No config in ${admin}`);
-  return resolveConfig(composed, own);
+  const generated = withoutProvenance(
+    (await exampleModule(admin, "admin.generated.ts"))["generated"],
+  );
+  const own = (await exampleModule(admin, "admin.config.ts"))["overrides"];
+  if (!isGenerated(generated) || !isOverrides(own)) throw new Error(`No config in ${admin}`);
+  return resolveConfig(generated, own);
 }
 
 describe("Example admin configs", () => {

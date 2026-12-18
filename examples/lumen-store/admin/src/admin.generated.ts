@@ -1,10 +1,15 @@
-import type { GeneratedConfig } from "@admigo/core";
+import type { GeneratedConfig, ResourceDef } from "@admigo/core";
+
+type Source = "openapi" | "postgrest" | "graphql" | "code" | "probe" | "manual";
+type Metadata = Omit<GeneratedConfig, "resources"> & {
+    readonly resources: readonly (ResourceDef & { readonly source: Source })[];
+};
 
 export const generated = {
     version: 1,
     dataSource: {
         kind: "openapi",
-        specUrl: "http://localhost:8080/docs/api.json",
+        specUrl: "./openapi.json",
         baseUrl: "http://localhost:8080/api",
     },
     resources: [
@@ -63,6 +68,7 @@ export const generated = {
                 },
             ],
             operations: { list: true, get: false, create: true, update: false, delete: true },
+            source: "openapi",
         },
         {
             name: "categories",
@@ -114,6 +120,7 @@ export const generated = {
                     kind: "hasMany",
                 },
             ],
+            source: "openapi",
         },
         {
             name: "customers",
@@ -289,6 +296,7 @@ export const generated = {
                     kind: "hasMany",
                 },
             ],
+            source: "openapi",
         },
         {
             name: "orders",
@@ -567,6 +575,7 @@ export const generated = {
             ],
             writes: { update: { operation: "orders.update", partial: true } },
             operations: { list: true, get: true, create: false, update: true, delete: false },
+            source: "openapi",
         },
         {
             name: "products",
@@ -928,6 +937,7 @@ export const generated = {
                 },
             ],
             operations: { list: true, get: true, create: true, update: true, delete: true },
+            source: "openapi",
         },
         {
             name: "tags",
@@ -1005,6 +1015,7 @@ export const generated = {
                     kind: "manyToMany",
                 },
             ],
+            source: "openapi",
         },
         {
             name: "users",
@@ -1076,6 +1087,7 @@ export const generated = {
                 },
             ],
             operations: { list: true, get: false, create: false, update: false, delete: false },
+            source: "openapi",
         },
     ],
     operations: [
@@ -5168,4 +5180,4 @@ export const generated = {
         },
     ],
     documents: [],
-} as const satisfies GeneratedConfig;
+} as const satisfies Metadata;

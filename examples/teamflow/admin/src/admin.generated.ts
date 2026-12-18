@@ -1,8 +1,13 @@
-import type { GeneratedConfig } from "@admigo/core";
+import type { GeneratedConfig, ResourceDef } from "@admigo/core";
+
+type Source = "openapi" | "postgrest" | "graphql" | "code" | "probe" | "manual";
+type Metadata = Omit<GeneratedConfig, "resources"> & {
+  readonly resources: readonly (ResourceDef & { readonly source: Source })[];
+};
 
 export const generated = {
   version: 1,
-  dataSource: { kind: "postgrest", baseUrl: "/rest", specUrl: "/rest/" },
+  dataSource: { kind: "postgrest", baseUrl: "/rest", specUrl: "./openapi.json" },
   resources: [
     {
       name: "activity_log",
@@ -99,6 +104,7 @@ export const generated = {
       ],
       operations: { list: true, get: true, create: true, update: true, delete: true },
       relations: [],
+      source: "postgrest",
     },
     {
       name: "comments",
@@ -204,6 +210,7 @@ export const generated = {
       ],
       operations: { list: true, get: true, create: true, update: true, delete: true },
       relations: [],
+      source: "postgrest",
     },
     {
       name: "invitations",
@@ -392,6 +399,7 @@ export const generated = {
       ],
       operations: { list: true, get: true, create: true, update: true, delete: true },
       relations: [],
+      source: "postgrest",
     },
     {
       name: "labels",
@@ -503,6 +511,7 @@ export const generated = {
           ],
         },
       ],
+      source: "postgrest",
     },
     {
       name: "memberships",
@@ -586,6 +595,7 @@ export const generated = {
       ],
       operations: { list: true, get: true, create: true, update: true, delete: true },
       relations: [],
+      source: "postgrest",
     },
     {
       name: "monthly_usage",
@@ -670,6 +680,7 @@ export const generated = {
       ],
       operations: { list: true, get: true, create: true, update: true, delete: true },
       relations: [],
+      source: "postgrest",
     },
     {
       name: "organizations",
@@ -842,6 +853,7 @@ export const generated = {
           kind: "hasMany",
         },
       ],
+      source: "postgrest",
     },
     {
       name: "profiles",
@@ -1096,6 +1108,7 @@ export const generated = {
           kind: "hasMany",
         },
       ],
+      source: "postgrest",
     },
     {
       name: "projects",
@@ -1254,6 +1267,7 @@ export const generated = {
           kind: "hasMany",
         },
       ],
+      source: "postgrest",
     },
     {
       name: "subscriptions",
@@ -1326,6 +1340,7 @@ export const generated = {
       ],
       operations: { list: true, get: true, create: true, update: true, delete: true },
       relations: [],
+      source: "postgrest",
     },
     {
       name: "task_labels",
@@ -1385,6 +1400,7 @@ export const generated = {
       ],
       operations: { list: true, get: true, create: true, update: true, delete: true },
       relations: [],
+      source: "postgrest",
     },
     {
       name: "tasks",
@@ -1639,6 +1655,7 @@ export const generated = {
           ],
         },
       ],
+      source: "postgrest",
     },
   ],
   operations: [
@@ -2368,4 +2385,4 @@ export const generated = {
       },
     },
   ],
-} as const satisfies GeneratedConfig;
+} as const satisfies Metadata;

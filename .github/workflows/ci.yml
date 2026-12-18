@@ -71,9 +71,10 @@ jobs:
       - run: pnpm example:lumen:config
       - run: git diff --exit-code -- examples/lumen-store/contract/src/lumen.generated.ts
       - run: pnpm example:lumen:admin:generate
-      - run: git diff --exit-code -- examples/lumen-store/admin/src/admin.generated.ts
+      - run: pnpm example:teamflow:admin:generate
       - run: pnpm example:fleetwatch:admin:generate
-      - run: git diff --exit-code -- examples/fleetwatch/admin/src/admin.generated.ts
+      - run: git diff --exit-code -- examples/*/admin
+      - run: test -z "$(git status --porcelain -- examples/*/admin)"
 
   cli-install:
     name: CLI and MCP install / ${{ matrix.os }} / ${{ matrix.manager }}
