@@ -512,12 +512,29 @@ function spokenName(element: Element): string {
   return spokenText(element).trim();
 }
 
+const NOT_DIALED = /[^\d+]/g;
+
+function dialsItsName(control: Element, name: string): boolean {
+  const href = control.getAttribute("href") ?? "";
+  if (!href.toLowerCase().startsWith("tel:")) return false;
+  const digits = name.replaceAll(NOT_DIALED, "");
+  return digits !== "" && digits === dialed(href.slice(4));
+}
+
+function dialed(number: string): string {
+  try {
+    return decodeURIComponent(number).replaceAll(NOT_DIALED, "");
+  } catch {
+    return number.replaceAll(NOT_DIALED, "");
+  }
+}
+
 function bareNumber(lint: Lint): void {
   const { ignore } = lint.context.selectors;
   for (const control of shownAll(lint.root, NAMED_CONTROLS, ignore)) {
     if (control.closest(NUMBERED_PLACES) !== null) continue;
     const name = spokenName(control);
-    if (name !== "" && !name.startsWith("#") && isNumeric(name))
+    if (name !== "" && !name.startsWith("#") && isNumeric(name) && !dialsItsName(control, name))
       lint.report(
         "name.bare-number",
         control,
