@@ -165,7 +165,7 @@ function requestFields(
   return fields;
 }
 
-export const laravel: Recipe = {
+export const laravel = {
   name: "laravel",
   dependencies: ["laravel/framework"],
   mapping: "laravel",
@@ -236,4 +236,4 @@ export const laravel: Recipe = {
     }
     return [...resources.values()];
   },
-};
+} satisfies Recipe;

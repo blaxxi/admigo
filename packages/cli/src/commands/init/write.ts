@@ -1,6 +1,5 @@
 import { join, resolve } from "node:path";
 import { writeFile } from "node:fs/promises";
-import { resolveConfig } from "prettier";
 import type { FileWriter } from "../../generation/changes.js";
 import { prompts } from "../../interview/run.js";
 import { registerWorkspace } from "../../project/workspace.js";
@@ -9,12 +8,15 @@ import { metadataText, policyText, renderApp } from "../../generation/render.js"
 import { replaceGenerated, writeApp } from "../../generation/write.js";
 import { extendOrval } from "../../generation/orval.js";
 import { writeInstallation } from "../../config/load.js";
-import type { LoadedApp, OverrideEdits } from "../../config/load.js";
+import type { OverrideEdits, RefreshBase } from "../../config/load.js";
 import { checkTheme, contrastLines, updatedTheme } from "../../theme/look.js";
 import { applySiteLook } from "../theme.js";
 import { sourceRootOf } from "./source.js";
 import type { Draft, InitContext } from "./draft.js";
 import { settleNavigation } from "../../generation/navigation.js";
+import { formattingFor } from "../../internal/files.js";
+import { schemaSnapshot } from "../../sources/load.js";
+import { exists } from "../../project/detect.js";
 
 export async function writeDraft(
   context: InitContext,
@@ -48,7 +50,10 @@ export async function writeDraft(
           ...(writer && { writer }),
           ...(confirm && { confirm }),
         });
-  if (draft.source.kind === "openapi")
+  if (
+    draft.source.kind === "openapi" &&
+    (!previous || (await exists(join(directory, "orval.config.ts"))))
+  )
     await extendOrval(directory, writer).catch(async (error: unknown) => {
       if (registration) await registration();
       throw error;
@@ -87,7 +92,10 @@ async function scaffold(context: InitContext, draft: Draft, writer: FileWriter |
     ...(packages && { packages }),
     ...(project.packageManager && { packageManager: project.packageManager }),
   });
-  if (result.document) files["openapi.json"] = `${JSON.stringify(result.document, null, 2)}\n`;
+  if (result.document) {
+    const snapshot = schemaSnapshot(state.source.kind, result.document);
+    files[snapshot.file] = snapshot.text;
+  }
   await writeApp(directory, files, writer, keep);
   if (
     project.manager === "yarn@berry" &&
@@ -99,13 +107,13 @@ async function scaffold(context: InitContext, draft: Draft, writer: FileWriter |
 
 async function refresh(
   draft: Draft,
-  previous: LoadedApp,
+  previous: RefreshBase,
   log: (message: string) => void,
   writer: FileWriter | undefined,
   edits: OverrideEdits,
 ) {
   const { directory, state, result } = draft;
-  const formatting = (await resolveConfig(join(directory, "package.json"))) ?? {};
+  const formatting = await formattingFor(join(directory, "package.json"));
   const report = (file: string, patch: string, unchanged: string) =>
     log(patch ? `Updated ${file}` : unchanged);
   report(
@@ -120,6 +128,7 @@ async function refresh(
   );
   if (
     writer ||
+    draft.adopted ||
     edits.change ||
     edits.exclude?.length ||
     JSON.stringify(state) !== JSON.stringify(previous.installation) ||
@@ -140,19 +149,16 @@ async function refresh(
     ),
     "Metadata unchanged",
   );
+  const snapshot =
+    result.document === undefined ? undefined : schemaSnapshot(state.source.kind, result.document);
   if (
-    result.document &&
+    snapshot &&
     resolve(sourceRootOf(directory, state.directory), state.source.input ?? "") !==
-      join(directory, "openapi.json")
+      join(directory, snapshot.file)
   )
     report(
-      "openapi.json (generated snapshot)",
-      await replaceGenerated(
-        directory,
-        "openapi.json",
-        `${JSON.stringify(result.document, null, 2)}\n`,
-        writer,
-      ),
-      "OpenAPI snapshot unchanged",
+      `${snapshot.file} (generated snapshot)`,
+      await replaceGenerated(directory, snapshot.file, snapshot.text, writer),
+      "Schema snapshot unchanged",
     );
 }

@@ -181,7 +181,11 @@ user which fields the rows carry and declare them in an override (`fields: { tit
 Without `--yes` or a confirmed prompt it only reports; `--dry-run` never writes. Likely
 renames are rewritten in overrides once confirmed; overrides that still name removed
 fields fail the refresh until fixed. New resources are offered one by one. A standalone
-or workspace choice is remembered.
+or workspace choice is remembered. An admin built without the installer (no
+`export const installation` in `src/admin.config.ts`) is adopted by
+`admigo init --refresh --source <kind> --input <schema>`: it writes the saved answers,
+`src/admin.policy.ts` and per-resource provenance, keeps the existing overrides and
+adapter options, and adds no Orval setup the app does not already have.
 
 Init proposes saved views per list: a default "All" view with every row, newest
 first by the record's own event date (`placed_on`, `issued_at`) or else its

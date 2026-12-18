@@ -10,7 +10,7 @@ import type { SourceAdapterOptions } from "./adapters.js";
 import type { GeneratedConfig, ResourceDef } from "@admigo/core";
 import type { Installation, SourceKind } from "../interview/state.js";
 import { checkedUrl, getText, isLocalUrl } from "./network.js";
-import { readCode } from "./recipes/load.js";
+import { loadRecipe, readCode } from "./recipes/load.js";
 import type { Recipe } from "./recipes/types.js";
 import { inferMapping } from "./mapping.js";
 import { sourceAdapter } from "./adapters.js";
@@ -196,9 +196,14 @@ async function loadSourceInput(
     };
   }
   const bridge = sourceAdapter(source.kind);
+  const recipe =
+    options.recipe ??
+    (source.recipe === undefined ? undefined : await loadRecipe(options.root, source.recipe));
+  const resources = recipe?.resourceHints?.(document);
   const result = await bridge.introspect(document, {
     baseUrl,
     specUrl: remote ? source.input : "./openapi.json",
+    ...(resources && { resources }),
   });
   return {
     generated: {
@@ -209,6 +214,18 @@ async function loadSourceInput(
     document,
     declaredServers,
     warnings: result.warnings,
+  };
+}
+
+export function schemaSnapshot(
+  kind: SourceKind,
+  document: unknown,
+): { readonly file: string; readonly text: string } {
+  if (kind === "graphql" && typeof document === "string")
+    return { file: "schema.graphql", text: document.endsWith("\n") ? document : `${document}\n` };
+  return {
+    file: kind === "graphql" ? "schema.json" : "openapi.json",
+    text: `${JSON.stringify(document, null, 2)}\n`,
   };
 }
 

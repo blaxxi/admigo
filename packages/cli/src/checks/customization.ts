@@ -13,6 +13,7 @@ const IGNORED = [
   "**/node_modules/**",
 ];
 const THEME_FILE = "src/app/theme.css";
+const WIRING = new Set(["installation", "restOptions"]);
 const PAGE_FILE = "index.html";
 const COLOR_SCHEME_META = /<meta\s[^>]*name=["']?color-scheme["']?[^>]*>/i;
 const HEAD_END = /<\/head>/i;
@@ -104,7 +105,15 @@ function scanModule(text: string): Scan {
   const paths = new Set<unknown>();
   const keys = new Set<unknown>();
   const classNames = new Set<unknown>();
+  const wiring = new Set<unknown>();
   walk(parseModule(text).$ast, (node) => {
+    if (
+      node.type === "VariableDeclarator" &&
+      isNode(node.id) &&
+      typeof node.id.name === "string" &&
+      WIRING.has(node.id.name)
+    )
+      walk(node.init, (inner) => wiring.add(inner));
     if (
       (node.type === "ImportDeclaration" ||
         node.type === "ExportAllDeclaration" ||
@@ -146,7 +155,7 @@ function scanModule(text: string): Scan {
       classNames.add(node.value);
     if (node.type === "StringLiteral" && typeof node.value === "string" && !paths.has(node)) {
       scan.literals.push({ line: lineOf(node), value: node.value });
-      if (!keys.has(node) && !classNames.has(node) && isCopy(node.value))
+      if (!keys.has(node) && !classNames.has(node) && !wiring.has(node) && isCopy(node.value))
         scan.copy.push({ line: lineOf(node), value: node.value });
     }
     if (

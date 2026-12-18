@@ -1,5 +1,6 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { init } from "../src/commands/init.js";
 import { createApp, input, project, quiet } from "./helpers.js";
@@ -313,4 +314,183 @@ it("should_plan_the_menu_fix_as_a_reviewable_change", async () => {
   const change = planned.changes.find((item) => item.path.endsWith("src/app/display.ts"));
   expect(change?.diff).toContain('-    { label: "Keys", items: ["api-keys"] },');
   expect(await readFile(menu, "utf8")).toBe(CROWDED);
+});
+
+async function handBuiltAdmin(): Promise<string> {
+  const { directory } = await createApp({ source: "openapi", input });
+  const { generated } = await loadApp(directory);
+  await writeFile(
+    join(directory, "src/admin.config.ts"),
+    "export const overrides = {};\nexport const restOptions = {};\n",
+  );
+  await rm(join(directory, "src/admin.policy.ts"));
+  await writeFile(
+    join(directory, "src/admin.generated.ts"),
+    `export const generated = ${JSON.stringify({
+      ...generated,
+      resources: generated.resources.map((resource) =>
+        Object.fromEntries(Object.entries(resource).filter(([key]) => key !== "source")),
+      ),
+    })};\n`,
+  );
+  return directory;
+}
+
+it("should_adopt_an_admin_without_saved_answers_when_refresh_names_the_source", async () => {
+  const directory = await handBuiltAdmin();
+
+  await init(
+    {
+      cwd: directory,
+      refresh: true,
+      yes: true,
+      install: false,
+      source: "openapi",
+      input,
+      answers: { audience: "Showcase visitors" },
+    },
+    quiet,
+  );
+
+  const app = await loadApp(directory);
+  expect(app.installation.source.kind).toBe("openapi");
+  expect(app.installation.audience).toBe("Showcase visitors");
+  expect(app.generated.resources.every((resource) => resource.source === "openapi")).toBe(true);
+  expect(await readFile(join(directory, "src/admin.policy.ts"), "utf8")).toContain(
+    "export const policy",
+  );
+});
+
+it("should_name_the_source_flags_when_refresh_finds_no_saved_answers", async () => {
+  const directory = await handBuiltAdmin();
+
+  await expect(
+    init({ cwd: directory, refresh: true, yes: true, install: false }, quiet),
+  ).rejects.toThrow(/admigo init --refresh --source <kind> --input <schema>/);
+});
+
+it("should_keep_the_editorconfig_indentation_when_refresh_rewrites_the_config", async () => {
+  const cwd = await project();
+  await writeFile(
+    join(cwd, ".editorconfig"),
+    "root = true\n\n[*]\nindent_style = space\nindent_size = 4\n",
+  );
+  const { directory } = await createApp({ cwd, source: "openapi", input });
+
+  await init(
+    {
+      cwd: directory,
+      refresh: true,
+      yes: true,
+      install: false,
+      answers: { audience: "Support team" },
+    },
+    quiet,
+  );
+
+  const config = await readFile(join(directory, "src/admin.config.ts"), "utf8");
+  expect(config).toMatch(/^ {4}version: 1,$/m);
+});
+
+it("should_leave_orval_out_when_refresh_adopts_an_admin_without_it", async () => {
+  const directory = await handBuiltAdmin();
+  await rm(join(directory, "orval.config.ts"));
+
+  await init(
+    { cwd: directory, refresh: true, yes: true, install: false, source: "openapi", input },
+    quiet,
+  );
+
+  await expect(readFile(join(directory, "orval.config.ts"), "utf8")).rejects.toThrow();
+});
+
+it("should_write_the_adopted_answers_as_one_compact_literal", async () => {
+  const directory = await handBuiltAdmin();
+
+  await init(
+    { cwd: directory, refresh: true, yes: true, install: false, source: "openapi", input },
+    quiet,
+  );
+
+  const config = await readFile(join(directory, "src/admin.config.ts"), "utf8");
+  const answers = config.slice(config.indexOf("export const installation"));
+  expect(answers).not.toMatch(/\n\s*\n\s+\S/);
+});
+
+it("should_write_the_merged_adapter_options_as_one_compact_literal", async () => {
+  const postgrest = fileURLToPath(
+    new URL("../../core/test/fixtures/teamflow.postgrest.json", import.meta.url),
+  );
+  const { directory } = await createApp({
+    source: "postgrest",
+    input: postgrest,
+    baseUrl: "http://localhost:3000",
+  });
+  await writeFile(
+    join(directory, "src/admin.config.ts"),
+    "export const overrides = {};\nexport const restOptions = { aggregates: true };\n",
+  );
+
+  await init(
+    {
+      cwd: directory,
+      refresh: true,
+      yes: true,
+      install: false,
+      source: "postgrest",
+      input: postgrest,
+      baseUrl: "http://localhost:3000",
+    },
+    quiet,
+  );
+
+  const config = await readFile(join(directory, "src/admin.config.ts"), "utf8");
+  const options = config.slice(
+    config.indexOf("export const restOptions"),
+    config.indexOf("export const installation"),
+  );
+  expect(options).toContain("aggregates: true");
+  expect(options).toContain("primaryKey");
+  expect(options).not.toMatch(/\n\s*\n\s+\S/);
+});
+
+it("should_leave_the_config_untouched_when_a_workspace_refresh_finds_nothing_new", async () => {
+  const postgrest = fileURLToPath(
+    new URL("../../core/test/fixtures/teamflow.postgrest.json", import.meta.url),
+  );
+  const cwd = await project();
+  await writeFile(join(cwd, "package.json"), JSON.stringify({ name: "shop", private: true }));
+  await writeFile(join(cwd, "pnpm-workspace.yaml"), 'packages:\n  - "admin"\n');
+  const { directory, state } = await createApp({
+    cwd,
+    source: "postgrest",
+    input: postgrest,
+    baseUrl: "http://localhost:3000",
+    workspace: "member",
+    registerWorkspace: true,
+  });
+  const first = await readFile(join(directory, "src/admin.config.ts"), "utf8");
+
+  await init({ cwd: directory, refresh: true, yes: true, install: false }, quiet);
+
+  expect(state.workspace).toBe("member");
+  expect(await readFile(join(directory, "src/admin.config.ts"), "utf8")).toBe(first);
+});
+
+it("should_leave_orval_out_when_refresh_finds_no_orval_config", async () => {
+  const { directory } = await createApp({ source: "openapi", input });
+  await rm(join(directory, "orval.config.ts"));
+
+  await init(
+    {
+      cwd: directory,
+      refresh: true,
+      yes: true,
+      install: false,
+      answers: { audience: "Support team" },
+    },
+    quiet,
+  );
+
+  await expect(readFile(join(directory, "orval.config.ts"), "utf8")).rejects.toThrow();
 });

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { basename, join, isAbsolute, win32 } from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import type { Options } from "prettier";
-import { format, getSupportInfo, resolveConfig as resolvePrettier } from "prettier";
+import { format, getSupportInfo } from "prettier";
 import { resolveConfig, validateConfig } from "@admigo/core";
 import { projectBrand, suggestedNavigation, suggestedOverrides } from "./suggest.js";
 import type { RestAdapterOptions } from "@admigo/core/openapi";
@@ -18,7 +18,7 @@ import { appFiles, readTemplate } from "./runtime.js";
 import { DEFAULT_LOOK, themeText, withColorScheme, withSignIn } from "../theme/look.js";
 import type { Look } from "../theme/look.js";
 import { faviconDisplay } from "../interview/favicons.js";
-import { optionalText } from "../internal/files.js";
+import { formattingFor, optionalText } from "../internal/files.js";
 import type { Recipe } from "../sources/recipes/types.js";
 
 export async function metadataText(generated: Metadata, options: Options = {}) {
@@ -295,11 +295,11 @@ async function portablePrettier(
   projectRoot: string,
   warn: ((message: string) => void) | undefined,
 ) {
-  const inherited = (await resolvePrettier(join(projectRoot, "package.json"))) ?? {
+  const inherited = await formattingFor(join(projectRoot, "package.json"), {
     printWidth: 100,
     singleQuote: false,
     trailingComma: "all",
-  };
+  });
   const supported = new Set((await getSupportInfo()).options.map((option) => option.name));
   const prettier = Object.fromEntries(
     Object.entries(inherited).filter(
@@ -372,7 +372,7 @@ export async function renderApp(options: {
     "steiger.config.ts": await readTemplate("steiger.config.ts"),
     ".prettierrc.json": JSON.stringify(prettier),
     ".prettierignore":
-      "dist\nnode_modules\n.pnp.*\n.yarn\npublic/mockServiceWorker.js\nsrc/shared/api\nopenapi.json\n",
+      "dist\nnode_modules\n.pnp.*\n.yarn\npublic/mockServiceWorker.js\nsrc/shared/api\nopenapi.json\nschema.graphql\nschema.json\n",
     ".gitignore": "node_modules\ndist\n.pnp.*\n.yarn/install-state.gz\n.env.local\n.env.*.local\n",
     ".env.example": envExample(state),
     ...(proxiedByDefault(state) && {

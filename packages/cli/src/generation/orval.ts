@@ -3,7 +3,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import type { FileWriter } from "./changes.js";
 import { builders, generateCode, loadFile } from "magicast";
 import type { ProxifiedModule } from "magicast";
-import { format, resolveConfig } from "prettier";
+import { format } from "prettier";
+import { formattingFor } from "../internal/files.js";
 import { exists } from "../project/detect.js";
 import { readTemplate } from "./runtime.js";
 
@@ -12,7 +13,7 @@ export const MOCK_VALUES = "scripts/mock-values.ts";
 const MOCK_IMPORT = { from: "./scripts/mock-values", imported: "mockValues" };
 
 export async function formatted(path: string, text: string): Promise<string> {
-  const options = (await resolveConfig(path)) ?? {};
+  const options = await formattingFor(path);
   return format(text, { ...options, plugins: [], filepath: path });
 }
 

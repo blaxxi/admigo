@@ -23,8 +23,11 @@ const recipeHint = `Available: ${recipeNames.join(", ")}, or an explicit module 
 
 const recipeModuleSchema = z.object({
   name: z.string().min(1),
-  patterns: z.array(z.string().min(1)).min(1),
-  extract: z.custom<Recipe["extract"]>((value) => typeof value === "function"),
+  patterns: z.array(z.string().min(1)).min(1).optional(),
+  extract: z.custom<Recipe["extract"]>((value) => typeof value === "function").optional(),
+  resourceHints: z
+    .custom<Recipe["resourceHints"]>((value) => typeof value === "function")
+    .optional(),
   dependencies: z.array(z.string()).optional(),
   graphqlDependencies: z.array(z.string()).optional(),
   mapping: z
@@ -70,7 +73,7 @@ export async function loadRecipe(root: string, name?: string): Promise<Recipe> {
   const result = recipeModuleSchema.safeParse(module);
   if (!result.success)
     throw new Error(
-      `Invalid recipe module ${name}: export a default Recipe with name, patterns and extract. ${result.error.issues.map((issue) => issue.path.join(".")).join(", ")}`,
+      `Invalid recipe module ${name}: export a default Recipe with a name, and patterns with extract for code sources. ${result.error.issues.map((issue) => issue.path.join(".")).join(", ")}`,
     );
   return result.data;
 }
@@ -82,7 +85,13 @@ export async function readCode(
   recipeRoot = root,
 ): Promise<SourceResult> {
   const recipe = typeof selected === "object" ? selected : await loadRecipe(recipeRoot, selected);
-  const paths = await glob(recipe.patterns, {
+  const { patterns, extract } = recipe;
+  if (patterns === undefined || extract === undefined)
+    throw new InstallerError(
+      "invalid_recipe",
+      `Recipe ${recipe.name} has no patterns and extract, so it cannot read code. Add them, or use it with --source openapi, postgrest or graphql.`,
+    );
+  const paths = await glob(patterns, {
     cwd: root,
     ignore: ["**/node_modules/**", "**/vendor/**", "**/.venv/**", "**/.git/**", "**/test*/**"],
     followSymbolicLinks: false,
@@ -90,7 +99,7 @@ export async function readCode(
   const files = await Promise.all(
     paths.sort().map(async (path) => ({ path, content: await readFile(join(root, path), "utf8") })),
   );
-  const resources = recipe.extract(files);
+  const resources = extract(files);
   try {
     resolveConfig({
       version: 1,

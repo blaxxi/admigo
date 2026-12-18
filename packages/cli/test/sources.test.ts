@@ -554,3 +554,70 @@ it("should_not_assume_spatie_filters_when_a_laravel_app_does_not_use_the_query_b
 
   expect(result.mapping).toMatchObject({ filter: { param: "{field}" } });
 });
+
+it("should_pass_recipe_resource_hints_to_graphql_introspection", async () => {
+  const sdl = await readFile(
+    new URL("../../core/test/fixtures/fleetwatch.graphql", import.meta.url),
+    "utf8",
+  );
+  const filterValues = { status: { AVAILABLE: "available" } };
+  const root = await temporaryProject({
+    "schema.graphql": sdl,
+    "fleet-recipe.ts": `export default {
+      name: "fleet",
+      resourceHints() {
+        return { vehicles: { filterValues: ${JSON.stringify(filterValues)} } };
+      },
+    };`,
+  });
+
+  const result = await loadSource(
+    {
+      kind: "graphql",
+      input: "schema.graphql",
+      recipe: "./fleet-recipe.ts",
+      baseUrl: "http://localhost:8000/graphql",
+    },
+    { root },
+  );
+
+  expect(result.adapterOptions).toMatchObject({
+    metadata: { resources: { vehicles: { filterValues } } },
+  });
+});
+
+it("should_pass_recipe_resource_hints_to_postgrest_introspection", async () => {
+  const spec = await readFile(
+    new URL("../../core/test/fixtures/teamflow.postgrest.json", import.meta.url),
+    "utf8",
+  );
+  const projectKey = {
+    columns: ["organization_id", "project_id"],
+    resource: "projects",
+    referencedColumns: ["organization_id", "id"],
+  };
+  const root = await temporaryProject({
+    "spec.json": spec,
+    "team-recipe.ts": `export default {
+      name: "team",
+      resourceHints() {
+        return { tasks: { foreignKeys: [${JSON.stringify(projectKey)}] } };
+      },
+    };`,
+  });
+
+  const result = await loadSource(
+    {
+      kind: "postgrest",
+      input: "spec.json",
+      recipe: "./team-recipe.ts",
+      baseUrl: "http://localhost:3000",
+    },
+    { root },
+  );
+
+  const tasks = result.generated.resources.find((resource) => resource.name === "tasks");
+  expect(tasks?.fields.find((field) => field.name === "project_id")?.relation).toMatchObject({
+    resource: "projects",
+  });
+});
