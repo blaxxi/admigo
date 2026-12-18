@@ -112,6 +112,26 @@ describe("siteFindings", () => {
     expect(rules(site)).toEqual([]);
   });
 
+  it("should_not_report_nav.orphan-page_when_the_menu_reaches_a_snake_case_resource_by_its_route_slug", () => {
+    const usage: ResourceShape = { name: "monthly_usage", role: "entity", list: true };
+    const site = siteOf({
+      menu: ["/admin/chats", "/admin/monthly-usage"],
+      resources: [CHATS, usage],
+    });
+
+    expect(rules(site)).toEqual([]);
+  });
+
+  it("should_report_nav.child-in-menu_when_a_snake_case_child_is_listed_by_its_route_slug", () => {
+    const readings: ResourceShape = { ...READINGS, name: "chat_readings" };
+    const site = siteOf({
+      menu: ["/admin/chats", "/admin/chat-readings"],
+      resources: [CHATS, readings],
+    });
+
+    expect(rules(site)).toEqual(["nav.child-in-menu"]);
+  });
+
   it("should_report_table.value-dropped_when_phone_rows_keep_only_the_label", () => {
     const routes: RouteShape[] = [
       {
