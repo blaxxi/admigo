@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createTwoFilesPatch } from "diff";
 import { parseModule } from "magicast";
-import { check, format, resolveConfig } from "prettier";
+import { check, format } from "prettier";
 import { glob } from "tinyglobby";
 import { resourceStructure } from "@admigo/core";
 import type { ResourceDef, ResourceStructure } from "@admigo/core";
@@ -13,6 +13,7 @@ import { isNode, keyOf, stringOf, walk } from "../internal/ast.js";
 import type { Node } from "../internal/ast.js";
 import type { Metadata } from "../sources/load.js";
 import type { SourceText } from "./summary.js";
+import { formattingFor } from "../internal/files.js";
 
 export type NavigationGap =
   | { readonly resource: string; readonly file: string; readonly group?: string }
@@ -390,7 +391,7 @@ function roleProblem(name: string, found: ResourceStructure | undefined): string
 }
 
 async function tidy(path: string, before: string, after: string): Promise<string> {
-  const options = { ...((await resolveConfig(path)) ?? {}), filepath: path };
+  const options = { ...(await formattingFor(path)), filepath: path };
   return (await check(before, options)) ? format(after, options) : after;
 }
 

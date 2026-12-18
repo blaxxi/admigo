@@ -2,7 +2,7 @@ import type { FieldDef } from "@admigo/core";
 import { field, resource } from "./types.js";
 import type { Recipe } from "./types.js";
 
-export const fastapi: Recipe = {
+export const fastapi = {
   name: "fastapi",
   dependencies: ["fastapi"],
   graphqlDependencies: ["strawberry-graphql", "graphene", "ariadne"],
@@ -80,4 +80,4 @@ export const fastapi: Recipe = {
     }
     return [...resources.values()];
   },
-};
+} satisfies Recipe;

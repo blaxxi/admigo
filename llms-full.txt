@@ -309,7 +309,11 @@ user which fields the rows carry and declare them in an override (`fields: { tit
 Without `--yes` or a confirmed prompt it only reports; `--dry-run` never writes. Likely
 renames are rewritten in overrides once confirmed; overrides that still name removed
 fields fail the refresh until fixed. New resources are offered one by one. A standalone
-or workspace choice is remembered.
+or workspace choice is remembered. An admin built without the installer (no
+`export const installation` in `src/admin.config.ts`) is adopted by
+`admigo init --refresh --source <kind> --input <schema>`: it writes the saved answers,
+`src/admin.policy.ts` and per-resource provenance, keeps the existing overrides and
+adapter options, and adds no Orval setup the app does not already have.
 
 Init proposes saved views per list: a default "All" view with every row, newest
 first by the record's own event date (`placed_on`, `issued_at`) or else its
@@ -523,7 +527,10 @@ framework admin API for them.
 Backend differences live in recipe data, never in installer branches. A custom recipe
 module (`admigo init --source code --recipe ./recipe.ts`, inside the project) can set
 `mapping`, `codeMapping`, `inferMapping`, `collection`, `auth`, `adminDirectory`,
-`sourceHints` and `emptyHints` next to `name`, `patterns` and `extract`.
+`sourceHints` and `emptyHints` next to `name`, `patterns` and `extract`. For a PostgREST or
+GraphQL schema, `resourceHints(document)` returns introspection hints per resource
+(composite `foreignKeys`, enum `filterValues`, `aggregates`) and the module needs no
+`patterns` or `extract`: `admigo init --source graphql --input schema.graphql --recipe ./recipe.ts`.
 
 GraphQL servers that do not follow Relay names pass partial `conventions` to
 `introspectGraphql`, for example `{ nodes: "items", totalCount: "total", input: "data" }`.

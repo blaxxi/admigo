@@ -6,9 +6,11 @@ export interface SourceFile {
   path: string;
   content: string;
 }
+export type ResourceHints = Readonly<Record<string, object>>;
+
 export interface Recipe {
   name: string;
-  patterns: string[];
+  patterns?: string[];
   dependencies?: readonly string[];
   graphqlDependencies?: readonly string[];
   mapping?: RestAdapterOptions["mapping"];
@@ -24,7 +26,8 @@ export interface Recipe {
   };
   sourceHints?: (dependencies: ReadonlySet<string>) => readonly string[];
   emptyHints?: (baseUrl: string) => readonly string[];
-  extract(files: SourceFile[]): Metadata["resources"];
+  extract?(files: SourceFile[]): Metadata["resources"];
+  resourceHints?: (document: unknown) => ResourceHints;
 }
 export function field(name: string, type: FieldDef["type"] = "string"): FieldDef {
   return {

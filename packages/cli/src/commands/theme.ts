@@ -1,6 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { resolveConfig } from "prettier";
 import { format } from "prettier";
 import { appDirectory, readSavedDefault, writeSavedDefault } from "../config/load.js";
 import { chooseFavicons, withFavicons } from "../interview/favicons.js";
@@ -25,7 +24,7 @@ import {
 import type { Look, MatchedSite, SchemeKind, ShellKind } from "../theme/look.js";
 import { matchSite } from "../theme/site.js";
 import { isUrl } from "../theme/site/collect.js";
-import { optionalText } from "../internal/files.js";
+import { formattingFor, optionalText } from "../internal/files.js";
 
 export const THEME_FILE = "src/app/theme.css";
 export const LAYOUT_FILE = "src/app/layout.tsx";
@@ -188,7 +187,7 @@ export async function applySiteLook(
   write: ThemeWriter = writeText,
 ): Promise<void> {
   const themePath = join(directory, THEME_FILE);
-  const prettier = (await resolveConfig(themePath)) ?? {};
+  const prettier = await formattingFor(themePath);
   const { text, issues } = await themeText(await optionalText(themePath), site.choice, prettier);
   await write(themePath, text);
   log(`Matched the site: ${site.choice.source ?? ""}.`);
@@ -234,7 +233,7 @@ export async function theme(
     io.prompt,
     site,
   );
-  const prettier = (await resolveConfig(themePath)) ?? {};
+  const prettier = await formattingFor(themePath);
   const { text, issues } = await themeText(existing, look.choice, prettier);
   await mkdir(dirname(themePath), { recursive: true });
   await writeFile(themePath, text);
@@ -255,7 +254,7 @@ export async function theme(
     interactive(options, io.prompt);
   if (layoutAsked && (look.shell !== currentShell || look.scheme !== generated?.scheme)) {
     const next = await format(await layoutText(look.shell, look.scheme), {
-      ...((await resolveConfig(layoutPath)) ?? {}),
+      ...(await formattingFor(layoutPath)),
       filepath: layoutPath,
     });
     if (layout === undefined || currentShell !== undefined) {
@@ -317,7 +316,7 @@ async function applyFavicons(
   } else if (edit.kind === "written") {
     await writeFile(
       mainPath,
-      await format(edit.text, { ...((await resolveConfig(mainPath)) ?? {}), filepath: mainPath }),
+      await format(edit.text, { ...(await formattingFor(mainPath)), filepath: mainPath }),
     );
     log(
       choice === "google"

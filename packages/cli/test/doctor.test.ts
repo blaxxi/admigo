@@ -368,7 +368,7 @@ it("should_run_the_answer_free_checks_when_the_admin_has_no_saved_answers", asyn
 
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain("src/admin.config.ts has no `export const installation`");
-  expect(problems[0]).toContain("admigo init --dir");
+  expect(problems[0]).toContain("admigo init --refresh --source <kind> --input <schema>");
   expect(lines.join("\n")).toContain("Theme: no src/app/theme.css");
 });
 
@@ -386,7 +386,7 @@ it("should_name_the_file_and_the_fix_when_generated_resources_lack_provenance", 
   );
 
   await expect(doctor({ cwd: directory }, quiet)).rejects.toThrow(
-    /src\/admin\.generated\.ts: resource "items" has no source provenance[\s\S]*admigo init --refresh/,
+    /src\/admin\.generated\.ts: resource "items" has no source provenance[\s\S]*admigo init --refresh --source <kind> --input <schema>/,
   );
 });
 
@@ -398,6 +398,17 @@ it("should_name_the_file_when_the_generated_export_is_not_admin_metadata", async
   );
 
   await expect(doctor({ cwd: directory }, quiet)).rejects.toThrow(
-    /src\/admin\.generated\.ts does not export Admigo metadata[\s\S]*admigo init --refresh/,
+    /src\/admin\.generated\.ts does not export Admigo metadata[\s\S]*admigo init --refresh --source <kind> --input <schema>/,
   );
+});
+
+it("should_check_a_postgrest_admin_whose_api_is_a_path_behind_the_dev_proxy", async () => {
+  const { directory } = await createApp({
+    baseUrl: "/rest",
+    source: { kind: "postgrest", input: "schema.json", baseUrl: "/rest" },
+  });
+
+  const { problems } = await doctor({ cwd: directory }, quiet);
+
+  expect(problems).toEqual([]);
 });

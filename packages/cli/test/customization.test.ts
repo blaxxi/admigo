@@ -156,3 +156,18 @@ it("should_report_a_clean_page_when_it_names_its_color_scheme", async () => {
 
   expect(report).toContain("Page: index.html names its color scheme");
 });
+
+it("should_skip_adapter_wiring_and_saved_answers_when_checking_spelling", async () => {
+  const { directory } = await createApp();
+  await appFile(
+    directory,
+    "admin.config.ts",
+    'export const installation = { audience: "Organisation staff" };\nexport const overrides = { resources: { trips: { label: "Cancelled trips" } } };\nexport const restOptions = { metadata: { values: ["CANCELLED"] } };\n',
+  );
+
+  const report = (await customizationReport(directory)).join("\n");
+
+  expect(report).toContain('"Cancelled" is British English');
+  expect(report).not.toContain("CANCELLED");
+  expect(report).not.toContain("Organisation");
+});

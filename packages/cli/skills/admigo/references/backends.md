@@ -119,7 +119,10 @@ framework admin API for them.
 Backend differences live in recipe data, never in installer branches. A custom recipe
 module (`admigo init --source code --recipe ./recipe.ts`, inside the project) can set
 `mapping`, `codeMapping`, `inferMapping`, `collection`, `auth`, `adminDirectory`,
-`sourceHints` and `emptyHints` next to `name`, `patterns` and `extract`.
+`sourceHints` and `emptyHints` next to `name`, `patterns` and `extract`. For a PostgREST or
+GraphQL schema, `resourceHints(document)` returns introspection hints per resource
+(composite `foreignKeys`, enum `filterValues`, `aggregates`) and the module needs no
+`patterns` or `extract`: `admigo init --source graphql --input schema.graphql --recipe ./recipe.ts`.
 
 GraphQL servers that do not follow Relay names pass partial `conventions` to
 `introspectGraphql`, for example `{ nodes: "items", totalCount: "total", input: "data" }`.

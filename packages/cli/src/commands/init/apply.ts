@@ -24,6 +24,8 @@ const REFRESHED_FILES = [
   "src/admin.generated.ts",
   "src/admin.policy.ts",
   "openapi.json",
+  "schema.graphql",
+  "schema.json",
   "orval.config.ts",
 ];
 

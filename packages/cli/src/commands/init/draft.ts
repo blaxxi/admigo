@@ -10,7 +10,7 @@ import { defaults } from "../../interview/state.js";
 import type { Installation } from "../../interview/state.js";
 import { chooseFormat } from "../../interview/format.js";
 import { chooseFavicons } from "../../interview/favicons.js";
-import { loadSource } from "../../sources/load.js";
+import { loadSource, schemaSnapshot } from "../../sources/load.js";
 import type { SourceResult } from "../../sources/load.js";
 import { loadRecipe } from "../../sources/recipes/load.js";
 import type { Recipe } from "../../sources/recipes/types.js";
@@ -26,8 +26,8 @@ import {
 import type { NavigationReview } from "../../generation/navigation.js";
 import { assertEmpty } from "../../generation/write.js";
 import { proposedAuth } from "../../generation/auth.js";
-import { loadApp, runtimeMetadata } from "../../config/load.js";
-import type { LoadedApp } from "../../config/load.js";
+import { loadRefreshable, runtimeMetadata } from "../../config/load.js";
+import type { RefreshBase } from "../../config/load.js";
 import { DEFAULT_LOOK } from "../../theme/look.js";
 import type { Look, MatchedSite } from "../../theme/look.js";
 import { isInside } from "../../internal/files.js";
@@ -65,7 +65,8 @@ export interface RefreshReview {
 export interface Draft {
   readonly directory: string;
   readonly keep: string[];
-  readonly previous: LoadedApp | undefined;
+  readonly previous: RefreshBase | undefined;
+  readonly adopted: boolean;
   readonly state: Installation;
   readonly source: Installation["source"];
   readonly result: SourceResult;
@@ -82,7 +83,8 @@ type SourceOptions = NonNullable<Parameters<typeof loadSource>[1]>;
 interface Proposal {
   readonly directory: string;
   readonly keep: string[];
-  readonly previous: LoadedApp | undefined;
+  readonly previous: RefreshBase | undefined;
+  readonly adopted: boolean;
   readonly proposal: Installation;
   readonly sourceRoot: string;
   readonly source: Installation["source"];
@@ -113,13 +115,18 @@ async function proposed(context: InitContext, directory: string): Promise<Propos
   const { options, cwd, log, project } = context;
   const keep = keptInputs(options, cwd, directory);
   if (!options.refresh) await assertEmpty(directory, keep);
-  const previous = options.refresh ? await loadApp(directory) : undefined;
-  const proposal = previous
-    ? structuredClone(previous.installation)
-    : defaults(
-        isInside(project.root, directory) ? relative(project.root, directory) || "." : ".",
-        options.baseUrl ?? "http://localhost:8000",
-      );
+  const fresh = () =>
+    defaults(
+      isInside(project.root, directory) ? relative(project.root, directory) || "." : ".",
+      options.baseUrl ?? "http://localhost:8000",
+    );
+  const adoptable =
+    options.source === undefined
+      ? undefined
+      : { ...fresh(), source: { ...fresh().source, kind: options.source } };
+  const previous = options.refresh ? await loadRefreshable(directory, adoptable) : undefined;
+  const adopted = previous !== undefined && previous.installation === adoptable;
+  const proposal = previous ? structuredClone(previous.installation) : fresh();
   const sourceRoot = previous ? sourceRootOf(directory, proposal.directory) : project.root;
   if (!previous && !options.source) proposal.source = await proposedSource(project, log);
   const source = {
@@ -178,6 +185,7 @@ async function proposed(context: InitContext, directory: string): Promise<Propos
     directory,
     keep,
     previous,
+    adopted,
     proposal,
     sourceRoot,
     source,
@@ -333,7 +341,7 @@ async function loaded(context: InitContext, answers: Answers): Promise<Draft> {
     (await reviewRefresh(directory, previous, { generated: result.generated, resolved }));
   if (review) {
     log(
-      `Source schema: ${state.source.input ?? state.source.kind}${result.document ? "; the app's openapi.json is a generated snapshot of it, so edit the source, not the copy" : ""}.`,
+      `Source schema: ${state.source.input ?? state.source.kind}${result.document ? `; the app's ${schemaSnapshot(state.source.kind, result.document).file} is a generated snapshot of it, so edit the source, not the copy` : ""}.`,
     );
     for (const line of review.lines) log(line);
   }
@@ -341,6 +349,7 @@ async function loaded(context: InitContext, answers: Answers): Promise<Draft> {
     directory,
     keep: answers.keep,
     previous,
+    adopted: answers.adopted,
     state,
     source,
     result,
@@ -391,12 +400,13 @@ function keepInputsRelative(
     if (isInside(sourceRoot, input) && isInside(sourceRoot, directory))
       state.source.input = relative(sourceRoot, input).replaceAll("\\", "/") || ".";
     else if (result.document) {
+      const { file } = schemaSnapshot(state.source.kind, result.document);
       log(
-        "Local schema lies outside the project; refresh will use the app's openapi.json snapshot. Pass --input to import a newer schema.",
+        `Local schema lies outside the project; refresh will use the app's ${file} snapshot. Pass --input to import a newer schema.`,
       );
       state.source.input = isInside(sourceRoot, directory)
-        ? relative(sourceRoot, join(directory, "openapi.json")).replaceAll("\\", "/")
-        : "openapi.json";
+        ? relative(sourceRoot, join(directory, file)).replaceAll("\\", "/")
+        : file;
     } else
       throw new InstallerError(
         "invalid_path",
@@ -413,7 +423,7 @@ function keepInputsRelative(
 
 async function reviewRefresh(
   directory: string,
-  previous: LoadedApp,
+  previous: RefreshBase,
   next: {
     readonly generated: SourceResult["generated"];
     readonly resolved: readonly ResourceDef[];

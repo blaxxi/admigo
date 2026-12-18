@@ -1,10 +1,12 @@
 import { InstallerError } from "../errors.js";
 import { readFile } from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import type { FileWriter } from "../generation/changes.js";
 import { dirname, join, resolve } from "node:path";
 import { defu } from "defu";
 import { createJiti } from "jiti";
-import { generateCode, loadFile } from "magicast";
+import { builders, generateCode, loadFile, parseModule } from "magicast";
+import type { ProxifiedModule } from "magicast";
 import { resolveConfig } from "@admigo/core";
 import type { ConfigOverrides, GeneratedConfig, ResolvedConfig } from "@admigo/core";
 import type { DataAdapter } from "@admigo/core/adapter";
@@ -17,15 +19,18 @@ import { answerIssues, installationSchema } from "../interview/state.js";
 import type { Installation } from "../interview/state.js";
 import type { Metadata, ReadPermission } from "../sources/load.js";
 import { sourceAdapter } from "../sources/adapters.js";
-import { apiUrl, readOnlyFetch } from "../sources/network.js";
+import { apiUrl, isOriginPath, readOnlyFetch } from "../sources/network.js";
 import { detectProject, exists } from "../project/detect.js";
 import { replaceGenerated } from "../generation/write.js";
-import { format, resolveConfig as resolvePrettier } from "prettier";
+import { format } from "prettier";
+import { formattingFor } from "../internal/files.js";
 import type { SchemaChange } from "../generation/summary.js";
 
 const CONFIG_FILE = "src/admin.config.ts";
 const POLICY_FILE = "src/admin.policy.ts";
 const GENERATED_FILE = "src/admin.generated.ts";
+const LOCAL_ADMIN = "http://localhost";
+const REGENERATE = "`admigo init --refresh --source <kind> --input <schema>`";
 
 export function runtimeMetadata(metadata: Metadata): GeneratedConfig {
   return {
@@ -34,7 +39,7 @@ export function runtimeMetadata(metadata: Metadata): GeneratedConfig {
       if (!source)
         throw new InstallerError(
           "invalid_metadata",
-          `${GENERATED_FILE}: resource "${resource.name}" has no source provenance. Regenerate the file with \`admigo init --refresh\` instead of editing it by hand.`,
+          `${GENERATED_FILE}: resource "${resource.name}" has no source provenance. Regenerate the file with ${REGENERATE} instead of editing it by hand.`,
         );
       return resource;
     }),
@@ -86,7 +91,7 @@ export function parseInstallation(installation: unknown): Installation {
   if (installation === undefined)
     throw new InstallerError(
       "invalid_answers",
-      `Saved installation answers are missing: ${CONFIG_FILE} has no \`export const installation\`. Run \`admigo init --dir <empty folder>\` against the same backend and copy the \`installation\` export it writes into ${CONFIG_FILE}.`,
+      `Saved installation answers are missing: ${CONFIG_FILE} has no \`export const installation\`. Write them from the backend schema with ${REGENERATE}.`,
     );
   const parsed = installationSchema.safeParse(installation);
   if (!parsed.success)
@@ -111,28 +116,51 @@ function isMetadata(value: unknown): value is Metadata {
   );
 }
 
-export async function loadConfig(directory: string): Promise<LoadedConfig> {
+type ConfigParts = Omit<LoadedConfig, "resolved">;
+
+export type RefreshBase = Omit<LoadedApp, "resolved">;
+
+async function readParts(directory: string, fresh: boolean): Promise<ConfigParts> {
   const module = configModule(directory);
   const { jiti } = module;
   const config = await module.config;
   const { generated } = await jiti.import<{ generated: unknown }>(join(directory, GENERATED_FILE));
-  if (!isMetadata(generated))
+  if (!isMetadata(generated) && !fresh)
     throw new InstallerError(
       "invalid_metadata",
-      `${GENERATED_FILE} does not export Admigo metadata (\`export const generated = { version, dataSource, resources, operations }\`). Regenerate it with \`admigo init --refresh\`.`,
+      `${GENERATED_FILE} does not export Admigo metadata (\`export const generated = { version, dataSource, resources, operations }\`). Regenerate it with ${REGENERATE}.`,
     );
   const { policy } = (await exists(join(directory, POLICY_FILE)))
     ? await jiti.import<{ policy: ConfigOverrides }>(join(directory, POLICY_FILE))
     : { policy: {} };
-  const overrides = defu(config.overrides ?? {}, policy);
   return {
     directory,
     installation: config.installation,
-    generated,
-    overrides,
+    generated: isMetadata(generated)
+      ? generated
+      : { version: 1, dataSource: { kind: "rest", baseUrl: "/" }, resources: [], operations: [] },
+    overrides: defu(config.overrides ?? {}, policy),
     userOverrides: config.overrides ?? {},
     restOptions: config.restOptions ?? {},
-    resolved: resolveConfig(runtimeMetadata(generated), overrides),
+  };
+}
+
+export async function loadConfig(directory: string): Promise<LoadedConfig> {
+  const parts = await readParts(directory, false);
+  return { ...parts, resolved: resolveConfig(runtimeMetadata(parts.generated), parts.overrides) };
+}
+
+export async function loadRefreshable(
+  directory: string,
+  adopted: Installation | undefined,
+): Promise<RefreshBase> {
+  const parts = await readParts(directory, true);
+  return {
+    ...parts,
+    installation:
+      parts.installation === undefined && adopted !== undefined
+        ? adopted
+        : parseInstallation(parts.installation),
   };
 }
 
@@ -147,12 +175,22 @@ export async function adapterFor(
 ): Promise<DataAdapter> {
   const saved = installationSchema.safeParse(app.installation);
   const kind = saved.success ? saved.data.source.kind : app.resolved.dataSource.kind;
+  const { baseUrl } = app.resolved.dataSource;
+  const resolved = isOriginPath(baseUrl)
+    ? {
+        ...app.resolved,
+        dataSource: {
+          ...app.resolved.dataSource,
+          baseUrl: apiUrl(baseUrl, saved.success ? saved.data.defaults.url : LOCAL_ADMIN).href,
+        },
+      }
+    : app.resolved;
   const options = { ...app.restOptions, fetch: readOnlyFetch(permission) };
   if (kind === "postgrest")
-    return sourceAdapter("postgrest").create(app.resolved, options as PostgrestAdapterOptions);
+    return sourceAdapter("postgrest").create(resolved, options as PostgrestAdapterOptions);
   if (kind === "graphql")
-    return sourceAdapter("graphql").create(app.resolved, options as GraphqlAdapterOptions);
-  return createRestAdapter(app.resolved, options as RestAdapterOptions);
+    return sourceAdapter("graphql").create(resolved, options as GraphqlAdapterOptions);
+  return createRestAdapter(resolved, options as RestAdapterOptions);
 }
 
 export async function markStarShown(directory: string, writer?: FileWriter) {
@@ -270,8 +308,16 @@ export function editOverrides(overrides: unknown, edits: OverrideEdits): boolean
 
 async function formattedConfig(directory: string, code: string): Promise<string> {
   const path = join(directory, CONFIG_FILE);
-  const options = (await resolvePrettier(path)) ?? {};
+  const options = await formattingFor(path);
   return format(code, { ...options, filepath: path });
+}
+
+function withKeys(module: ProxifiedModule, name: string, keys: readonly string[]) {
+  const target = module.exports[name];
+  const missing = keys.filter((key) => target[key] === undefined);
+  if (missing.length === 0) return module;
+  for (const key of missing) target[key] = builders.raw("null");
+  return parseModule(generateCode(module.$ast).code);
 }
 
 export async function writeInstallation(
@@ -281,7 +327,7 @@ export async function writeInstallation(
   writer?: FileWriter,
   edits: OverrideEdits = {},
 ): Promise<string> {
-  const module = await loadFile(join(directory, CONFIG_FILE));
+  let module = await loadFile(join(directory, CONFIG_FILE));
   let changed = false;
   if (edits.change || edits.exclude?.length) {
     try {
@@ -290,8 +336,12 @@ export async function writeInstallation(
       changed = false;
     }
   }
-  if (JSON.stringify(module.exports.installation) !== JSON.stringify(installation)) {
-    module.exports.installation = installation;
+  const saved: unknown =
+    module.exports.installation === undefined
+      ? undefined
+      : JSON.parse(JSON.stringify(module.exports.installation));
+  if (!isDeepStrictEqual(saved, installation)) {
+    module.exports.installation = builders.raw(JSON.stringify(installation));
     changed = true;
   }
   if (adapterOptions) {
@@ -313,11 +363,13 @@ export async function writeInstallation(
         }),
     };
     if (JSON.stringify(previous) !== JSON.stringify(next)) {
-      if (!previous) module.exports.restOptions = next;
-      else
+      if (!previous) module.exports.restOptions = builders.raw(JSON.stringify(next));
+      else {
+        module = withKeys(module, "restOptions", Object.keys(next));
         for (const [key, value] of Object.entries(next))
           if (JSON.stringify(previous[key as keyof SourceAdapterOptions]) !== JSON.stringify(value))
-            module.exports.restOptions[key] = value;
+            module.exports.restOptions[key] = builders.raw(JSON.stringify(value));
+      }
       changed = true;
     }
   }

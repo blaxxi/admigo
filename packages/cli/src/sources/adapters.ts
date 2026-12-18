@@ -2,8 +2,12 @@ import type { GeneratedConfig, ResolvedConfig } from "@admigo/core";
 import type { DataAdapter } from "@admigo/core/adapter";
 import { createPostgrestAdapter, introspectPostgrest } from "@admigo/core/postgrest";
 import { createGraphqlAdapter, introspectGraphql } from "@admigo/core/graphql";
-import type { GraphqlAdapterOptions } from "@admigo/core/graphql";
-import type { PostgrestAdapterOptions } from "@admigo/core/postgrest";
+import type { GraphqlAdapterOptions, GraphqlIntrospectOptions } from "@admigo/core/graphql";
+import type {
+  PostgrestAdapterOptions,
+  PostgrestIntrospectionOptions,
+} from "@admigo/core/postgrest";
+import type { ResourceHints } from "./recipes/types.js";
 
 export interface AdapterIntrospection<Options> {
   config: GeneratedConfig;
@@ -14,7 +18,7 @@ export interface AdapterIntrospection<Options> {
 export interface SourceAdapter<Options> {
   introspect(
     document: unknown,
-    options: { baseUrl: string; specUrl?: string },
+    options: { baseUrl: string; specUrl?: string; resources?: ResourceHints },
   ): AdapterIntrospection<Options> | Promise<AdapterIntrospection<Options>>;
   create(config: ResolvedConfig, options: Options): DataAdapter;
 }
@@ -22,8 +26,11 @@ export interface SourceAdapter<Options> {
 export type SourceAdapterOptions = PostgrestAdapterOptions | GraphqlAdapterOptions;
 
 const postgrest: SourceAdapter<PostgrestAdapterOptions> = {
-  introspect(document, options) {
-    const result = introspectPostgrest(document, options);
+  introspect(document, { resources, ...options }) {
+    const result = introspectPostgrest(document, {
+      ...options,
+      ...(resources && { resources: resources as PostgrestIntrospectionOptions["resources"] }),
+    });
     return {
       config: result.config,
       adapterOptions: { resources: result.resources },
@@ -36,8 +43,11 @@ const postgrest: SourceAdapter<PostgrestAdapterOptions> = {
 };
 
 const graphql: SourceAdapter<GraphqlAdapterOptions> = {
-  introspect(document, { baseUrl }) {
-    const result = introspectGraphql(document, { endpoint: baseUrl });
+  introspect(document, { baseUrl, resources }) {
+    const result = introspectGraphql(document, {
+      endpoint: baseUrl,
+      ...(resources && { resources: resources as GraphqlIntrospectOptions["resources"] }),
+    });
     return {
       config: result.config,
       adapterOptions: { metadata: result.metadata, issues: result.issues },

@@ -139,7 +139,11 @@ runs before the built-in ones), `collection`
 (`"array"` for bare list responses), `adminDirectory`, `auth` (`sessionPreset`,
 `disableGateway`, and `csrf` cookie, header and `expiredStatus`), `sourceHints(dependencies)`
 (shown during detection, so built-in recipes only)
-and `emptyHints(baseUrl)`. A new backend is one recipe module passed to `--recipe`.
+and `emptyHints(baseUrl)`. For a PostgREST or GraphQL source, `resourceHints(document)` returns
+per-resource introspection hints (PostgREST `primaryKey` and `foreignKeys`; GraphQL
+`filterValues`, `aggregates` and other bindings); such a recipe needs no `patterns` or
+`extract`, and the saved answers keep its path so every refresh applies it again.
+A new backend is one recipe module passed to `--recipe`.
 The module must lie inside the project, and the installer's source checks run before
 it is loaded.
 

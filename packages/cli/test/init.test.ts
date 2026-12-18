@@ -815,3 +815,50 @@ it("should_keep_the_answered_sign_in_when_a_schema_read_from_a_url_declares_anot
 
   expect(state.auth).toBe("bearer");
 });
+
+it("should_snapshot_a_graphql_schema_as_sdl_instead_of_openapi_json", async () => {
+  const cwd = await project();
+  const schema = fileURLToPath(
+    new URL("../../core/test/fixtures/fleetwatch.graphql", import.meta.url),
+  );
+
+  const { directory } = await init(
+    {
+      cwd,
+      source: "graphql",
+      input: schema,
+      baseUrl: "http://localhost:8000/graphql",
+      yes: true,
+      install: false,
+    },
+    quiet,
+  );
+
+  expect(await readFile(join(directory, "schema.graphql"), "utf8")).toBe(
+    await readFile(schema, "utf8"),
+  );
+  await expect(readFile(join(directory, "openapi.json"), "utf8")).rejects.toThrow();
+});
+
+it("should_keep_prettier_off_the_graphql_schema_snapshot", async () => {
+  const cwd = await project();
+  const schema = fileURLToPath(
+    new URL("../../core/test/fixtures/fleetwatch.graphql", import.meta.url),
+  );
+
+  const { directory } = await init(
+    {
+      cwd,
+      source: "graphql",
+      input: schema,
+      baseUrl: "http://localhost:8000/graphql",
+      yes: true,
+      install: false,
+    },
+    quiet,
+  );
+
+  expect((await readFile(join(directory, ".prettierignore"), "utf8")).split("\n")).toContain(
+    "schema.graphql",
+  );
+});
