@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { SettingsView } from "../../src";
 import { axeViolations } from "../axe";
 import { createTestAdmin } from "../factories";
@@ -103,7 +103,10 @@ function handlers() {
   ];
 }
 
-function onPage(viewport: { readonly width: number; readonly height: number }) {
+function onPage(
+  viewport: { readonly width: number; readonly height: number },
+  fields: readonly string[] = FIELDS,
+) {
   return renderShell("/prices", {
     admin: createTestAdmin(
       [...handlers(), ...emptyLists()],
@@ -118,7 +121,7 @@ function onPage(viewport: { readonly width: number; readonly height: number }) {
           <SettingsView
             resource="prices"
             scope={{ field: "brand", default: "north" }}
-            fields={[...FIELDS]}
+            fields={[...fields]}
           />
         ),
       },
@@ -254,4 +257,26 @@ describe("SettingsView rows", () => {
     }
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(PHONE.width);
   });
+
+  it("should_start_each_phone_row_at_the_card_padding_when_controls_are_touch_sized", async () => {
+    document.documentElement.style.setProperty("--control-h", TOUCH_CONTROL_H);
+    onTestFinished(() => {
+      document.documentElement.style.removeProperty("--control-h");
+    });
+    const { screen } = await onPage(PHONE, ["price"]);
+    await expect.element(screen.getByRole("form", { name: "Label" })).toBeVisible();
+
+    for (const row of rows()) expect(firstTextInset(row)).toBeLessThanOrEqual(CARD_PADDING_MAX);
+  });
 });
+
+const CARD_PADDING_MAX = 16;
+const TOUCH_CONTROL_H = "40px";
+
+function firstTextInset(card: Element): number {
+  const heading = card.querySelector("h3");
+  const range = document.createRange();
+  range.selectNodeContents(heading ?? card);
+  const [line] = [...range.getClientRects()].filter((rect) => rect.height > 0);
+  return (line?.top ?? Number.POSITIVE_INFINITY) - card.getBoundingClientRect().top - 1;
+}

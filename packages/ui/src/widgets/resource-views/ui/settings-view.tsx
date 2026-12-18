@@ -177,7 +177,7 @@ function SettingsRow({
   return (
     <article data-slot="settings-row" className={cn(CARD, cells ? CELLS : heading && ROW)}>
       {heading ? (
-        <h3 className="flex min-h-(--control-h) min-w-0 items-center text-sm font-medium text-text-strong">
+        <h3 className="flex min-w-0 items-center text-sm font-medium text-text-strong sm:min-h-(--control-h)">
           <span className="truncate">{title}</span>
         </h3>
       ) : null}
