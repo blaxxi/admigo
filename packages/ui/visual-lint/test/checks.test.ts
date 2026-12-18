@@ -199,6 +199,28 @@ describe("dashboard rows", () => {
   });
 });
 
+describe("phone links", () => {
+  it("should_not_report_name.bare-number_when_a_tel_link_shows_the_number_it_dials", async () => {
+    const cell = documentOf(
+      '<main style="padding:16px"><ul><li><a href="tel:+33732115446">+33 7 32 11 54 46</a></li></ul></main>',
+    );
+
+    const rules = await lintRules(browser, cell, "name.bare-number");
+
+    expect(rules).not.toContain("name.bare-number");
+  });
+
+  it("should_report_name.bare-number_when_a_tel_link_shows_a_different_number", async () => {
+    const cell = documentOf(
+      '<main style="padding:16px"><ul><li><a href="tel:+33732115446">22</a></li></ul></main>',
+    );
+
+    const rules = await lintRules(browser, cell, "name.bare-number");
+
+    expect(rules).toContain("name.bare-number");
+  });
+});
+
 describe("list error states", () => {
   function failedList(above: string): string {
     return documentOf(
