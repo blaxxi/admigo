@@ -44,8 +44,10 @@ function texts(value: unknown): string[] {
   return [];
 }
 
+const ADAPTER_WIRING = /^export const restOptions = [\s\S]*?^}[^\n]*$/m;
+
 function quoted(path: string): string[] {
-  const source = readFileSync(new URL(path, import.meta.url), "utf8");
+  const source = readFileSync(new URL(path, import.meta.url), "utf8").replace(ADAPTER_WIRING, "");
   return [...source.matchAll(/"([^"\\]|\\.)*"/g)].map((match) => match[0]);
 }
 

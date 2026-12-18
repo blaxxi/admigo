@@ -156,6 +156,11 @@ The suite builds its admin from `contract/src/lumen.generated.ts`, the generated
 compares it with what core introspects from the live spec. `pnpm example:lumen:config` regenerates it from the fixture
 (build core first); CI fails when the committed file is out of date, so rerun it after `pnpm example:lumen:spec`.
 
+The admin in `admin/` is refreshed from the same fixture with `pnpm example:lumen:admin:generate` (build the packages
+first), which runs `admigo init --refresh` exactly as for an installed app: it writes the metadata, the safety policy,
+the saved answers in `admin/src/admin.config.ts` and the `admin/openapi.json` snapshot. CI fails when they are out of
+date.
+
 ## Development
 
 ```sh

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SPECIFIER = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
-const PACKAGES = ["core", "ui"];
+const PACKAGES = ["cli", "core", "ui"];
 
 function publicEntries(name) {
   const manifest = JSON.parse(

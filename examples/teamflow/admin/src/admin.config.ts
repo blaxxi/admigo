@@ -1,5 +1,4 @@
 import { createQuery, defineConfig } from "@admigo/core";
-import type { FieldDef } from "@admigo/core";
 import type { PostgrestAdapterOptions } from "@admigo/core/postgrest";
 
 const PER_PAGE = 50;
@@ -41,8 +40,7 @@ const open = {
   value: ["backlog", "todo", "in_progress", "review"],
 } as const;
 
-export const labelsField: FieldDef = {
-  name: "labels",
+const labels = {
   type: "list",
   label: "Labels",
   nullable: false,
@@ -69,7 +67,7 @@ export const labelsField: FieldDef = {
       },
     ],
   },
-};
+} as const;
 
 const scoped = [
   "tasks",
@@ -100,9 +98,116 @@ export const tenantScope = {
   },
 };
 
-export const postgrestOptions = {
+export const restOptions = {
   aggregates: true,
-  resources: { tasks: { select: "*,labels:task_labels(...labels(id,name))" } },
+  resources: {
+    activity_log: {
+      primaryKey: ["id"],
+      foreignKeys: [
+        { columns: ["organization_id"], resource: "organizations", referencedColumns: ["id"] },
+        { columns: ["actor_id"], resource: "profiles", referencedColumns: ["id"] },
+      ],
+      jsonFields: ["payload"],
+    },
+    comments: {
+      primaryKey: ["id"],
+      foreignKeys: [
+        {
+          columns: ["organization_id", "task_id"],
+          resource: "tasks",
+          referencedColumns: ["organization_id", "id"],
+        },
+        { columns: ["author_id"], resource: "profiles", referencedColumns: ["id"] },
+      ],
+      jsonFields: [],
+    },
+    invitations: {
+      primaryKey: ["id"],
+      foreignKeys: [
+        { columns: ["organization_id"], resource: "organizations", referencedColumns: ["id"] },
+        { columns: ["invited_by"], resource: "profiles", referencedColumns: ["id"] },
+        { columns: ["accepted_by"], resource: "profiles", referencedColumns: ["id"] },
+      ],
+      jsonFields: [],
+    },
+    labels: {
+      primaryKey: ["id"],
+      foreignKeys: [
+        { columns: ["organization_id"], resource: "organizations", referencedColumns: ["id"] },
+      ],
+      jsonFields: [],
+    },
+    memberships: {
+      primaryKey: ["organization_id", "user_id"],
+      foreignKeys: [
+        { columns: ["organization_id"], resource: "organizations", referencedColumns: ["id"] },
+        { columns: ["user_id"], resource: "profiles", referencedColumns: ["id"] },
+      ],
+      jsonFields: [],
+    },
+    monthly_usage: {
+      primaryKey: ["organization_id", "month"],
+      foreignKeys: [
+        { columns: ["organization_id"], resource: "organizations", referencedColumns: ["id"] },
+      ],
+      jsonFields: [],
+    },
+    organizations: { primaryKey: ["id"], foreignKeys: [], jsonFields: [] },
+    profiles: { primaryKey: ["id"], foreignKeys: [], jsonFields: ["socials"] },
+    projects: {
+      primaryKey: ["id"],
+      foreignKeys: [
+        { columns: ["organization_id"], resource: "organizations", referencedColumns: ["id"] },
+        {
+          columns: ["organization_id", "lead_id"],
+          resource: "memberships",
+          referencedColumns: ["organization_id", "user_id"],
+        },
+      ],
+      jsonFields: [],
+    },
+    subscriptions: {
+      primaryKey: ["organization_id"],
+      foreignKeys: [
+        { columns: ["organization_id"], resource: "organizations", referencedColumns: ["id"] },
+      ],
+      jsonFields: [],
+    },
+    task_labels: {
+      primaryKey: ["task_id", "label_id"],
+      foreignKeys: [
+        {
+          columns: ["organization_id", "task_id"],
+          resource: "tasks",
+          referencedColumns: ["organization_id", "id"],
+        },
+        {
+          columns: ["organization_id", "label_id"],
+          resource: "labels",
+          referencedColumns: ["organization_id", "id"],
+        },
+      ],
+      jsonFields: [],
+    },
+    tasks: {
+      select: "*,labels:task_labels(...labels(id,name))",
+      primaryKey: ["id"],
+      foreignKeys: [
+        {
+          columns: ["organization_id", "project_id"],
+          resource: "projects",
+          referencedColumns: ["organization_id", "id"],
+        },
+        {
+          columns: ["organization_id", "assignee_id"],
+          resource: "memberships",
+          referencedColumns: ["organization_id", "user_id"],
+        },
+        { columns: ["created_by"], resource: "profiles", referencedColumns: ["id"] },
+      ],
+      jsonFields: [],
+    },
+  },
 } as const satisfies PostgrestAdapterOptions;
 
 export const overrides = defineConfig({
@@ -152,6 +257,7 @@ export const overrides = defineConfig({
         created_at: created,
         updated_at: updated,
         completed_at: { label: "Completed", readOnly: true },
+        labels,
       },
       views: [
         {
@@ -435,3 +541,47 @@ export const overrides = defineConfig({
     },
   },
 });
+
+export const installation = {
+  version: 1,
+  source: {
+    kind: "postgrest",
+    input: "packages/core/test/fixtures/teamflow.postgrest.json",
+    baseUrl: "/rest",
+    recipe: "./examples/teamflow/admin/scripts/recipe.ts",
+  },
+  directory: "examples/teamflow/admin",
+  workspace: "member",
+  audience: "Teamflow members managing projects, tasks and invitations",
+  auth: "bearer",
+  tenancy: "Each organization sees only its own rows, scoped by organization_id",
+  sensitiveFields: ["password", "password_hash", "token", "secret", "api_key"],
+  dangerousActions: "confirm",
+  environment: "development",
+  liveRead: false,
+  defaults: {
+    url: "http://localhost:5174",
+    deploy: "Static hosting with the existing auth domain",
+    languages: ["en"],
+    currency: "USD",
+    timezone: "UTC",
+    look: "switch",
+    favicons: "off",
+    resources: [
+      "activity_log",
+      "comments",
+      "invitations",
+      "labels",
+      "memberships",
+      "monthly_usage",
+      "organizations",
+      "profiles",
+      "projects",
+      "subscriptions",
+      "task_labels",
+      "tasks",
+    ],
+    dataSize: "Server pagination; 25 rows per page",
+  },
+  starHintShown: false,
+};

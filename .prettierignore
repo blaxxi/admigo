@@ -11,3 +11,5 @@ examples/fleetwatch/.pytest_cache/
 examples/fleetwatch/.ruff_cache/
 packages/cli/api/
 packages/mcp/api/
+examples/*/admin/openapi.json
+examples/*/admin/schema.graphql

@@ -148,7 +148,9 @@ refresh. Development can skip the sign-in screen: set
 The default demo account is Lucia Moreno, who belongs to three organizations.
 
 The app is generated from the exported OpenAPI fixture with
-`pnpm example:teamflow:admin:generate`. Its config hides tenant columns and scopes
+`pnpm example:teamflow:admin:generate` (build the packages first), which runs
+`admigo init --refresh` with the composite foreign keys from `postgrest.config.ts`
+as recipe hints (`admin/scripts/recipe.ts`), exactly as for an installed app. Its config hides tenant columns and scopes
 every request to the organization chosen in the sidebar, including the
 organization arguments of the RPCs (`organization_usage` stays unscoped); tasks
 open as a board by status, task labels are embedded as chips, comments show as a

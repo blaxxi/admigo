@@ -15,17 +15,21 @@ function isOverrides(value: unknown): value is ConfigOverrides {
   return typeof value === "object" && value !== null;
 }
 
+function withoutProvenance(generated: unknown): unknown {
+  if (!isGenerated(generated)) return generated;
+  return {
+    ...generated,
+    resources: generated.resources.map((resource) =>
+      Object.fromEntries(Object.entries(resource).filter(([key]) => key !== "source")),
+    ),
+  };
+}
+
 export async function demoDefs(admin: string): Promise<readonly ResourceDef[]> {
   const base = new URL(`${EXAMPLES}${admin}/src/`, import.meta.url);
-  const exported: unknown = Reflect.get(
-    await import(new URL("admin.generated.ts", base).href),
-    "generated",
+  const generated = withoutProvenance(
+    Reflect.get(await import(new URL("admin.generated.ts", base).href), "generated"),
   );
-  const generated: unknown = isGenerated(exported)
-    ? exported
-    : typeof exported === "object" && exported !== null
-      ? Reflect.get(exported, "config")
-      : undefined;
   const overrides: unknown = Reflect.get(
     await import(new URL("admin.config.ts", base).href),
     "overrides",

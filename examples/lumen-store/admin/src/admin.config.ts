@@ -251,8 +251,6 @@ export const overrides = defineConfig({
         categories: {
             fields: {
                 id: { label: "ID" },
-                created_at: { label: "Created" },
-                updated_at: { label: "Updated" },
                 parent_id: {
                     label: "Parent",
                     type: "relation",
@@ -287,3 +285,33 @@ export const overrides = defineConfig({
         },
     },
 });
+
+export const installation = {
+    version: 1,
+    source: {
+        kind: "openapi",
+        input: "packages/core/test/fixtures/lumen-store.openapi.json",
+        baseUrl: "http://localhost:8080/api",
+    },
+    directory: "examples/lumen-store/admin",
+    audience: "Lumen Store staff managing orders, products and customers",
+    auth: "cookie",
+    tenancy: "Use the backend's current tenant and authorization rules",
+    sensitiveFields: ["password", "password_hash", "token", "secret", "api_key"],
+    dangerousActions: "confirm",
+    environment: "development",
+    liveRead: false,
+    defaults: {
+        url: "http://localhost:5173",
+        deploy: "Static hosting with the existing auth domain",
+        languages: ["en"],
+        currency: "USD",
+        timezone: "UTC",
+        look: "switch",
+        favicons: "off",
+        resources: ["api-keys", "categories", "customers", "orders", "products", "tags", "users"],
+        dataSize: "Server pagination; 25 rows per page",
+    },
+    starHintShown: false,
+    workspace: "member",
+};

@@ -1,20 +1,22 @@
+import { defu } from "defu";
 import { createAdmin, resolveConfig } from "@admigo/core";
+import type { ResourceDef } from "@admigo/core";
 import { createPostgrestAdapter } from "@admigo/core/postgrest";
 import { createTenant, formatIssue } from "@admigo/ui";
-import { labelsField, overrides, postgrestOptions, tenantScope } from "../admin.config";
+import { overrides, restOptions, tenantScope } from "../admin.config";
 import { generated } from "../admin.generated";
+import { policy } from "../admin.policy";
 import { auth } from "./session";
 
-const withLabels = {
-  ...generated,
-  resources: generated.resources.map((resource) =>
-    resource.name === "tasks"
-      ? { ...resource, fields: [...resource.fields, labelsField] }
-      : resource,
-  ),
-};
+function runtimeResource({ source, ...resource }: ResourceDef & { source: string }): ResourceDef {
+  if (!source) throw new Error("Missing source provenance");
+  return resource;
+}
 
-const config = resolveConfig(withLabels, overrides);
+const config = resolveConfig(
+  { ...generated, resources: generated.resources.map(runtimeResource) },
+  defu(overrides, policy),
+);
 
 export const tenant = createTenant({ resource: "organizations" });
 
@@ -34,7 +36,7 @@ function isRolePermission(value: unknown): value is RolePermission {
 }
 
 const adapter = createPostgrestAdapter(config, {
-  ...postgrestOptions,
+  ...restOptions,
   headers: auth.headers,
   recover: auth.refresh,
   scope: { kind: "filter", ...tenantScope, value: tenant.value },
